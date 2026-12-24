@@ -1,1 +1,1 @@
-electric-balance
+synchronous-clock-motor
