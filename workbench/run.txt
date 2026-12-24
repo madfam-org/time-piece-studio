@@ -1,1 +1,1 @@
-coaxial-escapement gravity-escapement grasshopper-escapement clock-gears motion-work balance-and-spring
+verge-escapement cylinder-escapement pinwheel-escapement duplex-escapement detent-escapement lever-escapement pin-pallet-escapement
