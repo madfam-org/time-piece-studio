@@ -53,7 +53,7 @@ The frame: millimetres, +y up and +z toward the viewer, the middle of the frame 
 y4d-spec check ./posted-clock-frame --render --require-openscad --parity --openscad-path libs --openscad-path .
 ```
 
-`family.py` is the authored source; `main.py` is generated from it and from `commons-lib/hardware/` (`clock_wheels`, `clock_bars`, `clock_cases`).
+`family.py` is the authored source; `main.py` is generated from it and from `commons-lib/hardware/` (`clock_teeth`, `clock_wheels`, `clock_bars`, `clock_cases`).
 
 ## En español
 

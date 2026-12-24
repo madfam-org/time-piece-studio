@@ -56,7 +56,7 @@ IFACES = """
 pivots | Wheel holes | Orificios de las ruedas | hinge | pivots, spread, pivot_dia | clock-gears, verge-escapement
 bell | Bell | Campana | pocket | bell_high, wide | striking-works
 """
-PARTS = "clock_wheels clock_bars clock_cases"
+PARTS = "clock_teeth clock_wheels clock_bars clock_cases"
 FRAME = ("millimetres, +y up and +z toward the viewer, the middle of the frame at the origin, the wheels' arbors along z",
          "milímetros, +y hacia arriba y +z hacia quien mira, el centro del armazón en el origen, los ejes de las ruedas a lo largo de z")
 FIT = ("""

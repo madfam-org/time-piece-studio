@@ -168,9 +168,15 @@ REACH = X + 0.14 * post + play                # inner face of the handle's ends
 PIN_Z = H + 0.56 * top_high
 
 
+SPAN = REACH + bar / 2.0                      # half the handle's width
+TALL = 0.44 * top_high + 0.3 * wide           # its height over the screws
+ARM = TALL * (0.62 + 0.3 * min(1.0, (SPAN - bar / 2.0 - X + 0.1 * post) / (0.2 * SPAN))) - 0.7 * bar     # the part that comes down on the top first
+FOLD = math.degrees(math.acos((0.44 * top_high + 0.5) / math.hypot(ARM, bar / 2.0)) - math.atan2(bar / 2.0, ARM))     # and how far it folds
+
+
 def handle():
-    """Upright. It folds back on its two screws."""
-    a, tall = REACH + bar / 2.0, top_high * 0.44 + 0.3 * wide
+    """Upright. It folds back on its two screws until it lies on the top."""
+    a, tall = SPAN, TALL
     line = [(a, 0.0), (a, 0.62 * tall), (0.8 * a, 0.92 * tall), (0.5 * a, tall)]
     line = line + [(-x, y) for x, y in reversed(line)]
     body = None
