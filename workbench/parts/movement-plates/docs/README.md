@@ -17,11 +17,11 @@ The frame: millimetres, +z toward the viewer. The watch's parts share one frame:
 
 ## How the parts go together
 
-**Where the holes are.** Two wheels in mesh stand `module * (teeth + leaves) / 2` apart. That gives the four distances of the train; `lever_distance` and `balance_distance` are the two that `lever-escapement` states in its own README. The angles are found each time: the part folds the train into the smallest circle round the centre wheel in which no wheel covers another's arbor and the balance swings clear of the barrel. Change a wheel and the layout may turn over; it is the same layout for the same numbers.
+**Where the holes are.** Two wheels in mesh stand `module * (teeth + leaves) / 2` apart. That gives the four distances of the train; `lever_distance` and `balance_distance` are the two that `lever-escapement` states in its own README, and `lever_bend` is its `bend`. The angles are found each time: the part folds the train into the smallest circle round the centre wheel in which no wheel covers another's arbor and the balance swings clear of the barrel. Change a wheel and the layout may turn over; it is the same layout for the same numbers.
 
-With eighty teeth driving ten leaves, seventy-five driving ten, and eighty driving eight, the centre turns once an hour, the fourth wheel sixty times and the escape wheel six hundred. A fifteen-tooth escape wheel then lets 18,000 beats an hour pass.
+With ninety teeth driving twelve leaves, eighty driving ten, and eighty driving eight, the centre turns once an hour, the fourth wheel sixty times and the escape wheel six hundred. A fifteen-tooth escape wheel then lets 18,000 beats an hour pass.
 
-**The watch.** The train bridge's feet and the cock's foot stand on the main plate and take two screws each; two steady pins would keep them from shifting. The jewels are `jewel-bearing`, pressed in.
+**The watch.** The train bridge's feet and the cock's foot stand on the main plate and take two screws each; two steady pins would keep them from shifting. The jewels are `jewel-bearing`, pressed in. The ratchet wheel turns over the bridge on the barrel's arbor; the bridge has the holes for its click and the click's spring, both in `clock-arbors`. On the dial side the main plate takes the post of the minute wheel. A lever with its fork at a right angle to its pallets makes the plate smaller: a straight one puts escape wheel, lever and balance in one line.
 
 **The clock.** Use the clock plate twice, the second one turned to face the first, with four pillars at the corners. In a clock the escape wheel stands at the top and the pallets go over it.
 
@@ -30,17 +30,22 @@ With eighty teeth driving ten leaves, seventy-five driving ten, and eighty drivi
 | Parameter | Default | Range | Meaning |
 | --- | ---: | --- | --- |
 | `module` | 1 | 0.5–3 mm | Module: pitch diameter over teeth |
-| `barrel_teeth` | 80 | 70–96 | First wheel: barrel or great wheel |
-| `centre_leaves` | 10 | 8–14 | Its pinion: on the centre wheel's arbor |
-| `centre_teeth` | 80 | 60–90 | Centre wheel: turns once an hour |
-| `third_leaves` | 10 | 8–14 | Third pinion: driven by the centre wheel |
-| `third_teeth` | 75 | 60–90 | Third wheel: between centre and seconds |
+| `barrel_teeth` | 88 | 70–96 | First wheel: barrel or great wheel |
+| `centre_leaves` | 12 | 8–14 | Its pinion: on the centre wheel's arbor |
+| `centre_teeth` | 90 | 60–96 | Centre wheel: turns once an hour |
+| `third_leaves` | 12 | 8–14 | Third pinion: driven by the centre wheel |
+| `third_teeth` | 80 | 60–90 | Third wheel: between centre and seconds |
 | `fourth_leaves` | 10 | 8–14 | Fourth pinion: driven by the third wheel |
 | `fourth_teeth` | 80 | 60–90 | Fourth wheel: turns once a minute |
 | `escape_leaves` | 8 | 6–12 | Escape pinion: driven by the fourth wheel |
 | `lever_distance` | 46.2 | 20–100 mm | Escape to lever: from the drawing of the escapement |
-| `balance_distance` | 66 | 30–160 mm | Lever to balance: from the drawing of the escapement |
-| `balance_dia` | 74 | 30–170 mm | Room for the balance: with its screws |
+| `balance_distance` | 65.8 | 30–160 mm | Lever to balance: from the drawing of the escapement |
+| `lever_bend` | 0 | -90–90° | Lever's bend: angle between pallets and fork, the same as the lever's own |
+| `balance_dia` | 76 | 30–170 mm | Room for the balance: with its screws |
+| `ratchet_teeth` | 36 | 20–60 | Ratchet wheel: its click stands on the train bridge |
+| `ratchet_module` | 1.4 | 0.6–3 mm | Its module: the same as the ratchet wheel's |
+| `minute_distance` | 28.8 | 8–80 mm | Centre to minute wheel: from the motion work, under the dial |
+| `post_dia` | 3 | 1–10 mm | Minute wheel's post: pressed into the main plate from below |
 | `thickness` | 5 | 2–14 mm | Plate thickness: main plate and clock plates |
 | `bridge` | 4 | 2–12 mm | Bridge thickness: bridges and cock |
 | `between` | 26 | 12–90 mm | Between plates: room for the wheels |
@@ -75,28 +80,33 @@ El marco: milímetros, +z hacia quien mira. Las piezas del reloj de pulso compar
 
 ### Cómo van juntas las piezas
 
-**Dónde van los orificios.** Dos ruedas engranadas quedan a `module * (dientes + hojas del piñón) / 2`. Eso da las cuatro distancias del rodaje; `lever_distance` y `balance_distance` son las dos que `lever-escapement` da en su propio README. Los ángulos se buscan cada vez: la pieza dobla el rodaje en el círculo más pequeño alrededor de la rueda de centro en el que ninguna rueda tapa el eje de otra y el volante gira sin tocar el barrilete. Si cambias una rueda, el acomodo puede voltearse; con los mismos números siempre es el mismo.
+**Dónde van los orificios.** Dos ruedas engranadas quedan a `module * (dientes + hojas del piñón) / 2`. Eso da las cuatro distancias del rodaje; `lever_distance` y `balance_distance` son las dos que `lever-escapement` da en su propio README, y `lever_bend` es su `bend`. Los ángulos se buscan cada vez: la pieza dobla el rodaje en el círculo más pequeño alrededor de la rueda de centro en el que ninguna rueda tapa el eje de otra y el volante gira sin tocar el barrilete. Si cambias una rueda, el acomodo puede voltearse; con los mismos números siempre es el mismo.
 
-Con ochenta dientes que mueven diez, setenta y cinco que mueven diez, y ochenta que mueven ocho, el centro da una vuelta por hora, la rueda cuarta sesenta y la de escape seiscientas. Una rueda de escape de quince dientes deja pasar entonces 18 000 golpes por hora.
+Con noventa dientes que mueven doce, ochenta que mueven diez, y ochenta que mueven ocho, el centro da una vuelta por hora, la rueda cuarta sesenta y la de escape seiscientas. Una rueda de escape de quince dientes deja pasar entonces 18 000 golpes por hora.
 
-**El reloj de pulso.** Los pies del puente de rodaje y el del volante descansan en la platina y llevan dos tornillos cada uno; dos pernos de posición evitarían que se muevan. Los rubíes son `jewel-bearing`, a presión.
+**El reloj de pulso.** Los pies del puente de rodaje y el del volante descansan en la platina y llevan dos tornillos cada uno; dos pernos de posición evitarían que se muevan. Los rubíes son `jewel-bearing`, a presión. La rueda de trinquete gira sobre el puente, en el árbol del barrilete; el puente trae los orificios del trinquete y de su muelle, los dos en `clock-arbors`. Del lado de la carátula, la platina recibe el poste de la rueda de minutos. Un áncora con la horquilla en escuadra hace más chica la platina: una recta pone en línea la rueda de escape, el áncora y el volante.
 
 **El reloj de péndulo.** Usa la platina vertical dos veces, la segunda volteada hacia la primera, con cuatro pilares en las esquinas. En un reloj de péndulo la rueda de escape queda arriba y las paletas van encima.
 
 | Parámetro | Valor | Rango | Significado |
 | --- | ---: | --- | --- |
 | `module` | 1 | 0.5–3 mm | Módulo: diámetro primitivo entre dientes |
-| `barrel_teeth` | 80 | 70–96 | Primera rueda: barrilete o rueda mayor |
-| `centre_leaves` | 10 | 8–14 | Su piñón: en el eje de la rueda de centro |
-| `centre_teeth` | 80 | 60–90 | Rueda de centro: da una vuelta por hora |
-| `third_leaves` | 10 | 8–14 | Piñón tercero: lo mueve la rueda de centro |
-| `third_teeth` | 75 | 60–90 | Rueda tercera: entre el centro y los segundos |
+| `barrel_teeth` | 88 | 70–96 | Primera rueda: barrilete o rueda mayor |
+| `centre_leaves` | 12 | 8–14 | Su piñón: en el eje de la rueda de centro |
+| `centre_teeth` | 90 | 60–96 | Rueda de centro: da una vuelta por hora |
+| `third_leaves` | 12 | 8–14 | Piñón tercero: lo mueve la rueda de centro |
+| `third_teeth` | 80 | 60–90 | Rueda tercera: entre el centro y los segundos |
 | `fourth_leaves` | 10 | 8–14 | Piñón cuarto: lo mueve la rueda tercera |
 | `fourth_teeth` | 80 | 60–90 | Rueda cuarta: da una vuelta por minuto |
 | `escape_leaves` | 8 | 6–12 | Piñón de escape: lo mueve la rueda cuarta |
 | `lever_distance` | 46.2 | 20–100 mm | Escape a áncora: sale del dibujo del escape |
-| `balance_distance` | 66 | 30–160 mm | Áncora a volante: sale del dibujo del escape |
-| `balance_dia` | 74 | 30–170 mm | Lugar del volante: con sus tornillos |
+| `balance_distance` | 65.8 | 30–160 mm | Áncora a volante: sale del dibujo del escape |
+| `lever_bend` | 0 | -90–90° | Quiebre del áncora: ángulo entre las paletas y la horquilla, el mismo de la pieza del áncora |
+| `balance_dia` | 76 | 30–170 mm | Lugar del volante: con sus tornillos |
+| `ratchet_teeth` | 36 | 20–60 | Rueda de trinquete: su trinquete va sobre el puente de rodaje |
+| `ratchet_module` | 1.4 | 0.6–3 mm | Su módulo: el mismo de la rueda de trinquete |
+| `minute_distance` | 28.8 | 8–80 mm | Centro a rueda de minutos: del rodaje de las manecillas, bajo la carátula |
+| `post_dia` | 3 | 1–10 mm | Poste de la rueda de minutos: a presión en la platina, por debajo |
 | `thickness` | 5 | 2–14 mm | Espesor de las platinas: platina y platinas verticales |
 | `bridge` | 4 | 2–12 mm | Espesor de los puentes: puentes de rodaje, áncora y volante |
 | `between` | 26 | 12–90 mm | Entre platinas: lugar para las ruedas |

@@ -207,6 +207,13 @@
       }
     },
     {
+      "id": "winding",
+      "label": {
+        "en": "Winding and hands",
+        "es": "Cuerda y manecillas"
+      }
+    },
+    {
       "id": "body",
       "label": {
         "en": "Plates",
@@ -243,7 +250,7 @@
     {
       "id": "barrel_teeth",
       "type": "slider",
-      "default": 80,
+      "default": 88,
       "min": 70,
       "max": 96,
       "step": 1,
@@ -267,7 +274,7 @@
     {
       "id": "centre_leaves",
       "type": "slider",
-      "default": 10,
+      "default": 12,
       "min": 8,
       "max": 14,
       "step": 1,
@@ -291,9 +298,9 @@
     {
       "id": "centre_teeth",
       "type": "slider",
-      "default": 80,
+      "default": 90,
       "min": 60,
-      "max": 90,
+      "max": 96,
       "step": 1,
       "group": "train",
       "label": {
@@ -315,7 +322,7 @@
     {
       "id": "third_leaves",
       "type": "slider",
-      "default": 10,
+      "default": 12,
       "min": 8,
       "max": 14,
       "step": 1,
@@ -339,7 +346,7 @@
     {
       "id": "third_teeth",
       "type": "slider",
-      "default": 75,
+      "default": 80,
       "min": 60,
       "max": 90,
       "step": 1,
@@ -459,7 +466,7 @@
     {
       "id": "balance_distance",
       "type": "slider",
-      "default": 66,
+      "default": 65.8,
       "min": 30,
       "max": 160,
       "step": 0.1,
@@ -481,9 +488,33 @@
       ]
     },
     {
+      "id": "lever_bend",
+      "type": "slider",
+      "default": 0,
+      "min": -90,
+      "max": 90,
+      "step": 5,
+      "group": "escapement",
+      "label": {
+        "en": "Lever's bend",
+        "es": "Quiebre del áncora"
+      },
+      "tooltip": {
+        "en": "Angle between pallets and fork, the same as the lever's own",
+        "es": "Ángulo entre las paletas y la horquilla, el mismo de la pieza del áncora"
+      },
+      "unit": "deg",
+      "visible_in_modes": [
+        "main_plate",
+        "train_bridge",
+        "balance_cock",
+        "lever_bridge"
+      ]
+    },
+    {
       "id": "balance_dia",
       "type": "slider",
-      "default": 74,
+      "default": 76,
       "min": 30,
       "max": 170,
       "step": 1,
@@ -502,6 +533,89 @@
         "train_bridge",
         "balance_cock",
         "lever_bridge"
+      ]
+    },
+    {
+      "id": "ratchet_teeth",
+      "type": "slider",
+      "default": 36,
+      "min": 20,
+      "max": 60,
+      "step": 1,
+      "group": "winding",
+      "label": {
+        "en": "Ratchet wheel",
+        "es": "Rueda de trinquete"
+      },
+      "tooltip": {
+        "en": "Its click stands on the train bridge",
+        "es": "Su trinquete va sobre el puente de rodaje"
+      },
+      "visible_in_modes": [
+        "train_bridge"
+      ]
+    },
+    {
+      "id": "ratchet_module",
+      "type": "slider",
+      "default": 1.4,
+      "min": 0.6,
+      "max": 3,
+      "step": 0.1,
+      "group": "winding",
+      "label": {
+        "en": "Its module",
+        "es": "Su módulo"
+      },
+      "tooltip": {
+        "en": "The same as the ratchet wheel's",
+        "es": "El mismo de la rueda de trinquete"
+      },
+      "unit": "mm",
+      "visible_in_modes": [
+        "train_bridge"
+      ]
+    },
+    {
+      "id": "minute_distance",
+      "type": "slider",
+      "default": 28.8,
+      "min": 8,
+      "max": 80,
+      "step": 0.1,
+      "group": "winding",
+      "label": {
+        "en": "Centre to minute wheel",
+        "es": "Centro a rueda de minutos"
+      },
+      "tooltip": {
+        "en": "From the motion work, under the dial",
+        "es": "Del rodaje de las manecillas, bajo la carátula"
+      },
+      "unit": "mm",
+      "visible_in_modes": [
+        "main_plate"
+      ]
+    },
+    {
+      "id": "post_dia",
+      "type": "slider",
+      "default": 3,
+      "min": 1,
+      "max": 10,
+      "step": 0.1,
+      "group": "winding",
+      "label": {
+        "en": "Minute wheel's post",
+        "es": "Poste de la rueda de minutos"
+      },
+      "tooltip": {
+        "en": "Pressed into the main plate from below",
+        "es": "A presión en la platina, por debajo"
+      },
+      "unit": "mm",
+      "visible_in_modes": [
+        "main_plate"
       ]
     },
     {
@@ -656,6 +770,17 @@
         "pivot_dia": 3,
         "screw_dia": 4
       }
+    },
+    {
+      "id": "side-lever",
+      "mode": "main_plate",
+      "label": {
+        "en": "Watch with a side lever",
+        "es": "Reloj con áncora en escuadra"
+      },
+      "values": {
+        "lever_bend": 90
+      }
     }
   ],
   "constraints": [
@@ -710,6 +835,107 @@
         "escape_leaves",
         "jewel_dia",
         "pivot_dia"
+      ]
+    },
+    {
+      "expression": "centre_leaves + barrel_teeth - centre_teeth >= 5 + 2 * pivot_dia / module",
+      "message": {
+        "en": "The centre wheel would touch the barrel's arbor: give the barrel more teeth or the centre wheel fewer",
+        "es": "La rueda de centro tocaría el árbol del barrilete: pon más dientes en el barrilete o menos en la de centro"
+      },
+      "severity": "error",
+      "applies_to": [
+        "centre_leaves",
+        "barrel_teeth",
+        "centre_teeth",
+        "pivot_dia",
+        "module"
+      ]
+    },
+    {
+      "expression": "third_leaves + centre_teeth - third_teeth >= 4 + pivot_dia / module",
+      "message": {
+        "en": "The third wheel would touch the centre arbor",
+        "es": "La rueda tercera tocaría el eje de centro"
+      },
+      "severity": "error",
+      "applies_to": [
+        "third_leaves",
+        "centre_teeth",
+        "third_teeth",
+        "pivot_dia",
+        "module"
+      ]
+    },
+    {
+      "expression": "fourth_leaves + third_teeth - fourth_teeth >= 4 + pivot_dia / module",
+      "message": {
+        "en": "The fourth wheel would touch the third arbor",
+        "es": "La rueda cuarta tocaría el eje de la tercera"
+      },
+      "severity": "error",
+      "applies_to": [
+        "fourth_leaves",
+        "third_teeth",
+        "fourth_teeth",
+        "pivot_dia",
+        "module"
+      ]
+    },
+    {
+      "expression": "0.59 * ratchet_module * ratchet_teeth + 3.5 * ratchet_module + pivot_dia + 3 <= module * (barrel_teeth + centre_leaves) / 2",
+      "message": {
+        "en": "The click would stand on the centre arbor: use a smaller ratchet wheel",
+        "es": "El trinquete quedaría sobre el eje de centro: usa una rueda de trinquete menor"
+      },
+      "severity": "error",
+      "applies_to": [
+        "ratchet_module",
+        "ratchet_teeth",
+        "pivot_dia",
+        "module",
+        "barrel_teeth",
+        "centre_leaves"
+      ]
+    },
+    {
+      "expression": "ratchet_module * ratchet_teeth >= 6 * pivot_dia + 4",
+      "message": {
+        "en": "The ratchet wheel is too small for the barrel's arbor",
+        "es": "La rueda de trinquete es muy chica para el árbol del barrilete"
+      },
+      "severity": "error",
+      "applies_to": [
+        "ratchet_module",
+        "ratchet_teeth",
+        "pivot_dia"
+      ]
+    },
+    {
+      "expression": "minute_distance >= post_dia + 2 * pivot_dia + 4",
+      "message": {
+        "en": "The minute wheel's post is too close to the centre arbor",
+        "es": "El poste de la rueda de minutos queda muy cerca del eje de centro"
+      },
+      "severity": "error",
+      "applies_to": [
+        "minute_distance",
+        "post_dia",
+        "pivot_dia"
+      ]
+    },
+    {
+      "expression": "minute_distance <= module * (barrel_teeth + centre_leaves) / 2",
+      "message": {
+        "en": "The minute wheel's post would leave the plate",
+        "es": "El poste de la rueda de minutos se saldría de la platina"
+      },
+      "severity": "error",
+      "applies_to": [
+        "minute_distance",
+        "module",
+        "barrel_teeth",
+        "centre_leaves"
       ]
     },
     {
@@ -873,6 +1099,39 @@
         "parameters": [
           "screw_dia",
           "between"
+        ]
+      },
+      {
+        "id": "click_seat",
+        "label": {
+          "en": "Click's seat",
+          "es": "Lugar del trinquete"
+        },
+        "geometry_type": "bolt_pattern",
+        "standard": "internal",
+        "parameters": [
+          "ratchet_teeth",
+          "ratchet_module"
+        ],
+        "compatible_with": [
+          "clock-arbors"
+        ]
+      },
+      {
+        "id": "minute_post",
+        "label": {
+          "en": "Minute wheel's post",
+          "es": "Poste de la rueda de minutos"
+        },
+        "geometry_type": "socket",
+        "standard": "internal",
+        "parameters": [
+          "minute_distance",
+          "post_dia"
+        ],
+        "compatible_with": [
+          "motion-work",
+          "clock-arbors"
         ]
       }
     ],

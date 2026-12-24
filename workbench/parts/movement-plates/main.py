@@ -45,17 +45,22 @@ def PARAM(getter, default):
 
 target_part = str(PARAM(lambda: target_part, "main_plate"))
 module = float(PARAM(lambda: module, 1))
-barrel_teeth = int(PARAM(lambda: barrel_teeth, 80))
-centre_leaves = int(PARAM(lambda: centre_leaves, 10))
-centre_teeth = int(PARAM(lambda: centre_teeth, 80))
-third_leaves = int(PARAM(lambda: third_leaves, 10))
-third_teeth = int(PARAM(lambda: third_teeth, 75))
+barrel_teeth = int(PARAM(lambda: barrel_teeth, 88))
+centre_leaves = int(PARAM(lambda: centre_leaves, 12))
+centre_teeth = int(PARAM(lambda: centre_teeth, 90))
+third_leaves = int(PARAM(lambda: third_leaves, 12))
+third_teeth = int(PARAM(lambda: third_teeth, 80))
 fourth_leaves = int(PARAM(lambda: fourth_leaves, 10))
 fourth_teeth = int(PARAM(lambda: fourth_teeth, 80))
 escape_leaves = int(PARAM(lambda: escape_leaves, 8))
 lever_distance = float(PARAM(lambda: lever_distance, 46.2))
-balance_distance = float(PARAM(lambda: balance_distance, 66))
-balance_dia = float(PARAM(lambda: balance_dia, 74))
+balance_distance = float(PARAM(lambda: balance_distance, 65.8))
+lever_bend = float(PARAM(lambda: lever_bend, 0))
+balance_dia = float(PARAM(lambda: balance_dia, 76))
+ratchet_teeth = int(PARAM(lambda: ratchet_teeth, 36))
+ratchet_module = float(PARAM(lambda: ratchet_module, 1.4))
+minute_distance = float(PARAM(lambda: minute_distance, 28.8))
+post_dia = float(PARAM(lambda: post_dia, 3))
 thickness = float(PARAM(lambda: thickness, 5))
 bridge = float(PARAM(lambda: bridge, 4))
 between = float(PARAM(lambda: between, 26))
@@ -381,18 +386,36 @@ def clear(name, spot, placed):
     return True
 
 
-def fold(placed, best, turn=12):
+def heading(start, end):
+    return math.degrees(math.atan2(end[1] - start[1], end[0] - start[0]))
+
+
+def lever_foot(escape, lever):
+    """The lever's bridge stands beside the lever, half way between its fork and the pallet arm that is farther from it."""
+    side = 0.5 * lever_bend - 60.0 if lever_bend >= 0 else 0.5 * lever_bend + 60.0
+    return step_from(lever, 0.5 * jewel_dia + 1.5 * screw_dia + 4.0, heading(escape, lever) + side)
+
+
+def foot_clear(placed):
+    foot = lever_foot(placed["escape"], placed["lever"])
+    return all(math.hypot(foot[0] - placed[k][0], foot[1] - placed[k][1]) >= REACH[k] + 1.1 * screw_dia for k in ("barrel", "centre", "third", "fourth"))
+
+
+def fold(placed, best, every=12):
     """The train folded round the centre wheel into the smallest circle: every angle is tried, near ones first."""
     if len(placed) == 7:
-        return placed, max(math.hypot(*placed[k]) + REACH[k] for k in placed)
+        return (placed, max(math.hypot(*placed[k]) + REACH[k] for k in placed)) if foot_clear(placed) else (None, best)
     name, origin, distance = STEPS[len(placed) - 2]
-    spots = [step_from(placed[origin], distance, a) for a in range(0, 360, turn)]
+    if name == "balance":                     # the lever's own shape says where
+        spots = [step_from(placed[origin], distance, heading(placed["escape"], placed["lever"]) + lever_bend)]
+    else:
+        spots = [step_from(placed[origin], distance, a) for a in range(0, 360, every)]
     kept = None
     for spot in sorted(spots, key=lambda q: math.hypot(*q)):
         if math.hypot(*spot) + REACH[name] >= best:
             break
         if clear(name, spot, placed):
-            found, size = fold({**placed, name: spot}, best, turn)
+            found, size = fold({**placed, name: spot}, best, every)
             if found and size < best:
                 kept, best = found, size
     return kept, best
@@ -401,14 +424,14 @@ def fold(placed, best, turn=12):
 # The watch. The centre wheel's arbor is the origin and the third wheel lies to its right.
 CENTRE = (0.0, 0.0)
 START = {"centre": CENTRE, "third": (D2, 0.0)}
-SPOTS, _ = fold(START, 1e9)
+FOLDED, _ = fold(START, 1e9)
+SPOTS = FOLDED
 if SPOTS is None:                       # nothing clears: the plain spiral
     SPOTS = dict(START)
-    for (wheel, origin, distance), degrees in zip(STEPS, (241.0, 60.0, 184.0, 207.0, 80.0)):
+    for (wheel, origin, distance), degrees in zip(STEPS, (241.0, 60.0, 184.0, 207.0, 207.0 + lever_bend)):
         SPOTS[wheel] = step_from(SPOTS[origin], distance, degrees)
 BARREL, THIRD, FOURTH, ESCAPE, LEVER, BALANCE = (SPOTS[k] for k in ("barrel", "third", "fourth", "escape", "lever", "balance"))
-AWAY = math.degrees(math.atan2(LEVER[1] - ESCAPE[1], LEVER[0] - ESCAPE[0]))
-LEVER_FEET = [step_from(LEVER, 0.5 * jewel_dia + 1.5 * screw_dia + 4.0, AWAY)]        # clear of the escape wheel
+LEVER_FEET = [lever_foot(ESCAPE, LEVER)]
 HOLES = [CENTRE, THIRD, FOURTH]
 JEWELS = [ESCAPE, LEVER, BALANCE]
 WIDE = max(3.0 * screw_dia, 2.4 * pivot_dia + 6.0)
@@ -424,6 +447,10 @@ def outward(point, far):
 
 EDGE = RADIUS - 0.62 * WIDE
 FEET = [outward(BARREL, EDGE), outward(THIRD, EDGE), outward(FOURTH, EDGE)]
+NEAR = math.degrees(2.8 * WIDE / EDGE)        # two feet need this much of the edge between them
+TURNED = (heading(CENTRE, FOURTH) - heading(CENTRE, THIRD) + 180.0) % 360.0 - 180.0
+if abs(TURNED) < NEAR:
+    FEET[2] = step_from(CENTRE, EDGE, heading(CENTRE, THIRD) + math.copysign(NEAR, TURNED))
 FOOT = outward(BALANCE, EDGE)
 
 
@@ -431,6 +458,24 @@ def beside(point, way):
     """Two screws in a foot, one on each side along the plate's edge."""
     a = math.atan2(point[1] - MIDDLE[1], point[0] - MIDDLE[0]) + way * 0.75 * WIDE / EDGE
     return (MIDDLE[0] + EDGE * math.cos(a), MIDDLE[1] + EDGE * math.sin(a))
+
+
+# The ratchet wheel's click stands on the web from barrel to centre, its spring's screw beside it, as `clock-arbors` draws them.
+CLICK_ARM = max(2.4 * ratchet_module, 3.0)
+CLICK_TIP = math.hypot(ratchet_module * (0.5 * ratchet_teeth + 0.85), 0.2 * ratchet_module)
+CLICK_LONG = max(0.62 * CLICK_TIP, 7.0 * ratchet_module)
+CLICK_PLACES = [(CLICK_TIP + 0.5 * CLICK_ARM + 0.3 * ratchet_module, -CLICK_LONG), (CLICK_TIP + 3.7 * CLICK_ARM + 0.3 * ratchet_module, -0.35 * CLICK_LONG)]
+CLICK_TURN = heading(BARREL, CENTRE) - math.degrees(math.atan2(CLICK_PLACES[0][1], CLICK_PLACES[0][0]))
+CLICK, CLICK_FOOT = [(BARREL[0] + x, BARREL[1] + y) for x, y in turn(CLICK_PLACES, CLICK_TURN)]
+
+
+def lonely(distance):
+    """The spot at this distance from the centre that is farthest from every other hole."""
+    others = [THIRD, FOURTH, ESCAPE, LEVER, BALANCE, BARREL] + LEVER_FEET
+    return max([step_from(CENTRE, distance, a) for a in range(0, 360, 15)], key=lambda q: min(math.hypot(q[0] - o[0], q[1] - o[1]) for o in others))
+
+
+MINUTE = lonely(minute_distance)
 
 
 def pierced(body, points, diameter):
@@ -447,7 +492,7 @@ def main_plate():
     small = 0.8 * screw_dia
     for foot in FEET + [FOOT]:
         body = pierced(body, [beside(foot, -1.0), beside(foot, 1.0)], small)
-    return pierced(body, LEVER_FEET, small)
+    return drill(pierced(body, LEVER_FEET, small), post_dia, *MINUTE)
 
 
 def foot_block(foot):
@@ -461,9 +506,11 @@ def train_bridge():
     body = disc(1.5 * WIDE, bridge, ROOM, *BARREL).union(disc(jewel_dia + 1.1 * WIDE, bridge, ROOM, *ESCAPE))
     for a, b in paths:
         body = body.union(capsule(a, b, web, bridge, ROOM))
+    body = body.union(capsule(CLICK, CLICK_FOOT, 0.8 * web, bridge, ROOM))
     for foot in FEET:
         body = body.union(foot_block(foot))
         body = pierced(body, [beside(foot, -1.0), beside(foot, 1.0)], screw_dia)
+    body = pierced(body, [CLICK, CLICK_FOOT], 0.55 * CLICK_ARM)
     return drill(drill(pierced(body, HOLES, pivot_dia), 2.2 * pivot_dia, *BARREL), jewel_dia, *ESCAPE)
 
 

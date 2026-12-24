@@ -10,7 +10,7 @@ The escapement in nearly every mechanical watch: a wheel with club-shaped teeth,
 | `lever` | The lever: two pallets, the fork and the guard finger |
 | `roller` | The roller on the balance staff, with its impulse pin |
 
-The frame: millimetres, +z toward the viewer, every part on its own arbor: the wheel's origin is on its axis on the lower face, the lever's on the pallet arbor on the lower face with the fork toward +y, the roller's on the balance staff at the level of the lever's lower face with the pin toward -y. The wheel turns clockwise seen from +z.
+The frame: millimetres, +z toward the viewer, every part on its own arbor: the wheel's origin is on its axis on the lower face, the lever's on the pallet arbor on the lower face with the fork toward +y, or turned from it by `bend`, the roller's on the balance staff at the level of the lever's lower face with the pin toward -y. The wheel turns clockwise seen from +z.
 
 ## How the parts go together
 
@@ -41,6 +41,7 @@ Two stops, which are part of the plate and not of this cartridge, keep the lever
 | `balance_lift` | 52 | 38–60° | Balance lift: angle of the balance while the pin is in the fork |
 | `stone_length` | 14 | 8–28 mm | Pallet length: from the push face back into the lever |
 | `fork_length` | 56 | 36–120 mm | Fork length: from the lever's arbor to the pin as it enters |
+| `bend` | 0 | -90–90° | Bend: angle between pallets and fork: 0 for a straight lever, 90 for one set square |
 | `arm_width` | 6 | 3–14 mm | Arm width: of the two arms that carry the pallets |
 | `pin_dia` | 4 | 2–8 mm | Impulse pin: diameter of the pin before its flat is cut |
 | `play` | 0.4 | 0.2–0.8 mm | Clearance: between parts that must pass without touching |
@@ -68,7 +69,7 @@ El escape de casi todos los relojes mecánicos de pulsera: una rueda con dientes
 | `lever` | El áncora: dos paletas, la horquilla y el dardo |
 | `roller` | El platillo del eje del volante, con su elipse |
 
-El marco: milímetros, +z hacia quien mira, cada pieza sobre su propio eje: el origen de la rueda está en su eje, en la cara inferior; el del áncora, en su eje, en la cara inferior, con la horquilla hacia +y; el del platillo, en el eje del volante, a la altura de la cara inferior del áncora, con la elipse hacia -y. La rueda gira en el sentido del reloj vista desde +z.
+El marco: milímetros, +z hacia quien mira, cada pieza sobre su propio eje: el origen de la rueda está en su eje, en la cara inferior; el del áncora, en su eje, en la cara inferior, con la horquilla hacia +y, o girada `bend` desde ahí; el del platillo, en el eje del volante, a la altura de la cara inferior del áncora, con la elipse hacia -y. La rueda gira en el sentido del reloj vista desde +z.
 
 ### Cómo van juntas las piezas
 
@@ -97,6 +98,7 @@ Dos topes, que son parte de la platina y no de este cartucho, limitan el áncora
 | `balance_lift` | 52 | 38–60° | Levante del volante: ángulo del volante mientras la elipse está en la horquilla |
 | `stone_length` | 14 | 8–28 mm | Largo de las paletas: de la cara de impulso hacia el áncora |
 | `fork_length` | 56 | 36–120 mm | Largo de la horquilla: del eje del áncora a la elipse cuando entra |
+| `bend` | 0 | -90–90° | Quiebre: ángulo entre las paletas y la horquilla: 0 para un áncora recta, 90 para una en escuadra |
 | `arm_width` | 6 | 3–14 mm | Ancho de los brazos: de los dos brazos que llevan las paletas |
 | `pin_dia` | 4 | 2–8 mm | Elipse: diámetro de la elipse antes de cortarle la cara plana |
 | `play` | 0.4 | 0.2–0.8 mm | Holgura: entre piezas que deben pasar sin tocarse |

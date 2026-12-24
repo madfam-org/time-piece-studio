@@ -2,7 +2,7 @@ S, G, B, K = "clock-arbors", "clock-gears", "mainspring-barrel", "keyless-works"
 GEAR = dict(module=1, wheel_teeth=75, pinion_leaves=10, bore=3, pinion_bore=3, thickness=2, face=6, hub_dia=9, rim_width=3, spoke_width=3)
 PARTS = {n: (S, n) for n in ("train_arbor", "long_arbor", "minute_post", "ratchet_wheel", "click", "click_spring", "click_post")}
 PARTS.update(wheel=(G, "wheel", GEAR), pinion=(G, "pinion", GEAR), wheel2=(G, "wheel", GEAR), pinion2=(G, "pinion", GEAR), core=(B, "core"), crown_wheel=(K, "crown_wheel"))
-JOINED = [("train_arbor", "wheel"), ("train_arbor", "pinion"), ("long_arbor", "wheel2"), ("long_arbor", "pinion2")]
+JOINED = [("train_arbor", "wheel"), ("train_arbor", "pinion"), ("long_arbor", "wheel2"), ("long_arbor", "pinion2"), ("click", "click_spring")]     # the blade gives when the click lifts
 STEPS, SHOW, VIEWS = 12, [0.0, 0.5], ["iso", "front"]
 f, k, b = run(S, "none"), run(K, "none"), run(B, "none")
 from shapely.geometry import Polygon
@@ -29,3 +29,6 @@ def crown(w):
     shows = (90.0 - f["STEP"] / 2) / f["STEP"] % 1.0            # 0: a tooth, 0.5: a space
     turn_ = 270.0 - first + 360.0 / c * (0.5 + shows) - w * n / c
     return loc(0, m * (n + c) / 2, 0, turn_) * loc(-k["CROWN_X"], 0, -(k["WIND_R"] - 0.1 * k["plate"]))
+def report():
+    c = common(solid(S, "click"), solid(S, "click_spring"))
+    return [f"{'FAIL ' if c > .01 else ''}click at rest and its spring share {c:.3f} mm3", f"the click lifts {max(lift(f['STEP'] * q / 40) for q in range(40)):.1f} degrees to let a tooth past"]
