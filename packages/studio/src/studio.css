@@ -262,7 +262,7 @@ dd { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; 
   grid-area: 1 / 15 / 4 / -1;
   align-self: stretch;
   display: grid;
-  grid-template: "view view rest" minmax(18rem, 1fr) "hand hand hand" auto "label take take" auto / 1fr 4rem 11rem;
+  grid-template: "view view rest" minmax(20rem, 1fr) "hand hand hand" auto "label take take" auto / 1fr 4rem 11rem;
   min-height: 0;
   margin-top: 0.5rem;
   border: 10px solid var(--plastic);
@@ -277,6 +277,7 @@ dd { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; 
 .rest li { padding: 0.6rem 0.8rem; background: var(--kit); }
 .open .label { grid-area: label; align-self: center; padding: 0.75rem 0.75rem 1.1rem 1.25rem; }
 .open .label h2 { font-size: 1.5rem; }
+.open .label p { text-wrap: balance; }
 .how { display: none; }
 .open .take { grid-area: take; align-self: center; margin: 0 1.1rem 0.35rem 0; padding: 0 1.1rem; font-size: 1.1875rem; line-height: 1.1; text-align: center; }
 

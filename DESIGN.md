@@ -7,6 +7,7 @@ colors:
   kit-yellow: "#ffd21f"
   sheet-white: "#ffffff"
   tint-blue: "#e3ebff"
+  shade-blue: "#c9d8fb"
   contact-orange: "#ff5a36"
 typography:
   display:
@@ -136,7 +137,7 @@ The colours are few and flat. Blue is the kit, yellow is the frame and the first
 
 It is not a parts viewer: never a model in a grey box with a column of numbers at its side.
 
-This record describes the first page, the dead-beat anchor. The code is in `packages/studio/src`; the values are in `studio.css`.
+This record describes the first page, the dead-beat anchor, and the landing. The code is in `packages/studio/src`; the values are in `studio.css`.
 
 **Key Characteristics:**
 
@@ -167,6 +168,7 @@ Strong primary colours, each with one job.
 
 - **Sheet white** (`sheet-white`): the sheet, the part that meets the wheel, and text on either blue.
 - **Tint blue** (`tint-blue`): the fill of parts in the line drawing, a file row under the pointer, the scrollbar's track.
+- **Shade blue** (`shade-blue`): the base of a box on the landing's shelf, under its white lid. Nothing else.
 
 White is also laid over blue at three strengths: 12% for a frame cell under the pointer, 14% for the view choice, 32% for the slider's track.
 
@@ -181,6 +183,8 @@ WCAG 2 ratios, computed from the hex values.
 | White on the view choice (14% white over deep blue) | 6.88 | Any text |
 | Yellow on deep blue, or the reverse | 6.86 | Any text |
 | White on kit blue, or the reverse | 5.84 | Any text |
+| Deep blue on shade | 6.96 | Any text |
+| Kit blue on shade | 4.09 | The outline of a cell |
 | Kit blue on tint | 4.89 | Any text; used for drawn lines |
 | White on a kit-blue cell under the pointer (12% white) | 4.64 | Any text |
 | Yellow on kit blue | 4.03 | Graphics and large text only |
@@ -294,9 +298,27 @@ The next mechanisms as cells of a yellow frame on kit blue: four columns, two on
 
 **The Empty Cell Rule.** A mechanism with no page keeps its cell, with its name and nothing else. No picture, no lock, no date.
 
+### The landing's shelf
+
+A wall of kit blue with yellow boards from side to side. Every kind of watch and clock is a box on it. One box is
+pulled out and stands open on the first board, and its place on the shelf is a dashed outline that leads to it.
+
+- **Box:** a white lid with the name, over a narrower base in shade blue. The base says how many of its mechanisms have a
+  page, in words and with one small cell for each. A box with something made has a yellow lid.
+- **Hover, and while it is open:** the lid lifts and tilts. **Focus:** the white ring.
+- **Rows are full.** The build gives each box more columns for a longer name, then fills the row. Only the last row can be short.
+- **Open:** what a box holds appears under its own row, as cells of a yellow frame: up to five side by side, or two even
+  rows. Each box has an address, and opening one needs no script.
+- **The open box:** the mechanism in a large deep-blue cell, what is still to come in small empty ones, the slider, the
+  name of what is shown and one yellow button. It is a drawing. The 3D is on the mechanism's page.
+- **The list:** every mechanism by what it does. A yellow name has its page, a small empty cell stands before one that is
+  next, and the rest are plain. An outline round a name is kept for buttons.
+- 24 columns above 89rem of window, the same with smaller lettering down to 77.5rem, 12 below that, two boxes to a row at 46rem.
+
 ### Motion
 
 - **The Real Moment Rule.** Every drawing of the mechanism takes its angles from the law of motion at one real moment. Never pose parts by eye.
+- A lid lifts in 260ms (`cubic-bezier(0.16, 1, 0.3, 1)`).
 - Fills and grounds change in 160ms. A change of view takes 520ms and slows to its end (`1 - (1 - t)^4`).
 - With reduced motion, a change of view is immediate, transitions are off and scrolling does not glide. The visitor can still turn the mechanism.
 
@@ -310,7 +332,8 @@ The next mechanisms as cells of a yellow frame on kit blue: four columns, two on
 6. Reuse as they are: `studio.css`, `tag()`, the part article, the file rows, the slider and its buttons.
 7. Make general before reusing: `frame()`, `mechanism()`, `closeUp()` and `assembly()` in `figures.ts`, and the client's flat view, 3D view and `acting()`. Today they know one wheel and one anchor.
 8. Look at the page with 3D, without it, without script and with reduced motion, at a desk and on a phone, in both languages.
-9. Set the mechanism's `page` in the catalogue in the same change. Its cell then leaves the box.
+9. Set the mechanism's `page` in the catalogue and its address in `landing-page.ts` in the same change. Its cell then leaves
+   the box and turns yellow on the landing. The landing's first words say that one mechanism can be turned: change them.
 
 ## Do's and Don'ts
 
