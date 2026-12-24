@@ -35,14 +35,14 @@ RULES = """
 pendant_dia <= band - 2 ;; The pendant is thicker than the middle ;; El pendiente es más grueso que el cuerpo
 stem_dia <= 0.45 * pendant_dia ;; The stem is too thick for this pendant ;; La tija es muy gruesa para este pendiente
 band >= above + dial_thick + 2 ;; The middle is too low to hold the dial ;; El cuerpo es muy bajo para sostener la carátula
-below >= band - above + 6 ;; The back cover would be flat: give the movement more room ;; La tapa trasera quedaría plana: da más espacio a la máquina
+below >= band - above + 10 ;; The back cover would be flat: give the movement more room ;; La tapa trasera quedaría plana: da más espacio a la máquina
 bow_dia >= 1.9 * pendant_dia + 2.4 * bow_thick + 6 ;; The bow does not clear the crown ;; La argolla no libra la corona
 bow_dia <= 0.8 * dial_dia ;; The bow is too large for this watch ;; La argolla es muy grande para este reloj
 bow_thick <= 0.6 * pendant_dia ;; The bow is thicker than the pendant can hold ;; La argolla es más gruesa de lo que aguanta el pendiente
 wall <= 0.03 * dial_dia ;; The covers are too thick ;; Las tapas son muy gruesas
 """
 PRESETS = """
-flat_dress | middle | Thin open face | Cara descubierta delgada | above=6, below=14, band=12, dial_dia=130, pendant_dia=10, bow_dia=44, bow_thick=4, stem_dia=3
+flat_dress | middle | Thin open face | Cara descubierta delgada | above=6, below=17, band=12, dial_dia=130, pendant_dia=10, bow_dia=44, bow_thick=4, stem_dia=3
 """
 IFACES = """
 stem | Stem | Tija | hinge | stem_dia, play | keyless-works

@@ -49,7 +49,7 @@ IFACES = """
 dial | Dial | Carátula | pocket | dial_dia, front | watch-dial
 movement | Movement | Máquina | pocket | dial_dia, deep | alarm-works, synchronous-clock-motor, impulse-clock
 """
-PARTS = "clock_wheels clock_bars clock_cases"
+PARTS = "clock_teeth clock_wheels clock_bars clock_cases"
 FRAME = ("millimetres, +y up and +z toward the viewer, the middle of the dial at the origin with its back on the plane z = 0",
          "milímetros, +y hacia arriba y +z hacia quien mira, el centro de la carátula en el origen y su revés en el plano z = 0")
 FIT = ("""

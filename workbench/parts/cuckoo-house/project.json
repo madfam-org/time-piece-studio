@@ -336,7 +336,7 @@
     {
       "id": "door_wide",
       "type": "slider",
-      "default": 39,
+      "default": 52,
       "min": 16,
       "max": 110,
       "step": 0.5,
@@ -360,7 +360,7 @@
     {
       "id": "door_high",
       "type": "slider",
-      "default": 38,
+      "default": 52,
       "min": 16,
       "max": 110,
       "step": 0.5,
