@@ -161,3 +161,38 @@ test.describe('with less motion asked for', () => {
     expect((await canvas.screenshot()).equals(first)).toBe(true)
   })
 })
+
+test('the whole mechanism is in the picture, in every view', async ({ page }) => {
+  await page.goto(ES)
+  await solid(page)
+  // The canvas is clear but for the mechanism, and nothing of it may touch the edge. It is read in the frame that a
+  // step has just drawn, because a canvas is empty again after that.
+  for (const view of ['angle', 'front', 'apart']) {
+    await page.locator(`.views input[value="${view}"]`).check({ force: true })
+    await page.waitForTimeout(1500)
+    const edges = await page.locator('.view canvas').evaluate(async (canvas) => {
+      const source = canvas as HTMLCanvasElement
+      const copy = Object.assign(document.createElement('canvas'), { width: source.width, height: source.height })
+      const pen = copy.getContext('2d')
+      if (pen === null) throw new Error('no pen')
+      return new Promise<{ edge: number; all: number }>((done) => {
+        document.querySelector('.step')?.dispatchEvent(new MouseEvent('click'))
+        requestAnimationFrame(() => {
+          pen.drawImage(source, 0, 0)
+          const { data } = pen.getImageData(0, 0, copy.width, copy.height)
+          let [edge, all] = [0, 0]
+          for (let i = 3; i < data.length; i += 4) {
+            if ((data[i] ?? 0) < 40) continue
+            all++
+            const at = (i - 3) / 4
+            const [x, y] = [at % copy.width, Math.floor(at / copy.width)]
+            if (x === 0 || y === 0 || x === copy.width - 1 || y === copy.height - 1) edge++
+          }
+          done({ edge, all })
+        })
+      })
+    })
+    expect(edges.all, view).toBeGreaterThan(5000)
+    expect(edges.edge, view).toBe(0)
+  }
+})

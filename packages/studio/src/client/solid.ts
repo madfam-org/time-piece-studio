@@ -25,6 +25,8 @@ async function solid(address: string, colour: string): Promise<Mesh> {
   const answer = await fetch(address)
   if (!answer.ok) throw new Error(`${address}: ${answer.status}`)
   const geometry: BufferGeometry = toCreasedNormals(new STLLoader().parse(await answer.arrayBuffer()), MathUtils.degToRad(25))
+  geometry.computeBoundingBox()
+  geometry.computeBoundingSphere()
   const mesh = new Mesh(geometry, new MeshStandardMaterial({ color: new Color(colour), roughness: 0.42, metalness: 0 }))
   mesh.castShadow = true
   mesh.receiveShadow = true
@@ -43,7 +45,11 @@ export async function solidView(place: HTMLElement, law: DeadBeat, still: () => 
 
   const scene = new Scene()
   const pair = new Group()
-  pair.position.y = -law.centreDistance / 2 + 6
+  // From the tip of the lowest tooth to the top of the anchor, with the middle of that at the middle of the view.
+  const radius = wheel.geometry.boundingSphere?.radius ?? 0
+  const top = law.centreDistance + (anchor.geometry.boundingBox?.max.y ?? 0)
+  pair.position.y = (radius - top) / 2
+  const tall = (radius + top) / 2
   anchor.position.set(0, law.centreDistance, -0.5)
   const contact = new Mesh(new SphereGeometry(1.3, 20, 14), new MeshStandardMaterial({ color: '#ff5a36', roughness: 0.4 }))
   pair.add(wheel, anchor, contact)
@@ -63,9 +69,9 @@ export async function solidView(place: HTMLElement, law: DeadBeat, still: () => 
 
   const draw = (): void => {
     asked = 0
-    // The pair is 92 mm wide and 112 mm high: stand far enough back for both.
+    // Far enough back for the whole height, and for the width of the wheel, with a little air around them.
     const half = Math.tan(MathUtils.degToRad(camera.fov / 2))
-    const distance = Math.max(58 / half, 49 / (half * camera.aspect)) + 10
+    const distance = Math.max((tall + 3) / half, (radius + 6) / (half * camera.aspect)) + 10
     camera.position.copy(eye).multiplyScalar(distance)
     camera.lookAt(0, 0, 0)
     anchor.position.z = -0.5 + gap
