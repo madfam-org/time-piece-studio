@@ -467,11 +467,7 @@ def sliding_pinion():
     body = body.union(collar).union(inner.rotate((0, 0, 0), (1, 0, 0), 180))
     side = SQUARE + play
     body = body.cut(cq.Workplane("XY").rect(side, side).extrude(4.0 * BODY).translate((0, 0, -2.0 * BODY)))
-    # The slants of the two pinions are half a tooth apart and close on each other.
-    return along_x(body.rotate((0, 0, 0), (0, 0, 1), SEAT), LEFT)
-
-
-SEAT = 180.0 / SLANTS
+    return along_x(body, LEFT)
 
 
 def plate_wheel(count, partner, x, z, first):
@@ -482,13 +478,13 @@ def plate_wheel(count, partner, x, z, first):
 def crown_wheel():
     """Over the winding pinion, its axis toward the middle of the watch."""
     x = 0.62 * WIND_LONG - module * crown_wheel_teeth / 2.0
-    return plate_wheel(crown_wheel_teeth, winding_teeth, x, WIND_R - 0.1 * plate, 0.0)
+    return plate_wheel(crown_wheel_teeth, winding_teeth, x, WIND_R - 0.1 * plate, 180.0 / crown_wheel_teeth if winding_teeth % 2 == 0 else 0.0)
 
 
 def setting_wheel():
     """Under the inner end of the sliding pinion, out of its reach until the crown is pulled."""
     x = LEFT - END - 0.35 * module - wheel_tip(setting_wheel_teeth, sliding_teeth)
-    return plate_wheel(setting_wheel_teeth, sliding_teeth, x, -SLIDE_R - 0.1 * module - plate / 2.0, 0.0)
+    return plate_wheel(setting_wheel_teeth, sliding_teeth, x, -SLIDE_R - 0.1 * module - plate / 2.0, 180.0 / setting_wheel_teeth)
 
 
 def wheel_tip(count, partner):
@@ -501,7 +497,6 @@ LEVER_AT = (SLOT_X + pull / 2.0, -lever_arm * math.cos(math.radians(SWING / 2.0)
 LEAN = math.degrees(math.asin(slide / yoke_arm))                    # the yoke's turn
 YOKE_AT = (YOKE_X, -yoke_arm)
 NOSE = 0.32 * lever_width
-DROP = 0.8 * lever_arm                        # the nose works this far below the lever's screw
 
 
 def rolled(point, centre, degrees):
@@ -516,17 +511,23 @@ def off_line(point, start, end):
 
 
 def nose_place():
-    """The nose, with the crown in, so that with the crown out it holds the yoke at its full slide."""
-    out_top = rolled((YOKE_X, 0.0), YOKE_AT, LEAN)
-    low, high = YOKE_X - 2.0 * lever_width, LEVER_AT[0]
-    for _ in range(50):
-        x = (low + high) / 2.0
-        moved = rolled((x, LEVER_AT[1] - DROP), LEVER_AT, -SWING)
-        if off_line(moved, YOKE_AT, out_top) < NOSE + lever_width / 2.0:
-            low = x
-        else:
-            high = x
-    return ((low + high) / 2.0, LEVER_AT[1] - DROP)
+    """The nose, with the crown in, so that with the crown out it holds the yoke at its full slide.
+
+    It works as high as it can: the first depth that leaves it clear of the yoke with the crown in."""
+    out_top, spot = rolled((YOKE_X, 0.0), YOKE_AT, LEAN), None
+    for i in range(40):
+        y = LEVER_AT[1] - (0.5 + 0.05 * i) * lever_arm
+        low, high = YOKE_X - 2.0 * lever_width, LEVER_AT[0]
+        for _ in range(40):
+            x = (low + high) / 2.0
+            if off_line(rolled((x, y), LEVER_AT, -SWING), YOKE_AT, out_top) < NOSE + lever_width / 2.0:
+                low = x
+            else:
+                high = x
+        spot = (x, y)
+        if x - YOKE_X >= NOSE + lever_width / 2.0 + 0.5 * play or y < YOKE_AT[1] + 1.6 * lever_width:
+            break
+    return spot
 
 
 NOSE_AT = nose_place()
