@@ -119,7 +119,8 @@ def header():
 
 
 HALF = fork_gap / 2.0
-CUP = 0.6 * cup_dia                           # depth of a cup
+CUP = 0.45 * cup_dia                          # depth of a cup
+FLOOR = HALF + fork_strip / 2.0 + 0.8          # where its floor begins
 GAP = max(1.2, 0.1 * cup_dia)                 # room around the magnet, for the coil
 
 
@@ -135,12 +136,11 @@ def steel_fork():
     body = ring
     for side in (-1.0, 1.0):
         x = side * HALF
-        body = body.union(slab(x - fork_strip / 2.0, x + fork_strip / 2.0, -0.01, fork_length, -wide / 2.0, wide / 2.0))
+        body = body.union(slab(x - fork_strip / 2.0, x + fork_strip / 2.0, -0.01, fork_length + 0.15 * cup_dia, -wide / 2.0, wide / 2.0))
         # The cup opens outward: a ring, a floor and the magnet in the middle.
-        inside, out = side * (HALF - fork_strip / 2.0), side * (HALF - fork_strip / 2.0 + CUP)
-        floor = side * (HALF - fork_strip / 2.0 + 0.3 * CUP)
-        cup = across_x(cup_dia, inside, out, fork_length).cut(across_x(cup_dia - 0.2 * cup_dia, floor, out + side, fork_length))
-        body = body.union(cup).union(across_x(0.8 * cup_dia - 2.0 * GAP, inside + side * 0.2, out, fork_length))
+        inside, floor, out = side * (HALF - 0.3 * fork_strip), side * FLOOR, side * (FLOOR + CUP)
+        cup = across_x(cup_dia, inside, out, fork_length).cut(across_x(0.8 * cup_dia, floor, out + side, fork_length))
+        body = body.union(cup).union(across_x(0.8 * cup_dia - 2.0 * GAP, floor - side * 0.3, out, fork_length))
     foot = slab(-0.32 * fork_gap, 0.32 * fork_gap, -outer - 0.45 * fork_gap, -inner - 0.3 * fork_strip, -wide / 2.0, wide / 2.0)
     body = body.union(foot)
     for side in (-1.0, 1.0):
@@ -150,8 +150,7 @@ def steel_fork():
 
 def drive_coil():
     """Stands in the right-hand cup without touching it, fixed from outside."""
-    start = HALF - fork_strip / 2.0 + 0.3 * CUP + 0.6
-    stop = HALF - fork_strip / 2.0 + CUP + 0.35 * cup_dia
+    start, stop = FLOOR + 0.6, FLOOR + CUP + 0.35 * cup_dia
     thin = 0.4 * GAP
     middle = 0.8 * cup_dia - GAP
     body = across_x(middle + thin, start, stop, fork_length).cut(across_x(middle - thin, start - 1.0, stop + 1.0, fork_length))
