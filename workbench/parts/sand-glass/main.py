@@ -404,7 +404,7 @@ def lying(height, below):
         a, b = top - slope * r0 - z0, top - slope * r1 - z1
         if b <= 0.0:
             t = a / (a - b)
-            if 0.001 < t < 0.999:
+            if t > 0.001:
                 out.append((r0 + t * (r1 - r0), z0 + t * (z1 - z0)))
             break
     return out + [(0.4, top - 0.4 * slope), (0.0, top - 0.4 * slope)] if height > 0.0 else out

@@ -538,7 +538,7 @@
       },
       "values": {
         "above": 6,
-        "below": 14,
+        "below": 17,
         "band": 12,
         "dial_dia": 130,
         "pendant_dia": 10,
@@ -587,7 +587,7 @@
       ]
     },
     {
-      "expression": "below >= band - above + 6",
+      "expression": "below >= band - above + 10",
       "message": {
         "en": "The back cover would be flat: give the movement more room",
         "es": "La tapa trasera quedaría plana: da más espacio a la máquina"
