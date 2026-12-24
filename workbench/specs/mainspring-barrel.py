@@ -25,6 +25,8 @@ air | 0.4 | 0.2..1.2/0.1 | Air between turns | Aire entre vueltas | So that the 
 #arbor | Arbor | Árbol
 core_dia | 14 | 6..40/0.5 | Core | Núcleo | The ribbon winds on it: at least a third of the drum in most watches | La cinta se enrolla en él: al menos un tercio del tambor en casi todos los relojes
 journal_dia | 7 | 3..20/0.5 | Journals | Muñones | Where the drum turns on the arbor | Donde el tambor gira sobre el árbol
+journal_low | 3 | 1..80/0.5 | Below the drum | Bajo el tambor | How far the lower journal stands out | Cuánto sale el muñón de abajo
+journal_high | 3 | 1..80/0.5 | Above the drum | Sobre el tambor | How far the upper journal stands out, before the square | Cuánto sale el muñón de arriba, antes del cuadrado
 square | 4.5 | 2..14/0.1 | Winding square | Cuadrado de cuerda | Across its flats | Entre caras
 """
 RULES = """
@@ -35,7 +37,7 @@ journal_dia + 3 <= core_dia ;; The core needs a shoulder on each side of the dru
 height >= 2 * wall + face + 1.5 ;; The drum is too low for its teeth and its spring ;; El tambor es muy bajo para sus dientes y su muelle
 """
 PRESETS = """
-clock-barrel | barrel | Clock barrel | Barrilete de reloj de mesa | barrel_teeth=84, module=1.5, height=30, wall=2.5, face=5, core_dia=18, journal_dia=10, square=6, ribbon=1.2
+clock-barrel | barrel | Clock barrel | Barrilete de reloj de mesa | barrel_teeth=84, module=1.5, height=30, wall=2.5, face=5, core_dia=18, journal_dia=10, square=6, ribbon=1.2, journal_low=4, journal_high=4
 long-run | spring_down | Long thin ribbon | Cinta larga y delgada | ribbon=0.5, air=0.3, barrel_teeth=78
 """
 IFACES = """
@@ -47,17 +49,17 @@ PARTS = "clock_teeth clock_wheels clock_springs"
 FRAME = ("millimetres, every part on the arbor's axis and at the height it works at: z = 0 is the outside of the drum's floor, and the cover closes it at `height`. A tooth and both ends of the spring lie on +x.",
          "milímetros, todas las piezas en el eje del árbol y a la altura a la que trabajan: z = 0 es el exterior del fondo del tambor, y la tapa lo cierra en `height`. Sobre +x quedan un diente y los dos extremos del muelle.")
 FIT = ("""
-All five parts share one frame, so they go together as they come. The arbor stands in the floor; the ribbon's inner end hooks on the core and its outer end on the drum's wall; the cover closes the drum and carries the other journal.
+All five parts share one frame, so they go together as they come. The arbor stands in the floor; each end of the ribbon has an eye, the inner one for the core's hook and the outer one for the hook in the drum's wall; the cover closes the drum and carries the other journal.
 
 Wound and run down, the ribbon takes up the same area, half the room between core and wall. That is an old rule, and it is the one that gives the most turns. `family.py` works out how many turns that makes round the core and how many against the wall: the difference is what the barrel can give.
 
-The drum turns with the train while the arbor stands still, held by its ratchet. Winding turns the arbor and leaves the drum alone, so the watch goes on while it is wound.
+The drum turns with the train while the arbor stands still, held by its ratchet. Winding turns the arbor clockwise, seen from its square, and leaves the drum alone, so the watch goes on while it is wound. The drum follows in the same direction.
 """, """
-Las cinco piezas comparten un solo marco, así que van juntas tal como salen. El árbol se apoya en el fondo; el extremo interior de la cinta se engancha en el núcleo y el exterior en la pared del tambor; la tapa cierra el tambor y lleva el otro muñón.
+Las cinco piezas comparten un solo marco, así que van juntas tal como salen. El árbol se apoya en el fondo; cada extremo de la cinta tiene un ojo, el interior para el gancho del núcleo y el exterior para el de la pared del tambor; la tapa cierra el tambor y lleva el otro muñón.
 
 Con cuerda y sin ella, la cinta ocupa la misma área, la mitad del espacio entre el núcleo y la pared. Es una regla antigua, y es la que da más vueltas. `family.py` calcula cuántas vueltas caben alrededor del núcleo y cuántas contra la pared: la diferencia es lo que puede dar el barrilete.
 
-El tambor gira con el rodaje mientras el árbol está quieto, detenido por su trinquete. Al dar cuerda gira el árbol y el tambor no, y por eso el reloj sigue andando mientras se le da cuerda.
+El tambor gira con el rodaje mientras el árbol está quieto, detenido por su trinquete. Al dar cuerda gira el árbol, en el sentido del reloj visto desde el cuadrado, y el tambor no, y por eso el reloj sigue andando mientras se le da cuerda. El tambor lo sigue en el mismo sentido.
 """)
 CODE = '''
 DRUM = module * (barrel_teeth / 2.0 - 2.2)    # outside of the drum, radius
@@ -68,7 +70,13 @@ MIDDLE = math.sqrt((ROOM ** 2 + CORE ** 2) / 2.0)    # the ribbon fills half the
 INSIDE = height - 2.0 * wall                  # between floor and cover
 NEAR = CORE + 0.35 + ribbon / 2.0             # the ribbon's two ends
 FAR = ROOM - 0.25 - ribbon / 2.0
-HOOK = 0.8 * ribbon + 0.5
+PEG, TALL = 1.6, 0.4 * INSIDE                 # width and height of the hooks
+EYE = 0.4                                     # the hooks begin this far from the ribbon's ends
+
+
+def hook_at(inner, outer, first):
+    """A peg through the ribbon's eye. A wound ribbon pulls on its two ends, so each hook stands inside the ribbon, not behind it."""
+    return cq.Workplane("XY").box(outer - inner, PEG, TALL, centered=(False, False, True)).translate((inner, first, height / 2.0))
 
 
 def even(count):
@@ -80,7 +88,14 @@ DOWN = even(2.0 * (ROOM - MIDDLE) / STEP)     # half turns against the wall, run
 
 
 def ribbon_of(distances):
-    return coil(distances, ribbon, INSIDE - 0.8, wall + 0.4)
+    """The spiral, a little ribbon beyond each hook, and the two eyes."""
+    high, half = INSIDE - 0.8, ribbon / 2.0
+    more = math.degrees(2.2 / NEAR), math.degrees(2.2 / FAR)
+    body = coil(distances, ribbon, high, wall + 0.4)
+    body = body.union(sector(NEAR - half, NEAR + half, -more[0], 0.01, high, wall + 0.4)).union(sector(FAR - half, FAR + half, -0.01, more[1], high, wall + 0.4))
+    for x, y in ((NEAR, EYE - 0.2), (FAR, -EYE - PEG - 0.2)):
+        body = body.cut(cq.Workplane("XY").box(2.0 * ribbon + 1.0, PEG + 0.4, TALL + 0.4, centered=(True, False, True)).translate((x, y, height / 2.0)))
+    return body
 
 
 def spring_wound():
@@ -96,8 +111,7 @@ def spring_down():
 def barrel():
     body = flat(clock_wheel_outline(barrel_teeth, module, leaves), face).union(disc(2.0 * DRUM, height - face / 2.0, face / 2.0))
     body = body.cut(disc(2.0 * ROOM, height, wall)).cut(disc(2.0 * ROOM + wall, height, height - wall))
-    hook = cq.Workplane("XY").box(HOOK + 1.0, 1.6, INSIDE + 0.2, centered=(False, False, False)).translate((ROOM - HOOK, 0.3, wall - 0.2))
-    return drill(body.union(hook), journal_dia + 0.3)
+    return drill(body.union(hook_at(FAR - 0.4 * ribbon, ROOM + 0.5 * wall, -EYE - PEG)), journal_dia + 0.3)
 
 
 def cover():
@@ -107,11 +121,8 @@ def cover():
 
 
 def core():
-    reach = 1.5 * wall
-    body = arbor([(journal_dia, wall + reach + 0.2), (core_dia, INSIDE - 0.4), (journal_dia, wall + reach + 0.2)], -reach)
-    # The hook stands behind the ribbon's inner end.
-    hook = cq.Workplane("XY").box(CORE - 0.25 * journal_dia, 1.6, 0.4 * INSIDE, centered=(False, False, True)).translate((0.25 * journal_dia + 0.35 + 0.8 * ribbon, -1.9, height / 2.0))
-    body = body.union(hook.intersect(disc(2.0 * (NEAR + 0.3 * ribbon), height)))
-    return body.union(cq.Workplane("XY").rect(square, square).extrude(2.0 * square + 0.5).translate((0, 0, height + reach - 0.5)))
+    body = arbor([(journal_dia, wall + journal_low + 0.2), (core_dia, INSIDE - 0.4), (journal_dia, wall + journal_high + 0.2)], -journal_low)
+    body = body.union(hook_at(0.25 * journal_dia, NEAR + 0.4 * ribbon, EYE).intersect(disc(2.0 * (NEAR + 0.4 * ribbon), height)))
+    return body.union(cq.Workplane("XY").rect(square, square).extrude(2.0 * square + 0.5).translate((0, 0, height + journal_high - 0.5)))
 '''
 NOTIME = False
