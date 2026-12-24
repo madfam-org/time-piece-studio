@@ -173,7 +173,7 @@
       "id": "teeth",
       "type": "slider",
       "default": 15,
-      "min": 12,
+      "min": 13,
       "max": 18,
       "step": 1,
       "group": "wheel",

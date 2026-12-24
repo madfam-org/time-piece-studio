@@ -12,7 +12,7 @@ passing_spring | Passing spring | Resorte de paso | #d8b866 | The light strip th
 """
 PARAMS = """
 #wheel | Wheel | Rueda
-teeth | 15# | 12..18/1 | Teeth | Dientes | Fifteen in most box chronometers | Quince en casi todos los cronómetros de caja
+teeth | 15# | 13..18/1 | Teeth | Dientes | Fifteen in most box chronometers | Quince en casi todos los cronómetros de caja
 outer_dia | 100 | 60..180/1 | Diameter | Diámetro | Across the tips of the teeth | Entre las puntas de los dientes
 drop | 1.5° | 0.8..3/0.1 | Drop | Caída | Free turn of the wheel before and after the push | Giro libre de la rueda antes y después del empuje
 #staff | Rollers | Platillos

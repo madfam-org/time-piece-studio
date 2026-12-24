@@ -25,7 +25,7 @@ Turning back, the small pallet pushes the passing spring away from the bar, and 
 
 | Parameter | Default | Range | Meaning |
 | --- | ---: | --- | --- |
-| `teeth` | 15 | 12–18 | Teeth: fifteen in most box chronometers |
+| `teeth` | 15 | 13–18 | Teeth: fifteen in most box chronometers |
 | `outer_dia` | 100 | 60–180 mm | Diameter: across the tips of the teeth |
 | `drop` | 1.5 | 0.8–3° | Drop: free turn of the wheel before and after the push |
 | `roller_dia` | 46 | 24–100 mm | Large roller: it turns between two teeth and takes the push |
@@ -74,7 +74,7 @@ De regreso, la paleta pequeña aparta de la barra el resorte de paso, y nada má
 
 | Parámetro | Valor | Rango | Significado |
 | --- | ---: | --- | --- |
-| `teeth` | 15 | 12–18 | Dientes: quince en casi todos los cronómetros de caja |
+| `teeth` | 15 | 13–18 | Dientes: quince en casi todos los cronómetros de caja |
 | `outer_dia` | 100 | 60–180 mm | Diámetro: entre las puntas de los dientes |
 | `drop` | 1.5 | 0.8–3° | Caída: giro libre de la rueda antes y después del empuje |
 | `roller_dia` | 46 | 24–100 mm | Platillo grande: gira entre dos dientes y recibe el empuje |

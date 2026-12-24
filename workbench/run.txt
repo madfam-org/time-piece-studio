@@ -1,1 +1,1 @@
-detent-escapement duplex-escapement pinwheel-escapement watch-hands balance-and-spring
+coaxial-escapement
