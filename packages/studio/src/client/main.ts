@@ -1,16 +1,8 @@
 import { deadBeat, type DeadBeatParts } from '@time-piece-studio/motion'
 import { flatView, type View } from './flat.ts'
+import { byHand, one } from './hand.ts'
 import type { Angle, SolidView } from './solid.ts'
 import { acting, nextMoment } from './turn.ts'
-
-/** A drag this long, in pixels, is one whole swing of the pendulum. */
-const PIXELS_PER_PERIOD = 420
-
-const one = <E extends Element>(within: ParentNode, name: string): E => {
-  const found = within.querySelector<E>(name)
-  if (found === null) throw new Error(`the page has no ${name}`)
-  return found
-}
 
 const stage = one<HTMLElement>(document, '.stage')
 const place = one<HTMLElement>(stage, '.view')
@@ -88,19 +80,12 @@ for (const button of stage.querySelectorAll<HTMLButtonElement>('.step')) {
   })
 }
 
-place.addEventListener('pointerdown', (down) => {
-  if (down.button !== 0) return
+byHand(place, () => {
   stop()
-  place.setPointerCapture(down.pointerId)
-  const from = { x: down.clientX, phase }
-  const move = (event: PointerEvent): void => {
-    if (event.pointerId !== down.pointerId) return
-    phase = from.phase + (event.clientX - from.x) / PIXELS_PER_PERIOD
-    show()
-  }
-  const end = new AbortController()
-  place.addEventListener('pointermove', move, { signal: end.signal })
-  for (const over of ['pointerup', 'pointercancel']) place.addEventListener(over, () => end.abort(), { signal: end.signal })
+  return phase
+}, (to) => {
+  phase = to
+  show()
 })
 
 document.addEventListener('visibilitychange', () => {

@@ -30,6 +30,7 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 6px; }
 .outlines { position: absolute; width: 0; height: 0; }
 [hidden] { display: none !important; }
+.said, .views legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The kit: the frame of parts at the left, the mechanism they make at the right. */
 .kit {
@@ -39,21 +40,21 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.
   background: linear-gradient(90deg, var(--kit) 60%, var(--deep) 60%);
   color: #fff;
 }
-.kit header {
-  grid-area: 1 / 1 / 2 / -1;
-  z-index: 1;
+.kit header { grid-area: 1 / 1 / 2 / -1; z-index: 1; }
+header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 1.25rem var(--edge) 0;
   font-weight: 600;
 }
-.kit header a { padding: 0.5rem 0; }
+header a { padding: 0.5rem 0; }
 .studio { font-weight: 800; letter-spacing: -0.01em; }
-.title { grid-area: title; padding: clamp(1.5rem, 4svh, 3rem) var(--edge) 0; }
+a.studio:not(:hover) { text-decoration: none; }
+.kit .title { grid-area: title; padding: clamp(1.5rem, 4svh, 3rem) var(--edge) 0; }
 .title h1 { font-size: clamp(3.25rem, 7.2vw, 6rem); line-height: 0.92; letter-spacing: -0.035em; }
 .title p { margin-top: 1rem; max-width: 34ch; font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.35; }
-.sprue { grid-area: sprue; display: grid; align-items: end; min-height: 0; padding: 1.75rem var(--edge) 2rem; }
+.kit .sprue { grid-area: sprue; display: grid; align-items: end; min-height: 0; padding: 1.75rem var(--edge) 2rem; }
 .frame { display: block; width: 100%; max-height: 56svh; }
 .frame .runner, .frame .gate { fill: none; stroke: var(--plastic); stroke-width: 3.4; stroke-linecap: round; }
 .frame .gate { stroke-width: 2; pointer-events: none; }
@@ -107,7 +108,7 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.
 .apart [data-part="wheel"] { left: 58%; right: auto; text-align: left; }
 .apart [data-part="wheel"] b { margin-left: 0; }
 /* A dark control's own colour is lost on the stage's blue, so the ring is white whatever the control's text is. */
-.stage :focus-visible { outline-color: #fff; }
+.stage :focus-visible, .open :focus-visible { outline-color: #fff; }
 .bench { display: grid; gap: 0.75rem; }
 .moment { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.25rem 0.75rem; }
 .moment b { font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; }
@@ -119,7 +120,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .step:hover, .run:hover { background: #fff; color: var(--deep); }
 .run { min-width: 8.25rem; min-height: 2.75rem; padding: 0 0.9rem; border: 2px solid #fff; border-radius: 1.4rem; background: none; font-weight: 600; }
 .views { display: flex; min-width: 0; padding: 0; border: 0; border-radius: 1.4rem; background: rgb(255 255 255 / 0.14); }
-.views legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .views label { flex: 1; }
 .views input { position: absolute; opacity: 0; }
 .views span { display: grid; place-items: center; min-height: 2.75rem; padding: 0 0.8rem; border-radius: 1.4rem; font-weight: 600; cursor: pointer; }
@@ -151,7 +151,7 @@ input[type="range"]::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border:
 
 /* The instruction sheet: white, and the kit's blue as its only ink. */
 .sheet { max-width: 82rem; margin: 0 auto; padding: clamp(4rem, 9vw, 7.5rem) var(--edge) 0; }
-.sheet h2, .box h2 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); letter-spacing: -0.03em; }
+.sheet h2, .box h2, .use h2 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); letter-spacing: -0.03em; }
 .intro { max-width: 58ch; margin-top: 1rem; font-size: 1.25rem; line-height: 1.45; }
 .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem 1.5rem; padding: 0; margin-top: 2.5rem; list-style: none; }
 .close-up { display: block; width: 100%; aspect-ratio: 1; border-radius: 1.125rem; background: var(--kit); }
@@ -204,21 +204,142 @@ dd { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; 
 .box .intro { max-width: 74.5rem; }
 .box ul { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; margin-top: 2.5rem; list-style: none; border: 6px solid var(--plastic); border-radius: 1.25rem; overflow: hidden; }
 .box li { display: grid; align-items: end; min-height: 8rem; padding: 1rem 1.1rem; box-shadow: 0 0 0 3px var(--plastic); font-size: 1.25rem; font-weight: 600; line-height: 1.15; }
+
+/* The landing: a wall of shelves with a box for each kind of clock, and one box open on the first board. */
+.wall { --board: 0.875rem; padding-bottom: clamp(3rem, 6vw, 5rem); background: var(--kit); color: #fff; overflow-x: clip; }
+.shelf {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  grid-auto-flow: row dense;
+  align-items: end;
+  gap: calc(var(--board) + 1.5rem) 0.5rem;
+  padding: 0 var(--edge);
+}
+.shelf + .shelf { margin-top: calc(var(--board) + clamp(2rem, 4vw, 3.5rem)); }
+.shelf .title { grid-area: 1 / 1 / 2 / 14; align-self: center; padding-top: clamp(1rem, 3svh, 2rem); }
+.edge { grid-column: 1 / -1; margin-bottom: calc(-0.625rem - var(--board)); font-size: 1.5rem; }
+.title ~ .edge { grid-area: 2 / 1 / 3 / 15; }
+.boxes, .boxes > li { display: contents; list-style: none; }
+.carton, .slot { position: relative; display: grid; min-height: 7.25rem; border-radius: 0.5rem; text-decoration: none; line-height: 1.12; scroll-margin-top: 4.5rem; }
+/* The board runs from one side of the wall to the other under every row: each box draws the whole of it. */
+.carton::after, .slot::after { content: ""; position: absolute; z-index: -1; top: 100%; left: -100vw; right: -100vw; height: var(--board); background: var(--plastic); pointer-events: none; }
+.carton { grid-template-rows: 1fr auto; color: var(--deep); }
+.carton:focus-visible { outline-color: #fff; }
+.lid { z-index: 1; padding: 0.7rem 0.8rem 0.6rem; border-radius: 0.5rem 0.5rem 0.25rem 0.25rem; background: var(--sheet); font-size: 1.1875rem; font-weight: 800; letter-spacing: -0.01em; transform-origin: 0 100%; transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1); }
+.made > .lid { background: var(--plastic); }
+.base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.35rem 0.5rem; margin: 0 0.25rem; padding: 0.55rem 0.55rem 0.6rem; border-radius: 0 0 0.375rem 0.375rem; background: #c9d8fb; font-size: 1.0625rem; font-weight: 600; line-height: 1; white-space: nowrap; }
+.cells { display: flex; gap: 0.2rem; }
+.cells i { width: 0.7rem; height: 0.7rem; border: 2px solid var(--kit); border-radius: 0.2rem; }
+.cells .made { background: var(--plastic); }
+.carton:hover .lid, li:has(> :target) .lid { transform: translateY(-0.5rem) rotate(-1.5deg); }
+.slot { align-content: center; gap: 0.35rem; padding: 0.7rem 0.8rem; border: 2px dashed #fff; }
+.slot b { font-size: 1.1875rem; font-weight: 800; }
+.slot:hover { background: rgb(255 255 255 / 0.12); }
+
+/* What a box holds, under its row. The address opens it, so it needs no script. */
+.inside { grid-column: 1 / -1; display: none; grid-template-columns: 1fr auto; align-items: center; gap: 0.25rem 1.5rem; scroll-margin-top: 13rem; }
+.inside:target { display: grid; }
+.inside h3 { font-size: 1.75rem; }
+.inside p { grid-column: 1; }
+.close { grid-area: 1 / 2 / 3 / 3; display: grid; place-items: center; min-height: 2.75rem; padding: 0 1.1rem; border: 2px solid #fff; border-radius: 1.4rem; font-weight: 600; text-decoration: none; }
+.close:hover { background: #fff; color: var(--deep); }
+.inside ul { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); padding: 0; margin-top: 0.75rem; list-style: none; border: 6px solid var(--plastic); border-radius: 1.25rem; overflow: hidden; }
+.inside li, .rest li { display: grid; align-items: end; box-shadow: 0 0 0 3px var(--plastic); font-weight: 600; line-height: 1.15; }
+.inside li { min-height: 6rem; padding: 0.9rem 1rem; }
+.inside .made, .rest .made { padding: 0; background: var(--plastic); color: var(--deep); }
+.inside .made a, .rest .made a { display: grid; align-items: end; height: 100%; padding: 0.9rem 1rem; font-weight: 800; }
+
+/* The open box: the frame of a kit, with the mechanism in its large cell and what is still to come in the small ones. */
+.open {
+  grid-area: 1 / 15 / 4 / -1;
+  align-self: stretch;
+  display: grid;
+  grid-template: "view rest" minmax(13rem, 1fr) "hand hand" auto "label take" auto / 1fr 11rem;
+  min-height: 0;
+  margin-top: 0.5rem;
+  border: 10px solid var(--plastic);
+  border-radius: 1.5rem;
+  background: var(--deep);
+  overflow: hidden;
+  scroll-margin-top: 0.5rem;
+}
+.open .view { position: relative; inset: auto; grid-area: view; min-height: 0; margin: 0.75rem 0.5rem 0; }
+.open .hand { grid-area: hand; padding: 0.35rem 1.25rem 0; box-shadow: none; }
+.open .rest { grid-area: rest; display: grid; grid-auto-rows: 1fr; padding: 0; list-style: none; border: 0 solid var(--plastic); }
+.rest li { padding: 0.6rem 0.8rem; background: var(--kit); }
+.open .label { grid-area: label; align-self: center; padding: 0.75rem 0.75rem 1.1rem 1.25rem; }
+.open .label h2 { font-size: 1.5rem; }
+.open .take { grid-area: take; align-self: center; margin: 0 1.1rem 0.35rem 0; padding: 0 1.1rem; font-size: 1.1875rem; line-height: 1.1; text-align: center; }
+
+/* Every mechanism, by what it does. A filled name has its page, an outlined one is next. */
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; margin-top: 1.5rem; }
+.groups { columns: 3; column-gap: clamp(2rem, 4vw, 4rem); margin-top: 2.5rem; }
+.groups > div { break-inside: avoid; padding-bottom: 2.25rem; }
+.groups h3 { font-size: 1.5rem; }
+.groups ul { display: grid; justify-items: start; gap: 0.45rem; padding: 0; margin-top: 0.75rem; list-style: none; line-height: 1.25; }
+.groups .made a, .legend .made { display: inline-grid; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 1.4rem; background: var(--plastic); font-weight: 800; }
+.legend .made { min-height: 2.25rem; }
+.groups .made a:hover { background: var(--tint); }
+.groups .next, .legend .next { position: relative; padding: 0.25rem 0.9rem; border: 2px solid var(--kit); border-radius: 1.4rem; font-weight: 600; }
+
+/* What a page gives, and the way to the first one. */
+.use { display: grid; grid-template-columns: 5fr 6fr; gap: 2rem clamp(2rem, 5vw, 5rem); align-items: center; margin-top: clamp(3rem, 7vw, 6rem); padding: clamp(3.5rem, 7vw, 6rem) max(var(--edge), (100% - 74.5rem) / 2); background: var(--kit); color: #fff; }
+.use .steps li::before { color: var(--plastic); }
+.use .steps li:last-child { padding-bottom: 0; }
+.use .unbuilt { margin: 0; color: var(--deep); }
+.use .take { margin: 0; padding: 0 1.5rem; }
+.use :focus-visible { outline-color: #fff; }
+
 footer { display: grid; gap: 0.5rem; padding: 2.5rem var(--edge) 3rem; background: var(--deep); color: #fff; }
+
+.boxes [data-desk="3"] { grid-column: span 3; }
+.boxes [data-desk="4"] { grid-column: span 4; }
+.boxes [data-desk="5"] { grid-column: span 5; }
+.boxes [data-desk="6"] { grid-column: span 6; }
+.boxes [data-desk="7"] { grid-column: span 7; }
+.boxes [data-desk="8"] { grid-column: span 8; }
 
 @media (max-width: 60rem) {
   .kit { display: flex; flex-direction: column; background: var(--kit); }
-  .kit header { padding-top: 0.75rem; }
-  .title { padding-top: 0.5rem; }
+  header { padding-top: 0.75rem; }
+  .kit .title { padding-top: 0.5rem; }
   .title p { margin-top: 0.75rem; }
   .stage { margin-top: 1rem; padding-top: 0.75rem; background: var(--deep); }
   .scene { flex: none; height: min(46svh, 26rem); }
-  .sprue { padding-top: var(--edge); }
+  .kit .sprue { padding-top: var(--edge); }
   .frame { max-height: none; }
   .stages { grid-template-columns: repeat(2, 1fr); }
   .build, .part { grid-template-columns: 1fr; }
   .assembly { max-width: 34rem; }
   .box ul { grid-template-columns: repeat(2, 1fr); }
+  .shelf { grid-template-columns: repeat(12, 1fr); }
+  .shelf .title, .open, .title ~ .edge { grid-area: auto / 1 / auto / -1; }
+  .open { margin-top: 0; grid-template-rows: min(38svh, 20rem) auto auto; }
+  .boxes [data-table="3"] { grid-column: span 3; }
+  .boxes [data-table="4"] { grid-column: span 4; }
+  .boxes [data-table="5"] { grid-column: span 5; }
+  .boxes [data-table="6"] { grid-column: span 6; }
+  .boxes [data-table="7"] { grid-column: span 7; }
+  .boxes [data-table="8"] { grid-column: span 8; }
+  .groups { columns: 2; }
+  .use { grid-template-columns: 1fr; }
+}
+@media (max-width: 40rem) {
+  .boxes > li > a { grid-column: span 6; }
+  .shelf .title { padding-top: 0; }
+  .title ~ .open { margin-top: -0.75rem; }
+  .lid, .slot b { font-size: 1.0625rem; hyphens: auto; }
+  .inside { grid-template-columns: 1fr; }
+  .close { grid-area: auto; justify-self: start; margin-top: 0.75rem; }
+  .inside ul { grid-template-columns: repeat(2, 1fr); }
+  .open { grid-template: "view" min(36svh, 18rem) "hand" auto "label" auto "take" auto "rest" auto / 1fr; border-width: 8px; }
+  .open .label { padding-bottom: 0.5rem; }
+  .open .take { margin: 0.25rem 1.25rem 1.25rem; }
+  .open .rest { grid-template-columns: 1fr 1fr; }
+  .rest li { min-height: 4.5rem; }
+  .groups { columns: 1; }
 }
 @media (max-width: 32rem) {
   /* The frame shrinks with the screen: its numbers and names grow in it, so that they stay readable. */

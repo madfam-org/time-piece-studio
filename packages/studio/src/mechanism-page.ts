@@ -1,20 +1,15 @@
 import { MECHANISMS, type Mechanism } from '@time-piece-studio/catalogue'
-import { deadBeat, type DeadBeat, type DeadBeatParts } from '@time-piece-studio/motion'
-import { DEAD_BEAT_DOUBT, DEAD_BEAT_HISTORY, DEAD_BEAT_WORDS } from './dead-beat-words.ts'
-import { assembly, closeUp, frame, mechanism, outlines } from './figures.ts'
+import { deadBeat, type DeadBeatParts } from '@time-piece-studio/motion'
+import { DEAD_BEAT_DOUBT, DEAD_BEAT_HISTORY, DEAD_BEAT_WORDS, type MechanismWords } from './dead-beat-words.ts'
+import { assembly, closeUp, frame, mechanism, outlines, pushes } from './figures.ts'
 import { html, type Html } from './html.ts'
 import { decimal, type Language } from './language.ts'
 import { type BuiltPart, FILE_KINDS, numberOf, type Pack, partOf } from './parts.ts'
+import { type Address, masthead, type PageAssets, shell } from './shell.ts'
 
-export const DEAD_BEAT_ADDRESS: Readonly<Record<Language, string>> = {
+export const DEAD_BEAT_ADDRESS: Address = {
   es: '/es/mecanismos/ancora-de-reposo/',
   en: '/en/mechanisms/dead-beat/',
-}
-
-export interface PageAssets {
-  readonly style: string
-  readonly script: string
-  readonly font: string
 }
 
 const SLUGS = ['escape-wheel', 'escapement-pallets'] as const
@@ -37,10 +32,11 @@ export function partsOfTheLaw(pack: Pack): DeadBeatParts {
   return { teeth: of('teeth'), outer_dia: of('outer_dia'), span: of('span'), impulse: of('impulse'), lock: of('lock'), drop: of('drop') }
 }
 
-export function deadBeatPage(language: Language, pack: Pack, assets: PageAssets): Html {
+/** What the page says, with the numbers of the pack. */
+export function deadBeatWords(language: Language, pack: Pack): MechanismWords {
   const law = deadBeat(partsOfTheLaw(pack))
   const [wheel, anchor] = [partOf(pack, 'escape-wheel'), partOf(pack, 'escapement-pallets')]
-  const words = DEAD_BEAT_WORDS[language]({
+  return DEAD_BEAT_WORDS[language]({
     teeth: decimal(numberOf(wheel, 'teeth')),
     wheelThickness: withUnit(numberOf(wheel, 'thickness'), 'mm'),
     anchorThickness: withUnit(numberOf(anchor, 'thickness'), 'mm'),
@@ -50,7 +46,13 @@ export function deadBeatPage(language: Language, pack: Pack, assets: PageAssets)
     leastSwing: withUnit(Math.ceil(law.leastSwing * 10) / 10, 'deg'),
     secondsPerTurn: decimal(numberOf(wheel, 'teeth') * 2 * SECONDS_EACH_WAY),
   })
-  const other = language === 'es' ? 'en' : 'es'
+}
+
+export function deadBeatPage(language: Language, pack: Pack, assets: PageAssets): Html {
+  const law = deadBeat(partsOfTheLaw(pack))
+  const [wheel, anchor] = [partOf(pack, 'escape-wheel'), partOf(pack, 'escapement-pallets')]
+  const words = deadBeatWords(language, pack)
+  const address = DEAD_BEAT_ADDRESS
   const parts: readonly (readonly [Slug, BuiltPart])[] = [['escape-wheel', wheel], ['escapement-pallets', anchor]]
   const anchorOf = (slug: Slug): string => `#${slug}`
   const c = words.controls
@@ -65,25 +67,10 @@ export function deadBeatPage(language: Language, pack: Pack, assets: PageAssets)
 <div class="numbers"><h4>${words.numbersHeading}</h4><dl>${built.numbers.map(({ label, value, unit }) => html`<div><dt>${label[language]}</dt><dd>${withUnit(value, unit)}</dd></div>`)}</dl></div>
 </article>`
 
-  return html`<!doctype html>
-<html lang="${language}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#1f5ae0">
-<title>${words.title} | Time Piece Studio</title>
-<meta name="description" content="${words.description}">
-<link rel="alternate" hreflang="${other}" href="${DEAD_BEAT_ADDRESS[other]}">
-<link rel="preload" href="${assets.font}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${assets.style}">
-<script type="module" src="${assets.script}"></script>
-</head>
-<body>
-${outlines({ wheel, anchor })}
+  return shell({ language, address, assets, pack, title: `${words.title} | Time Piece Studio`, description: words.description }, html`${outlines({ wheel, anchor })}
 <main>
 <section class="kit">
-<header><span class="studio" lang="en">Time Piece Studio</span><a href="${DEAD_BEAT_ADDRESS[other]}" hreflang="${other}" lang="${other}">${words.otherLanguage}</a></header>
+${masthead({ language, address })}
 <div class="title"><h1>${words.title}</h1><p>${words.lead}</p></div>
 <div class="stage" data-numbers="${JSON.stringify(partsOfTheLaw(pack))}" data-seconds="${2 * SECONDS_EACH_WAY}">
 <div class="scene"><div class="view">${mechanism(law, law.at(0), words.still)}</div>
@@ -115,16 +102,8 @@ ${DEAD_BEAT_HISTORY.map((line) => html`<p>${line[language]} <a href="${line.sour
 
 <section class="box" aria-labelledby="next"><h2 id="next">${words.nextHeading}</h2><p class="intro">${words.nextIntro(covered, mechanisms.length)}</p>
 <ul>${mechanisms.filter(({ slice, page }) => slice === 1 && page === undefined).map(({ name }) => html`<li>${name[language]}</li>`)}</ul></section>
-</main>
-<footer><p>${words.licence}</p><p><a href="${pack.from}/tree/${pack.commit}">${words.source}</a></p></footer>
-</body>
-</html>
-`
+</main>`)
 }
-
-/** The slider's track, with the two short stretches in which a tooth pushes. */
-const pushes = (law: DeadBeat): Html[] => law.spans.filter(({ stage }) => stage.endsWith('impulse'))
-  .map(({ from, to }) => html`<rect x="${from.toFixed(4)}" width="${(to - from).toFixed(4)}" height="1"/>`)
 
 function viewBoxOf({ outline }: BuiltPart): string {
   const at = [...outline.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)]

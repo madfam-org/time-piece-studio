@@ -4,9 +4,11 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
+import { landingPage } from '../src/landing-page.ts'
 import { LANGUAGES } from '../src/language.ts'
 import { DEAD_BEAT_ADDRESS, deadBeatPage } from '../src/mechanism-page.ts'
 import { FILE_KINDS, PACK_FOLDER, readPack } from '../src/parts.ts'
+import { LANDING_ADDRESS } from '../src/shell.ts'
 
 /** Every file of the site, by its address. */
 export async function site(): Promise<Map<string, Uint8Array | string>> {
@@ -22,18 +24,22 @@ export async function site(): Promise<Map<string, Uint8Array | string>> {
   files.set('/assets/gabarito-licence.txt', readFileSync(at('assets/fonts/OFL.txt')))
   const style = named('studio', 'css', Buffer.from(readFileSync(at('src/studio.css'), 'utf8').replace('/assets/gabarito.woff2', font)))
 
-  const { outputFiles, metafile } = await build({
-    entryPoints: { studio: at('src/client/main.ts') },
-    outdir: '/assets',
-    entryNames: '[name]-[hash]',
-    chunkNames: '[name]-[hash]',
-    bundle: true, splitting: true, format: 'esm', platform: 'browser', target: ['chrome120', 'firefox121', 'safari17.2'],
-    minify: true, legalComments: 'eof', metafile: true, write: false, logLevel: 'warning',
-  })
-  for (const { path, contents } of outputFiles) files.set(`/assets/${path.split(/[\\/]/).at(-1)}`, contents)
-  const entry = Object.entries(metafile.outputs).find(([, { entryPoint }]) => entryPoint?.endsWith('client/main.ts'))
-  if (entry === undefined) throw new Error('the script came out with no entry')
-  const script = `/assets/${entry[0].split('/').at(-1)}`
+  /** One script with what it needs, and what it loads later in files of their own. */
+  const scriptOf = async (name: string, source: string): Promise<string> => {
+    const { outputFiles, metafile } = await build({
+      entryPoints: { [name]: at(source) },
+      outdir: '/assets',
+      entryNames: '[name]-[hash]',
+      chunkNames: '[name]-[hash]',
+      bundle: true, splitting: true, format: 'esm', platform: 'browser', target: ['chrome120', 'firefox121', 'safari17.2'],
+      minify: true, legalComments: 'eof', metafile: true, write: false, logLevel: 'warning',
+    })
+    for (const { path, contents } of outputFiles) files.set(`/assets/${path.split(/[\\/]/).at(-1)}`, contents)
+    const entry = Object.entries(metafile.outputs).find(([, { entryPoint }]) => entryPoint?.endsWith(source))
+    if (entry === undefined) throw new Error(`${source} came out with no entry`)
+    return `/assets/${entry[0].split('/').at(-1)}`
+  }
+  const [script, landing] = await Promise.all([scriptOf('studio', 'src/client/main.ts'), scriptOf('landing', 'src/client/box.ts')])
 
   const pack = readPack()
   for (const [slug, part] of Object.entries(pack.parts)) {
@@ -43,7 +49,10 @@ export async function site(): Promise<Map<string, Uint8Array | string>> {
       files.set(`/parts/${slug}/${slug}.${kind}`, data)
     }
   }
-  for (const language of LANGUAGES) files.set(`${DEAD_BEAT_ADDRESS[language]}index.html`, deadBeatPage(language, pack, { style, script, font }).markup)
+  for (const language of LANGUAGES) {
+    files.set(`${LANDING_ADDRESS[language]}index.html`, landingPage(language, pack, { style, script: landing, font }).markup)
+    files.set(`${DEAD_BEAT_ADDRESS[language]}index.html`, deadBeatPage(language, pack, { style, script, font }).markup)
+  }
   return files
 }
 

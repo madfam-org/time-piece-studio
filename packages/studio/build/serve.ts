@@ -20,4 +20,4 @@ createServer((request, response) => {
     response.writeHead(200, { ...HEADERS, 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(data)
   }
   send().catch(() => response.writeHead(404, HEADERS).end())
-}).listen(Number(port), '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/es/mecanismos/ancora-de-reposo/`))
+}).listen(Number(port), '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/es/`))
