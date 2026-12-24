@@ -19,8 +19,9 @@ const seconds = Number(stage.dataset['seconds'])
 const range = one<HTMLInputElement>(stage, 'input[type="range"]')
 const run = one<HTMLButtonElement>(stage, '.run')
 const views = one<HTMLFieldSetElement>(stage, '.views')
-const [name, text] = [one(stage, '.moment b'), one(stage, '.moment span')]
-const cells = [...document.querySelectorAll<SVGAElement>('.frame [data-part]')]
+const [name, text] = [one(stage, '.moment b'), one<HTMLElement>(stage, '.moment p')]
+/** The part in its frame and its name beside the mechanism: both light up when it acts. */
+const places = [...document.querySelectorAll<HTMLElement | SVGElement>('.kit [data-part]')]
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 const words = new Map(
@@ -34,19 +35,22 @@ let view: View = flatView(place, law)
 let phase = (law.spans[0].from + law.spans[0].to) / 2
 let running = 0
 let shown = ''
+let apart = false
 
 function show(): void {
   const moment = law.at(phase)
   view.show(moment)
   range.value = String(phase - Math.floor(phase))
-  if (moment.stage === shown) return
-  shown = moment.stage
-  const said = words.get(moment.stage)
+  const now = apart ? 'apart' : moment.stage
+  if (now === shown) return
+  shown = now
+  // Drawn apart, nothing touches and neither part acts on the other.
+  const said = apart ? { name: text.dataset['loose'], text: text.dataset['looseText'] } : words.get(moment.stage)
   name.textContent = said?.name ?? ''
   text.textContent = said?.text ?? ''
   range.setAttribute('aria-valuetext', said?.name ?? '')
-  const part = acting(moment.stage)
-  for (const cell of cells) cell.classList.toggle('acts', cell.dataset['part'] === part)
+  const part = apart ? null : acting(moment.stage)
+  for (const place of places) place.classList.toggle('acts', place.dataset['part'] === part)
 }
 
 function stop(): void {
@@ -118,7 +122,13 @@ async function solidify(): Promise<void> {
   view.show(law.at(phase))
   drawing.replaceWith(solid.canvas)
   views.hidden = false
-  views.addEventListener('change', (event) => solid.look((event.target as HTMLInputElement).value as Angle))
+  views.addEventListener('change', (event) => {
+    const angle = (event.target as HTMLInputElement).value as Angle
+    apart = angle === 'apart'
+    stage.classList.toggle('apart', apart)
+    solid.look(angle)
+    show()
+  })
   stage.dataset['view'] = 'solid'
 }
 

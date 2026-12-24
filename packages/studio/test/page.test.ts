@@ -72,6 +72,18 @@ for (const language of LANGUAGES) {
   })
 }
 
+test('every drawing shows the pair at one moment of its motion, never the wheel of one with the anchor of another', () => {
+  const law = deadBeat(partsOfTheLaw(pack))
+  const moments = Array.from({ length: 4000 }, (_, i) => law.at(i / 4000))
+  const pairs = [...page('es').matchAll(/href="#o-wheel" transform="rotate\((-?[\d.]+)\)"\/>\s*<use class="anchor" href="#o-anchor" transform="translate\(0 -?[\d.]+\) rotate\((-?[\d.]+)\)"/g)]
+  assert.equal(pairs.length, 6)
+  // The wheel looks the same after each tooth.
+  const apart = (a: number, b: number): number => Math.abs(((((a - b) % law.pitch) + law.pitch * 1.5) % law.pitch) - law.pitch / 2)
+  for (const [, wheel, anchor] of pairs) {
+    assert.ok(moments.some((at) => apart(at.wheel - 90, Number(wheel)) < 0.03 && Math.abs(-at.anchor - Number(anchor)) < 0.03), `${wheel} ${anchor}`)
+  }
+})
+
 test('both languages have the same shape', () => {
   const [es, en] = LANGUAGES.map((language) => all(page(language), /<([a-z][a-z0-9]*)/g))
   assert.deepEqual(es, en)

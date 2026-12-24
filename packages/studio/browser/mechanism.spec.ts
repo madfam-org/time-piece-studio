@@ -45,10 +45,10 @@ test('nothing is wider than the screen, and every control is big enough for a fi
   }
 })
 
-test('the mechanism is on the first screen', async ({ page }) => {
+test('the mechanism and what turns it are on the first screen', async ({ page }) => {
   await page.goto(ES)
   await solid(page)
-  const view = await page.locator('.view').boundingBox()
+  const view = await page.locator('.turn').boundingBox()
   const { height } = page.viewportSize() ?? { height: 0 }
   expect((view?.y ?? 1e9) + (view?.height ?? 0)).toBeLessThanOrEqual(height)
 })
@@ -65,6 +65,7 @@ test('it stands still until it is turned; the steps name the four moments and li
     await next.click()
     await expect(moment(page)).toHaveText(words.stages[stage].name)
     await expect(page.locator('.frame .acts')).toHaveAttribute('data-part', part)
+    await expect(page.locator('.callouts .acts')).toHaveAttribute('data-part', part)
   }
   await page.getByRole('button', { name: words.controls.back }).click()
   await expect(moment(page)).toHaveText(words.stages['exit-impulse'].name)
@@ -114,6 +115,9 @@ test('the picture changes when the mechanism is turned and when the view is chan
   await page.getByText(words.controls.apart, { exact: true }).click()
   await page.waitForTimeout(1500)
   expect((await canvas.screenshot()).equals(turned)).toBe(false)
+  // Apart, nothing touches: the page must not go on saying that a tooth rests or pushes.
+  await expect(moment(page)).toHaveText(words.loose.name)
+  await expect(page.locator('.kit .acts')).toHaveCount(0)
 })
 
 test('where 3D cannot start, the drawing stays and still turns', async ({ page }) => {

@@ -19,6 +19,9 @@ export interface MechanismWords {
   readonly otherLanguage: string
   readonly still: string
   readonly frame: string
+  readonly contact: string
+  readonly pallets: { readonly entry: readonly [string, string]; readonly exit: readonly [string, string] }
+  readonly loose: { readonly name: string; readonly text: string }
   readonly controls: Readonly<Record<'turn' | 'hint' | 'back' | 'forward' | 'run' | 'stop' | 'view' | 'front' | 'angle' | 'apart', string>>
   readonly take: string
   readonly beatHeading: string
@@ -46,17 +49,20 @@ export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => Mechanis
   es: (n) => ({
     title: 'Áncora de reposo',
     description: 'El escape de los relojes de péndulo de precisión: gíralo a mano, entiende sus dos piezas y llévate sus archivos.',
-    lead: 'Dos piezas dejan pasar un diente a la vez. Gíralas aquí y luego hazlas.',
+    lead: 'La parte del reloj de péndulo que deja avanzar la rueda un diente a la vez. Gírala aquí y luego hazla.',
     otherLanguage: 'English',
     still: 'Una rueda con dientes en punta y, encima, un áncora de dos brazos. Un diente descansa en la paleta izquierda.',
     frame: 'Las dos piezas en su marco, a la misma escala',
+    contact: 'se tocan aquí',
+    pallets: { entry: ['paleta de', 'entrada'], exit: ['paleta de', 'salida'] },
+    loose: { name: 'Fuera de su lugar', text: 'Cada pieza sigue girando en su propio eje. Júntalas para ver dónde se tocan.' },
     controls: {
-      turn: 'Un vaivén del péndulo', hint: 'Arrastra el mecanismo para girarlo', back: 'Momento anterior', forward: 'Momento siguiente',
+      turn: 'Un vaivén del péndulo', hint: 'Arrastra para girarlo', back: 'Momento anterior', forward: 'Momento siguiente',
       run: 'Echar a andar', stop: 'Parar', view: 'Vista', front: 'De frente', angle: 'En ángulo', apart: 'Separadas',
     },
     take: 'Llévate las piezas',
     beatHeading: 'Un vaivén, cuatro momentos',
-    beatIntro: 'El péndulo mueve el áncora. La rueda sólo avanza cuando el áncora la suelta: un diente en cada vaivén completo.',
+    beatIntro: 'El péndulo mueve el áncora. La rueda sólo avanza cuando el áncora la suelta: un diente en cada vaivén completo. Entre un avance y otro queda quieta y nunca retrocede: por eso se llama de reposo. El punto naranja marca dónde se tocan.',
     stages: {
       'entry-rest': { name: 'Reposo en la entrada', text: 'Un diente descansa en la paleta de entrada. El péndulo sigue su camino y la rueda no se mueve.' },
       'entry-impulse': { name: 'Impulso en la entrada', text: 'El diente llega a la cara inclinada, la empuja y le da fuerza al péndulo.' },
@@ -92,17 +98,20 @@ export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => Mechanis
   en: (n) => ({
     title: 'Dead-beat anchor',
     description: 'The escapement of precision pendulum clocks: turn it by hand, understand its two parts and take their files.',
-    lead: 'Two parts let one tooth past at a time. Turn them here, then make them.',
+    lead: 'The part of a pendulum clock that lets its wheel advance one tooth at a time. Turn it here, then make it.',
     otherLanguage: 'Español',
     still: 'A wheel with pointed teeth and, above it, an anchor with two arms. A tooth rests on the left pallet.',
     frame: 'Both parts in their frame, at the same scale',
+    contact: 'they touch here',
+    pallets: { entry: ['entry', 'pallet'], exit: ['exit', 'pallet'] },
+    loose: { name: 'Out of place', text: 'Each part still turns on its own arbor. Put them together to see where they touch.' },
     controls: {
-      turn: 'One swing of the pendulum and back', hint: 'Drag the mechanism to turn it', back: 'Previous moment', forward: 'Next moment',
+      turn: 'One swing of the pendulum and back', hint: 'Drag to turn it', back: 'Previous moment', forward: 'Next moment',
       run: 'Let it run', stop: 'Stop', view: 'View', front: 'Front', angle: 'Tilted', apart: 'Apart',
     },
     take: 'Take the parts',
     beatHeading: 'One swing, four moments',
-    beatIntro: 'The pendulum moves the anchor. The wheel turns only when the anchor lets it go: one tooth for each swing there and back.',
+    beatIntro: 'The pendulum moves the anchor. The wheel turns only when the anchor lets it go: one tooth for each swing there and back. In between it stands dead still and never turns back, which is where the name comes from. The orange dot marks where they touch.',
     stages: {
       'entry-rest': { name: 'Rest on the entry pallet', text: 'A tooth rests on the entry pallet. The pendulum swings on and the wheel does not move.' },
       'entry-impulse': { name: 'Push on the entry pallet', text: 'The tooth reaches the sloping face, pushes it and gives the pendulum its strength.' },
@@ -138,18 +147,18 @@ export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => Mechanis
 }
 
 /** History says who made what, and when, each line with the page it was read on. */
-export const DEAD_BEAT_HISTORY: readonly { readonly es: string; readonly en: string; readonly source: string; readonly host: string }[] = [
+export const DEAD_BEAT_HISTORY: readonly { readonly es: string; readonly en: string; readonly source: string; readonly name: string }[] = [
   {
-    es: 'En el verano de 1676, Thomas Tompion entregó al Observatorio de Greenwich dos relojes con péndulos de unos cuatro metros. El estudio que les dedicó Derek Howse lleva el áncora de reposo en el título.',
-    en: 'In the summer of 1676, Thomas Tompion delivered two clocks to the observatory at Greenwich, with pendulums about four metres long. The study that Derek Howse wrote about them has the dead-beat escapement in its title.',
+    es: 'En el verano de 1676, Thomas Tompion entregó al Observatorio de Greenwich dos relojes con péndulos de unos cuatro metros. Derek Howse los estudió en «The Tompion Clocks at Greenwich and the dead-beat escapement», de 1970 y 1971.',
+    en: 'In the summer of 1676, Thomas Tompion delivered two clocks to the observatory at Greenwich, with pendulums about four metres long. Derek Howse studied them in “The Tompion Clocks at Greenwich and the dead-beat escapement”, of 1970 and 1971.',
     source: 'https://www.royalobservatorygreenwich.org/articles.php?article=1381',
-    host: 'royalobservatorygreenwich.org',
+    name: 'Decoding Flamsteed, Royal Observatory Greenwich',
   },
   {
     es: 'Hacia 1725, George Graham hizo para el mismo observatorio un reloj que conserva su áncora de reposo original.',
     en: 'About 1725, George Graham made a clock for the same observatory that still has its original dead-beat escapement.',
     source: 'https://www.royalobservatorygreenwich.org/articles.php?article=1182',
-    host: 'royalobservatorygreenwich.org',
+    name: 'Astronomical Regulator: Graham 2, Royal Observatory Greenwich',
   },
 ]
 

@@ -31,10 +31,13 @@ function pairAt(law: DeadBeat, moment: DeadBeatMoment): Html {
 export const mechanism = (law: DeadBeat, moment: DeadBeatMoment, words: string): Html =>
   html`<svg class="flat" viewBox="-46 -70 92 114" role="img" aria-label="${words}">${pairAt(law, moment)}</svg>`
 
-/** One moment, close to where the tooth and the pallet meet. */
-export const closeUp = (law: DeadBeat, moment: DeadBeatMoment, words: string): Html => {
-  const [x, y] = moment.contact
-  return html`<svg class="close-up" viewBox="${mm(x - 13)} ${mm(-y - 13)} 26 26" role="img" aria-label="${words}">${pairAt(law, moment)}</svg>`
+/** One moment, close to where the tooth and the pallet meet, with the pallet named where it is first seen. */
+export const closeUp = (law: DeadBeat, moment: DeadBeatMoment, words: string, pallet: readonly [string, string] | null): Html => {
+  const [left, top] = [moment.contact[0] - 13, -moment.contact[1] - 13]
+  // The clear corner is on the outer side of each pallet: at the left for the entry, at the right for the exit.
+  const side = moment.contact[0] < 0 ? { x: 1.3, anchor: 'start', line: 'M4.6 14.4L11 8.6' } : { x: 24.7, anchor: 'end', line: 'M21.4 14.4L16.6 9.4' }
+  return html`<svg class="close-up" viewBox="${mm(left)} ${mm(top)} 26 26" role="img" aria-label="${words}">${pairAt(law, moment)}${pallet && html`
+<g class="callout" transform="translate(${mm(left)} ${mm(top)})"><path d="${side.line}"/>${pallet.map((word, i): Part => html`<text x="${side.x}" y="${16.4 + i * 2}" text-anchor="${side.anchor}">${word}</text>`)}</g>`}</svg>`
 }
 
 const points = (path: string): [number, number][] =>
@@ -45,7 +48,8 @@ interface Tagged {
   readonly href: string
 }
 
-const tag = (x: number, y: number, number: number): Html =>
+/** A part's number, the same shape wherever the part is shown. */
+export const tag = (x: number, y: number, number: number): Html =>
   html`<g class="tag" transform="translate(${x} ${y})"><rect x="-6" y="-5" width="12" height="10" rx="2"/><text y="2.9" text-anchor="middle">${number}</text></g>`
 
 /** The moulded frame: both parts at one scale, held by their gates, and a ruler to measure them with. */
@@ -70,21 +74,23 @@ export function frame({ wheel, anchor }: Pair, [first, second]: readonly [Tagged
     `M2 ${mm(left[1])}H${mm(left[0])}`, `M99 ${mm(right[1])}H${mm(right[0])}`,
     `M${ax} 2V${ay - 6}`, `M${mm(entry[0])} 66V${mm(entry[1])}`, `M${mm(exit[0])} 66V${mm(exit[1])}`,
   ].join('')
+  const [wheelName, anchorName] = [first.name.split(/ (.*)/).slice(0, 2), second.name]
   const marks = Array.from({ length: 51 }, (_, i) => `M${116 + i} 80v${i % 10 === 0 ? 8 : i % 5 === 0 ? 5.5 : 3.5}`).join('')
   return html`<svg class="frame" viewBox="0 0 184 104" role="group" aria-label="${ruler}">
 <path class="runner" d="M99 2V102M99 66H182"/><rect class="runner" x="2" y="2" width="180" height="100" rx="7"/><path class="gate" d="${gates}"/>
-<a href="${first.href}" aria-label="1. ${first.name}" data-part="wheel"><rect class="cell" x="4" y="4" width="93" height="96" rx="5"/><use href="#o-wheel" x="${wx}" y="${wy}"/>${tag(14, 13, 1)}</a>
-<a href="${second.href}" aria-label="2. ${second.name}" data-part="anchor"><rect class="cell" x="101" y="4" width="79" height="60" rx="5"/><use href="#o-anchor" x="${ax}" y="${ay}"/>${tag(111, 13, 2)}</a>
+<a href="${first.href}" aria-label="1. ${first.name}" data-part="wheel"><rect class="cell" x="4" y="4" width="93" height="96" rx="5"/><use href="#o-wheel" x="${wx}" y="${wy}"/>${tag(14, 13, 1)}${wheelName.map((line, i): Part => html`<text class="name" x="8" y="${89.5 + i * 6}">${line}</text>`)}</a>
+<a href="${second.href}" aria-label="2. ${second.name}" data-part="anchor"><rect class="cell" x="101" y="4" width="79" height="60" rx="5"/><use href="#o-anchor" x="${ax}" y="${ay}"/>${tag(111, 13, 2)}<text class="name" x="${ax}" y="54" text-anchor="middle">${anchorName}</text></a>
 <g class="ruler" aria-hidden="true"><path d="${marks}"/>${[0, 10, 20, 30, 40, 50].map((at): Part => html`<text x="${116 + at}" y="95" text-anchor="middle">${at}</text>`)}<text x="116" y="76">mm</text></g></svg>`
 }
 
-/** The sheet's drawing: where to drill, and what turns in each hole. */
-export function assembly(law: DeadBeat, words: { readonly label: string; readonly distance: string; readonly holes: string }): Html {
+/** The sheet's drawing: where to drill, and what turns in each hole. The pair stands as it does at one real moment. */
+export function assembly(law: DeadBeat, names: readonly [string, string], words: { readonly label: string; readonly distance: string; readonly holes: string }): Html {
   const moment = law.at((law.spans[0].from + law.spans[0].to) / 2)
   const d = law.centreDistance
   const cross = (y: number): Html => html`<path class="axis" d="M-9 ${mm(y)}H9M0 ${mm(y - 9)}V${mm(y + 9)}"/>`
-  return html`<svg class="assembly" viewBox="-45 -76 142 122" role="img" aria-label="${words.label}">${pairAt(law, { ...moment, anchor: 0 })}
+  return html`<svg class="assembly" viewBox="-46 -76 143 135" role="img" aria-label="${words.label}">${pairAt(law, moment)}
 ${cross(0)}${cross(-d)}
 <path class="extension" d="M10 0H56M10 ${mm(-d)}H56"/><path class="dimension" d="M52 0V${mm(-d)}M52 0l-1.6 -5h3.2zM52 ${mm(-d)}l-1.6 5h3.2z"/>
-<text x="56" y="${mm(-d / 2 + 1.5)}">${words.distance}</text><text class="note" x="56" y="6">${words.holes}</text></svg>`
+<text x="56" y="${mm(-d / 2 + 1.5)}">${words.distance}</text><text class="note" x="56" y="7">${words.holes}</text>
+<path class="leader" d="M-38 -63L-24 -44M-35 47L-25 26"/>${tag(-38, -68, 2)}<text x="-29" y="-65.8">${names[1]}</text>${tag(-38, 52, 1)}<text x="-29" y="54.2">${names[0]}</text></svg>`
 }

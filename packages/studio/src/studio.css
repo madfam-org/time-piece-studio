@@ -54,19 +54,24 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.
 .title { grid-area: title; padding: clamp(1.5rem, 4svh, 3rem) var(--edge) 0; }
 .title h1 { font-size: clamp(3.25rem, 7.2vw, 6rem); line-height: 0.92; letter-spacing: -0.035em; }
 .title p { margin-top: 1rem; max-width: 34ch; font-size: clamp(1.125rem, 1.6vw, 1.375rem); line-height: 1.35; }
-.sprue { grid-area: sprue; display: grid; align-items: end; min-height: 0; padding: 1.75rem var(--edge) var(--edge); }
+.sprue { grid-area: sprue; display: grid; align-items: end; min-height: 0; padding: 1.75rem var(--edge) 2rem; }
 .frame { display: block; width: 100%; max-height: 56svh; }
 .frame .runner, .frame .gate { fill: none; stroke: var(--plastic); stroke-width: 3.4; stroke-linecap: round; }
 .frame .gate { stroke-width: 2; }
-.frame use { fill: var(--plastic); transition: fill 160ms; }
-.frame .cell { fill: transparent; transition: fill 160ms; }
+.frame .cell, .tag rect, .tag text { transition: fill 160ms; }
+.wheel, .frame [data-part="wheel"] use { fill: var(--plastic); }
+.anchor, .frame [data-part="anchor"] use, .mould[data-shape="escapement-pallets"] use { fill: #fff; }
+.frame .cell { fill: transparent; }
 .frame a:hover .cell { fill: rgb(255 255 255 / 0.12); }
 .frame a:focus-visible { outline: none; }
 .frame a:focus-visible .cell { stroke: #fff; stroke-width: 1.2; }
-.tag rect { fill: var(--plastic); stroke: transparent; stroke-width: 1.4; }
-.tag text { fill: var(--deep); font-weight: 800; font-size: 8px; }
-.frame .acts use, .frame .acts .tag rect { fill: #fff; }
-.frame .acts .tag rect { stroke: var(--deep); }
+/* A part's number is an outline at rest and solid while the part acts. */
+.tag rect { fill: transparent; stroke: var(--plastic); stroke-width: 1.2; }
+.tag text { fill: var(--plastic); font-weight: 800; font-size: 7.4px; }
+.frame .name { fill: #fff; font-size: 5.4px; font-weight: 800; }
+.acts .tag rect { fill: var(--plastic); }
+.acts .tag text { fill: var(--deep); }
+.frame .acts .cell, .frame a.acts:hover .cell { fill: var(--deep); }
 .ruler path { stroke: var(--plastic); stroke-width: 0.5; }
 .ruler text { fill: #fff; font-size: 5.6px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
@@ -76,35 +81,48 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.
   flex-direction: column;
   gap: 0.875rem;
   min-width: 0;
-  padding: 1.75rem clamp(1.25rem, 2.2vw, 2.5rem) var(--edge);
+  padding: 1.75rem clamp(1.25rem, 2.2vw, 2.5rem) 2rem;
 }
-.view { position: relative; flex: 1 1 18rem; min-height: 16rem; }
+.scene { position: relative; flex: 1 1 18rem; min-height: 16rem; }
+.view { position: absolute; inset: 0; }
 .live .view { cursor: grab; touch-action: pan-y; user-select: none; }
 .live .view:active { cursor: grabbing; }
 .view > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.flat .wheel, .close-up .wheel { fill: var(--plastic); }
-.flat .anchor, .close-up .anchor { fill: #fff; }
 .contact { fill: var(--touch); }
+/* Each part's name in the corner nearest to it, as a kit's drawing has them. */
+.callouts { position: absolute; inset: 0; padding: 0; list-style: none; pointer-events: none; font-weight: 600; line-height: 1.15; }
+.callouts li { position: absolute; max-width: 5.5rem; }
+.callouts b { display: grid; place-items: center; width: 2.1rem; height: 1.8rem; margin-bottom: 0.3rem; border: 2px solid var(--plastic); border-radius: 0.45rem; color: var(--plastic); font-weight: 800; line-height: 1; transition: background 160ms; }
+.callouts .acts b { background: var(--plastic); color: var(--deep); }
+.callouts [data-part="anchor"] { left: 0; top: 0; }
+.callouts [data-part="wheel"] { right: 0; bottom: 0; }
+.callouts [data-part="wheel"] b { margin-left: auto; }
+.callouts [data-part="wheel"], .callouts .touch { text-align: right; }
+.callouts .touch { right: 0; top: 2.75rem; }
+.callouts .touch::before { content: ""; display: block; width: 0.8rem; height: 0.8rem; margin: 0 0 0.35rem auto; border-radius: 50%; background: var(--touch); }
+.callouts .hint { left: 0; bottom: 0; font-weight: 400; }
+.stage:not(.live) .hint, .apart .touch { display: none; }
 .bench { display: grid; gap: 0.75rem; }
-.moment { min-height: 5.1em; }
-.moment b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.015em; }
-.moment span { display: block; margin-top: 0.25rem; }
+.moment { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.25rem 0.75rem; }
+.moment b { font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; }
+.moment p { grid-column: 1 / -1; min-height: 3em; }
 .turn { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem; }
-.more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 0.5rem; }
-.hint { font-size: 1rem; text-align: center; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .step { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 2px solid #fff; border-radius: 50%; background: none; }
 .step svg { width: 1.375rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .step:hover, .run:hover { background: #fff; color: var(--deep); }
 .run { min-width: 8.25rem; min-height: 2.75rem; padding: 0 0.9rem; border: 2px solid #fff; border-radius: 1.4rem; background: none; font-weight: 600; }
-.views { display: flex; padding: 0; border: 0; border-radius: 1.4rem; background: rgb(255 255 255 / 0.14); }
+.views { display: flex; min-width: 0; padding: 0; border: 0; border-radius: 1.4rem; background: rgb(255 255 255 / 0.14); }
 .views legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.views label { flex: 1; }
 .views input { position: absolute; opacity: 0; }
 .views span { display: grid; place-items: center; min-height: 2.75rem; padding: 0 0.8rem; border-radius: 1.4rem; font-weight: 600; cursor: pointer; }
 .views :checked + span { background: #fff; color: var(--deep); }
 .views :focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
 
-input[type="range"] { appearance: none; width: 100%; height: 2.75rem; background: none; cursor: grab; }
+.track { position: relative; }
+.track svg { position: absolute; left: 0.875rem; right: 0.875rem; top: calc(50% - 0.25rem); width: calc(100% - 1.75rem); height: 0.5rem; fill: #fff; }
+input[type="range"] { position: relative; display: block; appearance: none; width: 100%; height: 2.75rem; background: none; cursor: grab; }
 input[type="range"]::-webkit-slider-runnable-track { height: 0.5rem; border-radius: 0.25rem; background: rgb(255 255 255 / 0.32); }
 input[type="range"]::-moz-range-track { height: 0.5rem; border-radius: 0.25rem; background: rgb(255 255 255 / 0.32); }
 input[type="range"]::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; margin-top: -0.625rem; border: 0; border-radius: 0.5rem; background: var(--plastic); }
@@ -132,36 +150,27 @@ input[type="range"]::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border:
 .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem 1.5rem; padding: 0; margin-top: 2.5rem; list-style: none; }
 .close-up { display: block; width: 100%; aspect-ratio: 1; border-radius: 1.125rem; background: var(--kit); }
 .close-up .contact { r: 0.8px; }
+.callout path { fill: none; stroke: #fff; stroke-width: 0.22; }
+.callout text { fill: #fff; font-size: 1.85px; font-weight: 600; }
 .stages h3 { margin-top: 1.1rem; font-size: 1.375rem; line-height: 1.12; }
 .stages p { margin-top: 0.4rem; }
 
 .build { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
 .steps { padding: 0; margin-top: 2rem; list-style: none; counter-reset: step; }
-.steps li { position: relative; padding: 0 0 1.35rem 3.75rem; counter-increment: step; }
-.steps li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: -0.1rem;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.1rem;
-  border: 3px solid var(--kit);
-  border-radius: 0.5rem;
-  font-weight: 800;
-  line-height: 1;
-}
+.steps li { position: relative; padding: 0 0 1.35rem 3rem; counter-increment: step; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: -0.45rem; color: var(--kit); font-size: 2.5rem; font-weight: 800; line-height: 1; }
 .steps b { display: block; font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
-.missing { padding-left: 3.75rem; font-weight: 600; }
+.missing { padding-left: 3rem; font-weight: 600; }
 .assembly { width: 100%; }
 .assembly .wheel, .assembly .anchor { fill: var(--tint); stroke: var(--kit); stroke-width: 0.7; }
-.assembly .contact { display: none; }
+.assembly .tag rect { fill: var(--sheet); stroke: var(--kit); }
+.assembly .tag text { fill: var(--kit); font-size: 7.4px; }
+.leader { fill: none; stroke: var(--kit); stroke-width: 0.6; }
 .axis, .extension, .dimension { fill: none; stroke: var(--deep); stroke-width: 0.45; }
 .extension { stroke-dasharray: 2 1.4; }
 .dimension { fill: var(--deep); }
-.assembly text { fill: var(--deep); font-size: 6.4px; font-weight: 800; }
-.assembly .note { font-size: 4.6px; font-weight: 600; }
+.assembly > text { fill: var(--deep); font-size: 6.4px; font-weight: 800; }
+.assembly .note { font-size: 5.2px; font-weight: 600; }
 
 .unbuilt { max-width: 58ch; margin-top: 1rem; padding: 0.9rem 1.2rem; border-radius: 0.875rem; background: var(--plastic); font-weight: 600; }
 .part { display: grid; grid-template-columns: 4fr 5fr 4fr; gap: clamp(1.5rem, 3vw, 3rem); align-items: start; padding-top: 3.5rem; scroll-margin-top: 1rem; }
@@ -182,7 +191,6 @@ dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.42
 dd { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .history p { max-width: 62ch; margin-top: 1.1rem; }
-.history a { white-space: nowrap; }
 
 /* What is not covered keeps its place, as an empty cell of the frame. */
 .box { margin-top: clamp(4rem, 9vw, 7.5rem); padding: clamp(3.5rem, 7vw, 6rem) var(--edge); background: var(--kit); color: #fff; }
@@ -194,9 +202,11 @@ footer { display: grid; gap: 0.5rem; padding: 2.5rem var(--edge) 3rem; backgroun
 
 @media (max-width: 60rem) {
   .kit { display: flex; flex-direction: column; background: var(--kit); }
-  .title { padding-top: 1.25rem; }
-  .stage { margin-top: 1.25rem; padding-top: 1rem; background: var(--deep); }
-  .view { flex: none; height: min(46svh, 26rem); }
+  .kit header { padding-top: 0.75rem; }
+  .title { padding-top: 0.5rem; }
+  .title p { margin-top: 0.75rem; }
+  .stage { margin-top: 1rem; padding-top: 0.75rem; background: var(--deep); }
+  .scene { flex: none; height: min(46svh, 26rem); }
   .sprue { padding-top: var(--edge); }
   .frame { max-height: none; }
   .stages { grid-template-columns: repeat(2, 1fr); }
@@ -205,14 +215,13 @@ footer { display: grid; gap: 0.5rem; padding: 2.5rem var(--edge) 3rem; backgroun
   .box ul { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 32rem) {
-  .stages { grid-template-columns: 1fr; }
-  .stages li { display: grid; grid-template-columns: 7rem 1fr; column-gap: 1rem; }
-  .close-up { grid-row: span 2; }
-  .stages h3 { margin-top: 0; align-self: end; }
-  .views { order: 1; flex: 1 1 100%; }
-  .views label { flex: 1; }
+  .stages { gap: 1.75rem 1rem; }
+  .stages h3 { font-size: 1.1875rem; }
+  .moment b { font-size: 1.375rem; }
+  .moment p { min-height: 4.5em; }
+  .callouts li { max-width: 4.6rem; }
+  .callouts .touch { top: 0; }
   .views span { padding: 0 0.4rem; }
-  .steps li, .missing { padding-left: 3.25rem; }
   .box li { min-height: 6rem; font-size: 1.0625rem; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,5 +1,5 @@
 import { MECHANISMS, type Mechanism } from '@time-piece-studio/catalogue'
-import { deadBeat, type DeadBeatParts } from '@time-piece-studio/motion'
+import { deadBeat, type DeadBeat, type DeadBeatParts } from '@time-piece-studio/motion'
 import { DEAD_BEAT_DOUBT, DEAD_BEAT_HISTORY, DEAD_BEAT_WORDS } from './dead-beat-words.ts'
 import { assembly, closeUp, frame, mechanism, outlines } from './figures.ts'
 import { html, type Html } from './html.ts'
@@ -86,15 +86,14 @@ ${outlines({ wheel, anchor })}
 <header><span class="studio" lang="en">Time Piece Studio</span><a href="${DEAD_BEAT_ADDRESS[other]}" hreflang="${other}" lang="${other}">${words.otherLanguage}</a></header>
 <div class="title"><h1>${words.title}</h1><p>${words.lead}</p></div>
 <div class="stage" data-numbers="${JSON.stringify(partsOfTheLaw(pack))}" data-seconds="${2 * SECONDS_EACH_WAY}">
-<div class="view">${mechanism(law, law.at(0), words.still)}</div>
+<div class="scene"><div class="view">${mechanism(law, law.at(0), words.still)}</div>
+<ul class="callouts" aria-hidden="true">${([['anchor', 2, anchor], ['wheel', 1, wheel]] as const).map(([id, number, built]) => html`<li data-part="${id}"><b>${number}</b>${built.name[language]}</li>`)}<li class="touch">${words.contact}</li><li class="hint">${c.hint}</li></ul></div>
 <div class="bench" hidden>
-<p class="hint">${c.hint}</p>
-<p class="moment"><b></b><span></span></p>
 <div class="turn"><button type="button" class="step" data-step="-1" aria-label="${c.back}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-<input type="range" min="0" max="1" step="0.005" value="0" aria-label="${c.turn}">
+<div class="track"><svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">${pushes(law)}</svg><input type="range" min="0" max="1" step="0.005" value="0" aria-label="${c.turn}"></div>
 <button type="button" class="step" data-step="1" aria-label="${c.forward}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-<div class="more"><button type="button" class="run" data-run="${c.run}" data-stop="${c.stop}">${c.run}</button>
-<fieldset class="views" hidden><legend>${c.view}</legend>${(['angle', 'front', 'apart'] as const).map((view) => html`<label><input type="radio" name="view" value="${view}"${view === 'angle' ? html` checked` : null}><span>${c[view]}</span></label>`)}</fieldset></div>
+<div class="moment"><b></b><button type="button" class="run" data-run="${c.run}" data-stop="${c.stop}">${c.run}</button><p data-loose="${words.loose.name}" data-loose-text="${words.loose.text}"></p></div>
+<fieldset class="views" hidden><legend>${c.view}</legend>${(['angle', 'front', 'apart'] as const).map((view) => html`<label><input type="radio" name="view" value="${view}"${view === 'angle' ? html` checked` : null}><span>${c[view]}</span></label>`)}</fieldset>
 </div>
 <a class="take" href="#parts">${words.take}</a>
 </div>
@@ -102,17 +101,17 @@ ${outlines({ wheel, anchor })}
 </section>
 
 <section class="sheet" aria-labelledby="beat"><h2 id="beat">${words.beatHeading}</h2><p class="intro">${words.beatIntro}</p>
-<ol class="stages">${law.spans.map(({ stage, from, to }) => html`<li data-stage="${stage}">${closeUp(law, law.at((from + to) / 2), words.stages[stage].name)}<h3>${words.stages[stage].name}</h3><p>${words.stages[stage].text}</p></li>`)}</ol></section>
+<ol class="stages">${law.spans.map(({ stage, from, to }) => html`<li data-stage="${stage}">${closeUp(law, law.at((from + to) / 2), words.stages[stage].name, stage === 'entry-rest' ? words.pallets.entry : stage === 'exit-rest' ? words.pallets.exit : null)}<h3>${words.stages[stage].name}</h3><p>${words.stages[stage].text}</p></li>`)}</ol></section>
 
 <section class="sheet build" aria-labelledby="build"><div><h2 id="build">${words.buildHeading}</h2>
 <ol class="steps">${words.buildSteps.map(({ name, text }) => html`<li><b>${name}</b> ${text}</li>`)}</ol><p class="missing">${words.buildMissing}</p></div>
-${assembly(law, words.drawing)}</section>
+${assembly(law, [wheel.name[language], anchor.name[language]], words.drawing)}</section>
 
 <section class="sheet" id="parts" aria-labelledby="parts-heading"><h2 id="parts-heading">${words.partsHeading}</h2><p class="unbuilt">${words.unbuilt}</p>
 ${parts.map(part)}</section>
 
 <section class="sheet history" aria-labelledby="history"><h2 id="history">${words.historyHeading}</h2>
-${DEAD_BEAT_HISTORY.map((line) => html`<p>${line[language]} <a href="${line.source}" lang="en">${line.host}</a></p>`)}<p>${DEAD_BEAT_DOUBT[language]}</p></section>
+${DEAD_BEAT_HISTORY.map((line) => html`<p>${line[language]} <a href="${line.source}" lang="en">${line.name}</a></p>`)}<p>${DEAD_BEAT_DOUBT[language]}</p></section>
 
 <section class="box" aria-labelledby="next"><h2 id="next">${words.nextHeading}</h2><p class="intro">${words.nextIntro(covered, mechanisms.length)}</p>
 <ul>${mechanisms.filter(({ slice, page }) => slice === 1 && page === undefined).map(({ name }) => html`<li>${name[language]}</li>`)}</ul></section>
@@ -122,6 +121,10 @@ ${DEAD_BEAT_HISTORY.map((line) => html`<p>${line[language]} <a href="${line.sour
 </html>
 `
 }
+
+/** The slider's track, with the two short stretches in which a tooth pushes. */
+const pushes = (law: DeadBeat): Html[] => law.spans.filter(({ stage }) => stage.endsWith('impulse'))
+  .map(({ from, to }) => html`<rect x="${from.toFixed(4)}" width="${(to - from).toFixed(4)}" height="1"/>`)
 
 function viewBoxOf({ outline }: BuiltPart): string {
   const at = [...outline.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)]

@@ -19,8 +19,9 @@ suggests that somebody has built these parts. **Open decisions:** a mark for the
 - **THESIS:** The page is a model kit. The parts of a mechanism hang numbered in one moulded frame beside the thing they
   become, so that learning how it works and wanting to build it are the same look. It refuses the parts-site viewer: a
   model in a grey box with a column of numbers at its side.
-- **OWN-WORLD:** One moulded colour, sun yellow, on the kit's blue, with a deeper blue where the finished mechanism
-  stands. A frame is a thick yellow line with round corners, gates that hold each part, and a tag with its number. The
+- **OWN-WORLD:** The kit's blue, with a deeper blue where the finished mechanism stands. The frame and its first part
+  are moulded in sun yellow, and the part that meets it in white. A part keeps its colour wherever it is shown; what lights
+  up when it acts is its number and its place. A frame is a thick yellow line with round corners, gates that hold each part, and a tag with its number. The
   instruction sheet that follows is white with the kit's blue as its only ink. One rounded, heavy face for everything.
 - **STORY:** The visitor sees two parts in a frame and the same two at work. They drag, a tooth lands, the page names
   the moment. They see the same numbers on the sheet, read what to drill and at what distance, and take the files.
