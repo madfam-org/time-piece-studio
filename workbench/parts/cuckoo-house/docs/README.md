@@ -2,7 +2,7 @@
 
 The little house of a cuckoo clock: a front with a gable, a door for the bird and a hole for the hands, two roof boards that meet in a mitre, a crest of leaves, a ring of hours, and the two things that hang below, a pine-cone weight and a pendulum with a leaf.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -18,7 +18,7 @@ The frame: millimetres, +y up and +z toward the viewer, the hands' axis at the o
 
 ## How the parts go together
 
-**What goes inside.** The movement stands behind the hour ring with its arbor through the round hole. The frame of `cuckoo-works` is glued behind the square opening, its bird looking out, its pipes toward the holes of the back board. The defaults fit its defaults.
+**What goes inside.** The movement stands behind the hour ring with its arbor through the round hole. The frame of `cuckoo-works` is set into the square opening, flush with the front, and glued by its edge, its bird looking out, its pipes toward the holes of the back board. The defaults fit its defaults.
 
 **The roof.** The two boards are the same piece: turn one round to make the other. They meet in a mitre on the ridge and stand out at the front. The crest of leaves is glued over their front ends and hides the joint.
 
@@ -34,8 +34,8 @@ The frame: millimetres, +y up and +z toward the viewer, the hands' axis at the o
 | `deep` | 90 | 40–240 mm | Depth: from front to back |
 | `board` | 5 | 2.5–14 mm | Boards: thickness |
 | `dial_dia` | 70 | 36–200 mm | Hour ring: diameter |
-| `door_wide` | 39 | 16–110 mm | Bird's door: width |
-| `door_high` | 38 | 16–110 mm | Door height: of the opening |
+| `door_wide` | 52 | 16–110 mm | Bird's door: width |
+| `door_high` | 52 | 16–110 mm | Door height: of the opening |
 | `cone_dia` | 30 | 14–80 mm | Pine cone: diameter |
 | `cone_high` | 84 | 40–220 mm | Its length: without the eye |
 | `rod` | 160 | 60–500 mm | Pendulum: from hook to leaf |
@@ -54,7 +54,7 @@ y4d-spec check ./cuckoo-house --render --require-openscad --parity --openscad-pa
 
 La casita de un reloj cucú: un frente con hastial, una puerta para el pájaro y un orificio para las manecillas, dos tablas de techo que se unen a inglete, una cresta de hojas, un anillo de horas y las dos cosas que cuelgan: una pesa de piña y un péndulo con una hoja.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |
@@ -70,7 +70,7 @@ El marco: milímetros, +y hacia arriba y +z hacia quien mira, el eje de las mane
 
 ### Cómo van juntas las piezas
 
-**Lo que va adentro.** La máquina se para detrás del anillo de horas con su eje por el orificio redondo. El marco de `cuckoo-works` se pega detrás de la abertura cuadrada, con el pájaro hacia afuera y los tubos hacia los orificios del fondo. Las medidas de aquí corresponden a las suyas.
+**Lo que va adentro.** La máquina se para detrás del anillo de horas con su eje por el orificio redondo. El marco de `cuckoo-works` entra en la abertura cuadrada, al ras del frente, y se pega por su orilla, con el pájaro hacia afuera y los tubos hacia los orificios del fondo. Las medidas de aquí corresponden a las suyas.
 
 **El techo.** Las dos tablas son la misma pieza: gira una para hacer la otra. Se unen a inglete en la cumbrera y salen al frente. La cresta de hojas se pega sobre sus puntas y esconde la unión.
 
@@ -84,8 +84,8 @@ El marco: milímetros, +y hacia arriba y +z hacia quien mira, el eje de las mane
 | `deep` | 90 | 40–240 mm | Fondo: del frente al fondo |
 | `board` | 5 | 2.5–14 mm | Tablas: espesor |
 | `dial_dia` | 70 | 36–200 mm | Anillo de horas: diámetro |
-| `door_wide` | 39 | 16–110 mm | Puerta del pájaro: ancho |
-| `door_high` | 38 | 16–110 mm | Alto de la puerta: de la abertura |
+| `door_wide` | 52 | 16–110 mm | Puerta del pájaro: ancho |
+| `door_high` | 52 | 16–110 mm | Alto de la puerta: de la abertura |
 | `cone_dia` | 30 | 14–80 mm | Piña: diámetro |
 | `cone_high` | 84 | 40–220 mm | Su largo: sin el ojo |
 | `rod` | 160 | 60–500 mm | Péndulo: del gancho a la hoja |

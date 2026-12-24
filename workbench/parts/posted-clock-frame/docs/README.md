@@ -2,7 +2,7 @@
 
 The open frame of the oldest clocks: four corner posts between two plates, with upright bars in the middle that carry the wheels. With turned posts, a bell on top and pierced frets it is a lantern clock; with plain posts, a church clock.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -59,7 +59,7 @@ y4d-spec check ./posted-clock-frame --render --require-openscad --parity --opens
 
 El armazón abierto de los relojes más antiguos: cuatro postes entre dos placas, con barras verticales en medio que llevan las ruedas. Con postes torneados, una campana arriba y crestas caladas es un reloj de linterna; con postes lisos, uno de iglesia.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |

@@ -2,7 +2,7 @@
 
 A small brass case with glass on every side, made to travel: a moulded base, four posts with grooves for the panes, a top with a window over the escapement, a door behind for the key, and a handle that folds down.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -53,7 +53,7 @@ y4d-spec check ./carriage-clock-case --render --require-openscad --parity --open
 
 Una caja pequeña de latón con vidrio por todos lados, hecha para viajar: una base moldurada, cuatro postes con ranuras para los vidrios, una tapa con una ventana sobre el escape, una puerta atrás para la llave y un asa que se abate.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |

@@ -76,6 +76,7 @@ FIT = ("""
 
 **Arriba.** Los dos arcos se cruzan sobre la campana y terminan en los remates, el de arriba sobre arandelas un poco más gruesas que la cinta; la campana de `striking-works` cuelga de su centro. Las crestas van entre los remates y la esconden.
 """)
+NOTIME = False
 CODE = '''
 # Everything is built standing, with z up and the front toward -y, and turned at the end.
 X, Y, H = wide / 2.0, deep / 2.0, high / 2.0

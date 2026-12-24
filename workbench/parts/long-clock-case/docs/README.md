@@ -2,7 +2,7 @@
 
 The tall case of a pendulum clock in the pieces it comes apart into: a base, a trunk with its door for the pendulum and the weights, a shelf for the movement, and a hood that slides off forward. Its size follows from the dial and from the room the pendulum needs.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -55,7 +55,7 @@ y4d-spec check ./long-clock-case --render --require-openscad --parity --openscad
 
 La caja alta de un reloj de péndulo, en las piezas en que se desarma: una base, un cuerpo con su puerta para el péndulo y las pesas, una repisa para la máquina y un capelo que se quita deslizándolo hacia adelante. Su tamaño sale de la carátula y del espacio que necesita el péndulo.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |

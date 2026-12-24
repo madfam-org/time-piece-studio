@@ -19,8 +19,8 @@ wide | 150 | 80..400/1 | Width | Ancho | Between the outer walls | Entre las par
 deep | 90 | 40..240/1 | Depth | Fondo | From front to back | Del frente al fondo
 board | 5 | 2.5..14/0.5 | Boards | Tablas | Thickness | Espesor
 dial_dia | 70 | 36..200/1 | Hour ring | Anillo de horas | Diameter | Diámetro
-door_wide | 39 | 16..110/0.5 | Bird's door | Puerta del pájaro | Width | Ancho
-door_high | 38 | 16..110/0.5 | Door height | Alto de la puerta | Of the opening | De la abertura
+door_wide | 52 | 16..110/0.5 | Bird's door | Puerta del pájaro | Width | Ancho
+door_high | 52 | 16..110/0.5 | Door height | Alto de la puerta | Of the opening | De la abertura
 #hang | What hangs | Lo que cuelga
 cone_dia | 30 | 14..80/0.5 | Pine cone | Piña | Diameter | Diámetro
 cone_high | 84 | 40..220/1 | Its length | Su largo | Without the eye | Sin el ojo
@@ -48,7 +48,7 @@ PARTS = "clock_teeth clock_wheels clock_marks clock_bars clock_cases"
 FRAME = ("millimetres, +y up and +z toward the viewer, the hands' axis at the origin and the front of the house at z = 0. The left roof board is drawn; the pine cone and the pendulum have their eye and their hook at the origin",
          "milímetros, +y hacia arriba y +z hacia quien mira, el eje de las manecillas en el origen y el frente de la casita en z = 0. Se dibuja la tabla izquierda del techo; la piña y el péndulo tienen su ojo y su gancho en el origen")
 FIT = ("""
-**What goes inside.** The movement stands behind the hour ring with its arbor through the round hole. The frame of `cuckoo-works` is glued behind the square opening, its bird looking out, its pipes toward the holes of the back board. The defaults fit its defaults.
+**What goes inside.** The movement stands behind the hour ring with its arbor through the round hole. The frame of `cuckoo-works` is set into the square opening, flush with the front, and glued by its edge, its bird looking out, its pipes toward the holes of the back board. The defaults fit its defaults.
 
 **The roof.** The two boards are the same piece: turn one round to make the other. They meet in a mitre on the ridge and stand out at the front. The crest of leaves is glued over their front ends and hides the joint.
 
@@ -56,7 +56,7 @@ FIT = ("""
 
 **Ornament.** The leaves here are our own plain ones. Carve or print others on the same pegless back; nothing leans on them.
 """, """
-**Lo que va adentro.** La máquina se para detrás del anillo de horas con su eje por el orificio redondo. El marco de `cuckoo-works` se pega detrás de la abertura cuadrada, con el pájaro hacia afuera y los tubos hacia los orificios del fondo. Las medidas de aquí corresponden a las suyas.
+**Lo que va adentro.** La máquina se para detrás del anillo de horas con su eje por el orificio redondo. El marco de `cuckoo-works` entra en la abertura cuadrada, al ras del frente, y se pega por su orilla, con el pájaro hacia afuera y los tubos hacia los orificios del fondo. Las medidas de aquí corresponden a las suyas.
 
 **El techo.** Las dos tablas son la misma pieza: gira una para hacer la otra. Se unen a inglete en la cumbrera y salen al frente. La cresta de hojas se pega sobre sus puntas y esconde la unión.
 
@@ -64,6 +64,7 @@ FIT = ("""
 
 **Adorno.** Las hojas de aquí son nuestras, sencillas. Talla o imprime otras con la misma cara plana; nada se apoya en ellas.
 """)
+NOTIME = False
 CODE = '''
 # Everything is built standing, with z up and the front toward -y, and turned at the end.
 W = wide / 2.0
@@ -111,12 +112,14 @@ def roof_board():
     out = W + OVER
     way = [(0.0, RIDGE + 0.05), (0.0, RIDGE + 0.05 + THICK * math.sqrt(1.0 + SLOPE * SLOPE)), (-out, RIDGE + 0.05 + THICK * math.sqrt(1.0 + SLOPE * SLOPE) - out * SLOPE), (-out + THICK * 0.7, RIDGE + 0.05 - (out - THICK * 0.7) * SLOPE)]
     body = upright([(x - 0.05 if x > -0.01 else x, z) for x, z in way], -OVER, deep + 2.0 * OVER)
-    shingle = None
-    length = out * math.sqrt(1.0 + SLOPE * SLOPE)
-    for k in range(1, 5):                               # grooves across the slope
+    shingle, side = None, math.sqrt(1.0 + SLOPE * SLOPE)
+    length = out * side
+    def slope(s, n, k):
+        """`s` up the slope from the lower edge of row k and `n` out of the roof."""
         x = -out * k / 5.0
-        z = RIDGE + 0.05 + THICK * math.sqrt(1.0 + SLOPE * SLOPE) + x * SLOPE
-        one = upright([(x, z - 0.35 * THICK), (x + 0.04 * length, z + 0.6 * THICK), (x - 0.06 * length, z + 0.6 * THICK)], -OVER - 1.0, deep + 2.0 * OVER + 2.0)
+        return (x + (s - SLOPE * n) / side, RIDGE + 0.05 + THICK * side + x * SLOPE + (SLOPE * s + n) / side)
+    for k in range(1, 5):                               # each row of shingles stands proud of the next one down
+        one = upright([slope(0.0, -0.35 * THICK, k), slope(0.0, 0.6 * THICK, k), slope(-0.15 * length, 0.6 * THICK, k)], -OVER - 1.0, deep + 2.0 * OVER + 2.0)
         shingle = one if shingle is None else shingle.add(one)
     return stand(body.cut(shingle))
 

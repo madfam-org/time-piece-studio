@@ -2,7 +2,7 @@
 
 The box of a table clock with a spring: glazed doors before and behind, a domed top with a handle to carry it by, and four feet. Openings in the sides let the bell be heard.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -52,7 +52,7 @@ y4d-spec check ./bracket-clock-case --render --require-openscad --parity --opens
 
 La caja de un reloj de mesa con resorte: puertas con vidrio adelante y atrás, un remate curvo con un asa para llevarlo y cuatro patas. Las aberturas a los lados dejan oír la campana.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |

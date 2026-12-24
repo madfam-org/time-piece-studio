@@ -69,6 +69,7 @@ FIT = ("""
 
 **La caja de tubos.** Cada `nixie-tube` pasa su base por una abertura y se apoya en la placa de abajo. Esos tubos trabajan con unos 170 voltios: deja atornillado el piso, y desconecta el reloj y espera antes de abrirlo.
 """)
+NOTIME = False
 CODE = '''
 W, H = view_wide / 2.0 + border, view_high / 2.0 + border       # half the case's outer size
 INSIDE = front + pane                         # inner face of the front wall

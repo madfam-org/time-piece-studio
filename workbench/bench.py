@@ -3,7 +3,7 @@
 
 Runs in CI. For each cartridge it prints one line a part and one a pose, and writes <out>/<slug>.png.
 """
-import json, math, multiprocessing, random, re, signal, sys, time, traceback, zlib
+import json, math, random, re, signal, subprocess, sys, time, traceback, zlib
 from pathlib import Path
 
 import cadquery as cq
@@ -157,23 +157,28 @@ def drive(part, place, stops, at, steps, start=0.0, stride=0.8, eps=0.004):
     return out
 
 
-_pose = {}
+def posing(slug):
+    """What poses/<slug>.py says, and its parts."""
+    P = {"run": run, "solid": solid, "loc": loc, "math": math, "cq": cq, "drive": drive, "common": common, "moved": moved, "gap": gap}
+    exec((HERE / f"poses/{slug}.py").read_text(), P); return P, {n: solid(*spec) for n, spec in P["PARTS"].items()}
 
 
-def one_step(i):
-    """What meets, and how near the named pairs come, at step i. A pair that has not moved against each other is not cut twice."""
-    P, parts, steps, seen = _pose["P"], _pose["parts"], _pose["steps"], _pose["seen"]
-    t = i / max(1, steps); where = P["pose"](t); at = {n: moved(parts[n], w) for n, w in where.items()}; names = list(at); worst, nearest = {}, {}
-    for a in range(len(names)):
-        for b in range(a + 1, len(names)):
-            pair = frozenset((names[a], names[b]))
-            if pair in _pose["ok"]: continue
-            rel = (where[names[a]].inverse * where[names[b]]).toTuple(); key = (pair, tuple(round(x, 5) % 360 for x in rel[0] + rel[1]))
-            if key not in seen: seen[key] = common(at[names[a]], at[names[b]])
-            if seen[key] > 0: worst[pair] = (seen[key], t)
-    for a, b in P.get("TOUCH", []):
-        if i % P.get("TOUCH_EVERY", 1) == 0: nearest[a, b] = (gap(at[a], at[b]), t)
-    return worst, nearest
+def some_steps(slug, k, share):
+    """What meets, and how near the named pairs come, at every `share`-th step from step k. Pairs that keep their place against each other are cut once."""
+    P, parts = posing(slug); steps = P.get("STEPS", 1); ok = set(map(frozenset, P.get("JOINED", []))); seen = {}; out = []
+    for i in range(k, steps, share):
+        t = i / max(1, steps); where = P["pose"](t); at = {n: moved(parts[n], w) for n, w in where.items()}; names = list(at); worst, nearest = [], []
+        for a in range(len(names)):
+            for b in range(a + 1, len(names)):
+                x, y = names[a], names[b]
+                if frozenset((x, y)) in ok: continue
+                rel = (where[x].inverse * where[y]).toTuple(); key = (x, y, tuple(round(q, 5) % 360 for q in rel[0] + rel[1]))
+                if key not in seen: seen[key] = common(at[x], at[y])
+                if seen[key] > 0: worst.append((x, y, seen[key], t))
+        for a, b in P.get("TOUCH", []):
+            if i % P.get("TOUCH_EVERY", 1) == 0: nearest.append((a, b, gap(at[a], at[b]), t))
+        out.append((worst, nearest))
+    return out
 
 
 def main(out, slugs):
@@ -218,17 +223,18 @@ def main(out, slugs):
         pf = HERE / f"poses/{slug}.py"
         if pf.exists():
             try:
-                P = {"run": run, "solid": solid, "loc": loc, "math": math, "cq": cq, "drive": drive, "common": common, "moved": moved, "gap": gap}; exec(pf.read_text(), P)
-                parts = {n: solid(*spec) for n, spec in P["PARTS"].items()}; cl = P.get("COLOURS", {})
+                P, parts = posing(slug); cl = P.get("COLOURS", {})
                 shades = {n: cl.get(n) or (manifest(sp[0])["parts"][[x["id"] for x in manifest(sp[0])["parts"]].index(sp[1])]["color"]) for n, sp in P["PARTS"].items()}
-                steps = P.get("STEPS", 1); worst = {}; nearest = {}
-                _pose.clear(); _pose.update(P=P, parts=parts, steps=steps, ok=set(map(frozenset, P.get("JOINED", []))), seen={})
-                with multiprocessing.get_context("fork").Pool(min(4, steps)) as pool:        # the steps do not depend on each other
-                    for w, n in pool.imap_unordered(one_step, range(steps)):
-                        for k_, x in w.items():
-                            if x[0] > worst.get(k_, (0, 0))[0]: worst[k_] = x
-                        for k_, x in n.items():
-                            if x[0] < nearest.get(k_, (9e9, 0))[0]: nearest[k_] = x
+                steps = P.get("STEPS", 1); worst = {}; nearest = {}; share = min(4, steps)
+                crew = [subprocess.Popen([sys.executable, __file__, "--steps", slug, str(k), str(share)], stdout=subprocess.PIPE, text=True) for k in range(share)]
+                for one in crew:                                   # the steps do not depend on each other
+                    told = one.communicate(timeout=1200)[0]
+                    if one.returncode: raise RuntimeError("a share of the steps failed")
+                    for w, n in json.loads(told.strip().split("\n")[-1]):
+                        for x, y, v, t in w:
+                            if v > worst.get(frozenset((x, y)), (0, 0))[0]: worst[frozenset((x, y))] = (v, t)
+                        for x, y, g, t in n:
+                            if g < nearest.get((x, y), (9e9, 0))[0]: nearest[x, y] = (g, t)
                 for i in sorted({round(steps * q) for q in P.get("SHOW", [0])}):
                     if i >= steps: continue
                     t = i / max(1, steps); items = [(moved(parts[n], w), shades[n]) for n, w in P["pose"](t).items()]
@@ -251,4 +257,6 @@ def main(out, slugs):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--steps":
+        print(json.dumps(some_steps(sys.argv[2], int(sys.argv[3]), int(sys.argv[4])))); sys.exit()
     sys.exit(1 if main(sys.argv[1], sys.argv[2:]) else 0)

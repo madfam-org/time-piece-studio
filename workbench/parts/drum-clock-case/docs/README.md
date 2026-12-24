@@ -2,7 +2,7 @@
 
 A round case for the clocks everyone knows: on two legs with a pair of bells it is an alarm clock, on a wall it is the kitchen or the school clock, and two back to back on a bracket make the clock over a station platform.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -55,7 +55,7 @@ y4d-spec check ./drum-clock-case --render --require-openscad --parity --openscad
 
 Una caja redonda para los relojes que todo el mundo conoce: con dos patas y un par de campanas es un despertador, en la pared es el reloj de la cocina o de la escuela, y dos espalda con espalda en un soporte son el reloj del andén.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |
