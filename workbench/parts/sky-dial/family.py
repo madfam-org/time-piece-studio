@@ -39,7 +39,7 @@ def PARAM(getter, default):
 
 target_part = str(PARAM(lambda: target_part, "star_disc"))
 latitude = float(PARAM(lambda: latitude, 20))
-faintest = float(PARAM(lambda: faintest, 2.2))
+faintest = float(PARAM(lambda: faintest, 2.5))
 star_size = float(PARAM(lambda: star_size, 2.4))
 dial_dia = float(PARAM(lambda: dial_dia, 120))
 rim = float(PARAM(lambda: rim, 9))
@@ -68,12 +68,13 @@ STARS = (
     (5.533, -0.30, 2.23), (20.370, 40.26, 2.20), (17.943, 51.49, 2.23), (0.153, 59.15, 2.27), (13.399, 54.93, 2.27),
     (16.836, -34.29, 2.29), (14.699, -47.39, 2.30), (16.006, -22.62, 2.32), (11.031, 56.38, 2.37), (21.736, 9.88, 2.39),
     (23.063, 28.08, 2.42), (0.945, 60.72, 2.47), (23.079, 15.21, 2.49), (3.038, 4.09, 2.53), (11.235, 20.52, 2.56),
-    (11.897, 53.69, 2.44), (5.796, -9.67, 2.09), (1.430, 60.24, 2.68), (12.257, 57.03, 3.00), (13.911, 18.40, 2.68),
-    (19.771, 10.61, 2.72), (19.512, 27.96, 3.00), (20.770, 33.97, 2.46), (15.737, 6.43, 2.65), (3.791, 24.11, 2.87),
+    (11.897, 53.69, 2.44), (5.796, -9.67, 2.09), (1.430, 60.24, 2.68), (12.257, 57.03, 3.32), (13.911, 18.40, 2.68),
+    (19.771, 10.61, 2.72), (19.512, 27.96, 3.05), (20.770, 33.97, 2.46), (15.737, 6.43, 2.65), (3.791, 24.11, 2.87),
     (12.253, -58.75, 2.80), (18.350, -29.83, 2.70), (0.220, 15.18, 2.83), (22.097, -0.32, 2.96), (21.526, -5.57, 2.91),
     (21.784, -16.13, 2.87), (1.911, 20.81, 2.64), (5.545, -17.82, 2.58), (4.950, 33.17, 2.69), (18.097, -30.42, 2.99))
 EDGE = 60.0                                            # degrees beyond the celestial equator where the map ends
-SKY = dial_dia / 2.0 - rim                             # radius of the map
+RING = dial_dia / 2.0 - rim                            # radius of the horizon plate; the months stand out beyond it
+SKY = RING - rim                                       # radius of the map
 SIDE = 1.0 if latitude >= 0 else -1.0                  # which pole is in the middle
 FACE = thickness + relief + 0.4                        # lower face of the horizon plate
 
@@ -89,25 +90,25 @@ def away(declination):
 
 
 def star_disc():
-    """Drawn with right ascension 0 at the top."""
+    """Drawn with right ascension 0 at the top. Seen from inside, the sky's hours run clockwise round the north pole."""
     body = disc(dial_dia, thickness)
-    placed = []
+    placed, sky = [], None
     for hours, declination, light in STARS:
         r = away(declination)
         size = max(0.38, 1.0 - 0.17 * max(0.0, light)) * star_size
-        x, y = spot(r, 90.0 + SIDE * 15.0 * hours)
+        x, y = spot(r, 90.0 - SIDE * 15.0 * hours)
         free = all(math.hypot(x - a, y - b) > 0.5 * (size + c) + 0.3 for a, b, c in placed)
         if light <= faintest and bore / 2.0 + size < r < SKY - 0.6 * size and free:
-            body = body.union(disc(size, relief + 0.2, thickness - 0.2, x, y))
+            star = disc(size, relief + 0.2, thickness - 0.2, x, y)
+            sky = star if sky is None else sky.add(star)
             placed.append((x, y, size))
-    ring = dial_dia / 2.0
+    outer = dial_dia / 2.0
     for k, days in enumerate((0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)):
-        hours = (6.66 + 24.0 * days / 365.2422) % 24.0               # what is highest at midnight on the first of the month
-        a = 90.0 + SIDE * 15.0 * hours
-        body = body.union(capsule(spot(ring - 0.8 * rim, a), spot(ring - 1.0, a), 1.0, relief + 0.2, thickness - 0.2))
-        word = dial_figures([str(k + 1)], ring - 0.45 * rim, 0.5 * rim, relief + 0.2, thickness - 0.2, start=90.0 - (a + SIDE * 14.0), upright=False)
-        body = body.union(word)
-    return drill(body, bore)
+        hours = 6.66 + 24.0 * days / 365.2422                        # what is highest at midnight on the first of the month
+        a = 90.0 - SIDE * 15.0 * hours
+        sky = sky.add(capsule(spot(outer - 0.85 * rim, a), spot(outer - 1.2, a), 1.0, relief + 0.2, thickness - 0.2))
+        sky = sky.add(dial_figures([str(k + 1)], outer - 0.5 * rim, 0.62 * rim, relief + 0.2, thickness - 0.2, start=90.0 - a + SIDE * 15.0, upright=False))
+    return drill(body.union(sky), bore)
 
 
 def horizon():
@@ -117,19 +118,28 @@ def horizon():
     for k in range(120):
         way = 2.0 * math.pi * (k + 0.5) / 120.0                      # from the low side of the pole, round the horizon
         up = math.asin(math.cos(place) * math.cos(way))
-        turn_ = math.atan2(-math.sin(way), -math.sin(place) * math.cos(way) / 1.0)
+        turn_ = math.atan2(-math.sin(way), -math.sin(place) * math.cos(way))
         r = min(SKY * (90.0 - math.degrees(up)) / (90.0 + EDGE), SKY - 0.5)
         out.append((r * math.sin(turn_), r * math.cos(turn_)))
     return out
 
 
 def horizon_plate():
-    """The half of the sky with the sun's path is up. Midnight stands at the top, for the date on the disc below."""
-    body = disc(dial_dia, thickness, FACE).cut(flat(horizon(), thickness + 2.0, FACE - 1.0))
-    ring = dial_dia / 2.0
+    """The meridian is upright, with the point overhead above the pole. Midnight stands at the top."""
+    body = disc(2.0 * RING, thickness, FACE)
+    for degrees in (45.0, 135.0, 270.0):
+        body = body.union(capsule(spot(RING - 0.5 * rim, degrees), spot(dial_dia / 2.0 + 2.0 * screw_dia, degrees), 3.2 * screw_dia, thickness, FACE))
+    body = body.cut(flat(horizon(), thickness + 2.0, FACE - 1.0))
+    marks = None
     for k in range(24):
         a = 90.0 + 15.0 * k * SIDE
-        body = body.union(capsule(spot(ring - (0.42 if k % 6 else 0.8) * rim, a), spot(ring - 1.0, a), 1.0, relief + 0.2, FACE + thickness - 0.2))
+        mark = capsule(spot(RING - (0.3 if k % 3 else 0.42) * rim, a), spot(RING - 0.8, a), 0.8, relief + 0.2, FACE + thickness - 0.2)
+        marks = mark if marks is None else marks.add(mark)
+        if k % 3 == 0:
+            marks = marks.add(dial_figures([str(k if k else 24)], RING - 0.7 * rim, 0.42 * rim, relief + 0.2, FACE + thickness - 0.2, start=90.0 - a))
+    body = body.union(marks)
+    for degrees in (45.0, 135.0, 270.0):
+        body = drill(body, screw_dia, *spot(dial_dia / 2.0 + 2.0 * screw_dia, degrees))
     return body
 
 

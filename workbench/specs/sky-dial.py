@@ -12,7 +12,7 @@ tide_dial | Tide dial | Carátula de mareas | #6f93a8 | High water at the top, l
 PARAMS = """
 #sky | Sky | Cielo
 latitude | 20° | -65..65/1 | Latitude | Latitud | North is positive: Mexico City 19, Madrid 40, Buenos Aires -35 | Norte es positivo: Ciudad de México 19, Madrid 40, Buenos Aires -35
-faintest | 2.2 | 0.5..3/0.1 | Faintest star | Estrella más tenue | A larger number shows more stars | Un número más grande muestra más estrellas
+faintest | 2.5 | 0.5..3.4/0.1 | Faintest star | Estrella más tenue | A larger number shows more stars | Un número más grande muestra más estrellas
 star_size | 2.4 | 0.8..8/0.1 | Star size | Tamaño de estrella | Of the brightest | De la más brillante
 #discs | Discs | Discos
 dial_dia | 120 | 50..300/1 | Diameter | Diámetro | Of plate and dials | De la placa y las carátulas
@@ -23,9 +23,9 @@ bore | 5 | 1.5..14/0.5 | Bore | Orificio | Of star disc and tide dial | Del disc
 screw_dia | 3 | 1.5..6/0.5 | Screws | Tornillos | Of plate and tide dial | De la placa y la carátula de mareas
 """
 RULES = """
-dial_dia >= 6 * rim ;; The rim leaves no room for the sky ;; La orilla no deja lugar para el cielo
-dial_dia >= 5 * bore + 2 * rim ;; The bore is too large for this dial ;; El orificio es muy grande para esta carátula
-star_size <= 0.045 * dial_dia ;; The stars would run into each other ;; Las estrellas se encimarían
+dial_dia >= 9 * rim ;; The rim leaves no room for the sky ;; La orilla no deja lugar para el cielo
+dial_dia >= 5 * bore + 4 * rim ;; The bore is too large for this dial ;; El orificio es muy grande para esta carátula
+star_size <= 0.05 * dial_dia - 0.2 * rim ;; The stars would run into each other ;; Las estrellas se encimarían
 star_size >= 1.2 * relief ;; The stars would stand like needles: larger or lower ;; Las estrellas quedarían como agujas: más grandes o más bajas
 dial_dia >= 20 * screw_dia ;; The screws are too large for this dial ;; Los tornillos son muy grandes para esta carátula
 """
@@ -41,17 +41,17 @@ PARTS = "clock_wheels clock_marks"
 FRAME = ("millimetres, +z toward the viewer, the celestial pole at the origin: the star disc lies on z = 0 and the horizon plate over it. South is up on the northern plate and north is up on the southern one, as the sky is seen when facing the higher half of it. The tide dial stands alone, on z = 0.",
          "milímetros, +z hacia quien mira, el polo celeste en el origen: el disco de estrellas descansa en z = 0 y la placa del horizonte encima. En la placa del norte el sur queda arriba, y en la del sur queda arriba el norte: así se ve el cielo de frente a su mitad más alta. La carátula de mareas va aparte, en z = 0.")
 FIT = ("""
-**Setting it by hand.** The rim of the star disc carries the months, the rim of the plate the hours. Turn the disc until today's place among the months meets the hour, and the opening shows the sky of that moment.
+**Setting it by hand.** The months stand on the rim of the star disc, outside the plate; the hours on the rim of the plate. Turn the disc until today's place among the months meets the hour, and the opening shows the sky of that moment.
 
-**Driving it.** The disc turns once in 23 hours, 56 minutes and 4 seconds. A pair of wheels with 366 and 365 teeth on a day arbor does that to within a second a day; the clock gears family cuts them.
+**Driving it.** The disc turns once in 23 hours, 56 minutes and 4 seconds, anticlockwise for the north and clockwise for the south. A pair of wheels with 366 and 365 teeth on a day arbor does that to within a second a day; the clock gears family cuts them.
 
 **What the map keeps.** The pole is at the middle and every star at its true distance from it, so shapes far from the pole are stretched sideways. The map ends sixty degrees beyond the celestial equator, and the opening is cut there too. Positions are for the year 2000 and move by less than a hair on this scale in a lifetime.
 
 **The tide dial.** On an open coast high water comes about every twelve hours and twenty-five minutes. The marks divide that time in twelve. A hand set at one high water will be near the truth for a week or two, then needs setting again: the moon is not that regular, and each harbour has a delay of its own. It is no help for a boat.
 """, """
-**Ponerlo a mano.** La orilla del disco de estrellas lleva los meses, la de la placa las horas. Gira el disco hasta que el lugar de hoy entre los meses quede frente a la hora, y la abertura muestra el cielo de ese momento.
+**Ponerlo a mano.** Los meses van en la orilla del disco de estrellas, por fuera de la placa; las horas en la orilla de la placa. Gira el disco hasta que el lugar de hoy entre los meses quede frente a la hora, y la abertura muestra el cielo de ese momento.
 
-**Moverlo.** El disco da una vuelta en 23 horas, 56 minutos y 4 segundos. Un par de ruedas de 366 y 365 dientes en un eje de un día lo logra con menos de un segundo de error al día; la familia de engranes de reloj las corta.
+**Moverlo.** El disco da una vuelta en 23 horas, 56 minutos y 4 segundos, al revés de las manecillas en el norte y como ellas en el sur. Un par de ruedas de 366 y 365 dientes en un eje de un día lo logra con menos de un segundo de error al día; la familia de engranes de reloj las corta.
 
 **Qué conserva el mapa.** El polo está en medio y cada estrella a su distancia verdadera de él, así que las figuras lejos del polo se ven estiradas a los lados. El mapa termina sesenta grados más allá del ecuador celeste, y ahí se corta también la abertura. Las posiciones son del año 2000 y en esta escala se mueven menos de un pelo en toda una vida.
 
@@ -76,12 +76,13 @@ STARS = (
     (5.533, -0.30, 2.23), (20.370, 40.26, 2.20), (17.943, 51.49, 2.23), (0.153, 59.15, 2.27), (13.399, 54.93, 2.27),
     (16.836, -34.29, 2.29), (14.699, -47.39, 2.30), (16.006, -22.62, 2.32), (11.031, 56.38, 2.37), (21.736, 9.88, 2.39),
     (23.063, 28.08, 2.42), (0.945, 60.72, 2.47), (23.079, 15.21, 2.49), (3.038, 4.09, 2.53), (11.235, 20.52, 2.56),
-    (11.897, 53.69, 2.44), (5.796, -9.67, 2.09), (1.430, 60.24, 2.68), (12.257, 57.03, 3.00), (13.911, 18.40, 2.68),
-    (19.771, 10.61, 2.72), (19.512, 27.96, 3.00), (20.770, 33.97, 2.46), (15.737, 6.43, 2.65), (3.791, 24.11, 2.87),
+    (11.897, 53.69, 2.44), (5.796, -9.67, 2.09), (1.430, 60.24, 2.68), (12.257, 57.03, 3.32), (13.911, 18.40, 2.68),
+    (19.771, 10.61, 2.72), (19.512, 27.96, 3.05), (20.770, 33.97, 2.46), (15.737, 6.43, 2.65), (3.791, 24.11, 2.87),
     (12.253, -58.75, 2.80), (18.350, -29.83, 2.70), (0.220, 15.18, 2.83), (22.097, -0.32, 2.96), (21.526, -5.57, 2.91),
     (21.784, -16.13, 2.87), (1.911, 20.81, 2.64), (5.545, -17.82, 2.58), (4.950, 33.17, 2.69), (18.097, -30.42, 2.99))
 EDGE = 60.0                                            # degrees beyond the celestial equator where the map ends
-SKY = dial_dia / 2.0 - rim                             # radius of the map
+RING = dial_dia / 2.0 - rim                            # radius of the horizon plate; the months stand out beyond it
+SKY = RING - rim                                       # radius of the map
 SIDE = 1.0 if latitude >= 0 else -1.0                  # which pole is in the middle
 FACE = thickness + relief + 0.4                        # lower face of the horizon plate
 
@@ -97,25 +98,25 @@ def away(declination):
 
 
 def star_disc():
-    """Drawn with right ascension 0 at the top."""
+    """Drawn with right ascension 0 at the top. Seen from inside, the sky's hours run clockwise round the north pole."""
     body = disc(dial_dia, thickness)
-    placed = []
+    placed, sky = [], None
     for hours, declination, light in STARS:
         r = away(declination)
         size = max(0.38, 1.0 - 0.17 * max(0.0, light)) * star_size
-        x, y = spot(r, 90.0 + SIDE * 15.0 * hours)
+        x, y = spot(r, 90.0 - SIDE * 15.0 * hours)
         free = all(math.hypot(x - a, y - b) > 0.5 * (size + c) + 0.3 for a, b, c in placed)
         if light <= faintest and bore / 2.0 + size < r < SKY - 0.6 * size and free:
-            body = body.union(disc(size, relief + 0.2, thickness - 0.2, x, y))
+            star = disc(size, relief + 0.2, thickness - 0.2, x, y)
+            sky = star if sky is None else sky.add(star)
             placed.append((x, y, size))
-    ring = dial_dia / 2.0
+    outer = dial_dia / 2.0
     for k, days in enumerate((0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)):
-        hours = (6.66 + 24.0 * days / 365.2422) % 24.0               # what is highest at midnight on the first of the month
-        a = 90.0 + SIDE * 15.0 * hours
-        body = body.union(capsule(spot(ring - 0.8 * rim, a), spot(ring - 1.0, a), 1.0, relief + 0.2, thickness - 0.2))
-        word = dial_figures([str(k + 1)], ring - 0.45 * rim, 0.5 * rim, relief + 0.2, thickness - 0.2, start=90.0 - (a + SIDE * 14.0), upright=False)
-        body = body.union(word)
-    return drill(body, bore)
+        hours = 6.66 + 24.0 * days / 365.2422                        # what is highest at midnight on the first of the month
+        a = 90.0 - SIDE * 15.0 * hours
+        sky = sky.add(capsule(spot(outer - 0.85 * rim, a), spot(outer - 1.2, a), 1.0, relief + 0.2, thickness - 0.2))
+        sky = sky.add(dial_figures([str(k + 1)], outer - 0.5 * rim, 0.62 * rim, relief + 0.2, thickness - 0.2, start=90.0 - a + SIDE * 15.0, upright=False))
+    return drill(body.union(sky), bore)
 
 
 def horizon():
@@ -125,19 +126,28 @@ def horizon():
     for k in range(120):
         way = 2.0 * math.pi * (k + 0.5) / 120.0                      # from the low side of the pole, round the horizon
         up = math.asin(math.cos(place) * math.cos(way))
-        turn_ = math.atan2(-math.sin(way), -math.sin(place) * math.cos(way) / 1.0)
+        turn_ = math.atan2(-math.sin(way), -math.sin(place) * math.cos(way))
         r = min(SKY * (90.0 - math.degrees(up)) / (90.0 + EDGE), SKY - 0.5)
         out.append((r * math.sin(turn_), r * math.cos(turn_)))
     return out
 
 
 def horizon_plate():
-    """The half of the sky with the sun's path is up. Midnight stands at the top, for the date on the disc below."""
-    body = disc(dial_dia, thickness, FACE).cut(flat(horizon(), thickness + 2.0, FACE - 1.0))
-    ring = dial_dia / 2.0
+    """The meridian is upright, with the point overhead above the pole. Midnight stands at the top."""
+    body = disc(2.0 * RING, thickness, FACE)
+    for degrees in (45.0, 135.0, 270.0):
+        body = body.union(capsule(spot(RING - 0.5 * rim, degrees), spot(dial_dia / 2.0 + 2.0 * screw_dia, degrees), 3.2 * screw_dia, thickness, FACE))
+    body = body.cut(flat(horizon(), thickness + 2.0, FACE - 1.0))
+    marks = None
     for k in range(24):
         a = 90.0 + 15.0 * k * SIDE
-        body = body.union(capsule(spot(ring - (0.42 if k % 6 else 0.8) * rim, a), spot(ring - 1.0, a), 1.0, relief + 0.2, FACE + thickness - 0.2))
+        mark = capsule(spot(RING - (0.3 if k % 3 else 0.42) * rim, a), spot(RING - 0.8, a), 0.8, relief + 0.2, FACE + thickness - 0.2)
+        marks = mark if marks is None else marks.add(mark)
+        if k % 3 == 0:
+            marks = marks.add(dial_figures([str(k if k else 24)], RING - 0.7 * rim, 0.42 * rim, relief + 0.2, FACE + thickness - 0.2, start=90.0 - a))
+    body = body.union(marks)
+    for degrees in (45.0, 135.0, 270.0):
+        body = drill(body, screw_dia, *spot(dial_dia / 2.0 + 2.0 * screw_dia, degrees))
     return body
 
 

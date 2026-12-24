@@ -155,9 +155,9 @@
     {
       "id": "faintest",
       "type": "slider",
-      "default": 2.2,
+      "default": 2.5,
       "min": 0.5,
-      "max": 3,
+      "max": 3.4,
       "step": 0.1,
       "group": "sky",
       "label": {
@@ -306,6 +306,7 @@
       },
       "unit": "mm",
       "visible_in_modes": [
+        "horizon_plate",
         "tide_dial"
       ]
     }
@@ -336,7 +337,7 @@
   ],
   "constraints": [
     {
-      "expression": "dial_dia >= 6 * rim",
+      "expression": "dial_dia >= 9 * rim",
       "message": {
         "en": "The rim leaves no room for the sky",
         "es": "La orilla no deja lugar para el cielo"
@@ -348,7 +349,7 @@
       ]
     },
     {
-      "expression": "dial_dia >= 5 * bore + 2 * rim",
+      "expression": "dial_dia >= 5 * bore + 4 * rim",
       "message": {
         "en": "The bore is too large for this dial",
         "es": "El orificio es muy grande para esta carátula"
@@ -361,7 +362,7 @@
       ]
     },
     {
-      "expression": "star_size <= 0.045 * dial_dia",
+      "expression": "star_size <= 0.05 * dial_dia - 0.2 * rim",
       "message": {
         "en": "The stars would run into each other",
         "es": "Las estrellas se encimarían"
@@ -369,7 +370,8 @@
       "severity": "error",
       "applies_to": [
         "star_size",
-        "dial_dia"
+        "dial_dia",
+        "rim"
       ]
     },
     {

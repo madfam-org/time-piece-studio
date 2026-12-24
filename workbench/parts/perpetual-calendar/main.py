@@ -254,7 +254,7 @@ def finger_axis(points, tip, reach, bite=0.7, inward=False):
 # END commons-lib/hardware/clock_jumps.py@de76f65d44cd279f7c1adbfeaa4b6c658abb6692
 
 
-# BEGIN commons-lib/hardware/clock_cams.py@a2929b5dae08a02cbabb40a8629ac57171561dd7
+# BEGIN commons-lib/hardware/clock_cams.py@f7bd18a7867c13d565f49d15e37be4be7a82b71b
 # SPDX-License-Identifier: CERN-OHL-W-2.0
 # SPDX-FileCopyrightText: 2026 madfam-org
 # requires:
@@ -288,13 +288,16 @@ def cam_track(pivot, arm, law, samples, sense=1):
     return out
 
 
-def cam_edge(track, nose):
-    """The edge that a round finger of diameter `nose` touches while its middle runs along `track`."""
+def cam_edge(track, nose, closed=True):
+    """The edge that a round finger of diameter `nose` touches while its middle runs along `track`.
+
+    Set `closed` false for a track that ends somewhere else than it began, as on a snail."""
     n, out = len(track), []
-    area = sum(track[i - 1][0] * track[i][1] - track[i][0] * track[i - 1][1] for i in range(n))
+    area = sum(track[i - 1][0] * track[i][1] - track[i][0] * track[i - 1][1] for i in range(1, n))
     side = 1.0 if area > 0 else -1.0
     for i in range(n):
-        (ax, ay), (bx, by) = track[i - 1], track[(i + 1) % n]
+        ax, ay = track[i - 1] if closed or i else track[0]
+        bx, by = track[(i + 1) % n] if closed or i < n - 1 else track[i]
         dx, dy = bx - ax, by - ay
         far = math.hypot(dx, dy)
         out.append((track[i][0] - side * dy / far * nose / 2.0, track[i][1] + side * dx / far * nose / 2.0))
@@ -314,7 +317,7 @@ def stepped(radii, start=0.0, drop=0.0):
             c = math.radians(a + (b - a) * i / (n - 1))
             out.append((radius * math.cos(c), radius * math.sin(c)))
     return out
-# END commons-lib/hardware/clock_cams.py@a2929b5dae08a02cbabb40a8629ac57171561dd7
+# END commons-lib/hardware/clock_cams.py@f7bd18a7867c13d565f49d15e37be4be7a82b71b
 
 U = star_dia / 64.0                           # the drawing was made for a date wheel of 64
 PITCH = 360.0 / 31.0
@@ -475,7 +478,8 @@ def edge_of(leap):
     out = []
     for k, radius in enumerate(radii):
         middle = beak_angle(0) + 7.5 * k
-        out += [spot(radius, middle + d) for d in (-3.75, -1.25, 1.25, 3.75)]
+        ends = (-3.75, -1.25, 1.25) if radius == radii[(k + 1) % 48] else (-3.75, -1.25, 1.25, 3.75)      # two equal months share a corner
+        out += [spot(radius, middle + d) for d in ends]
     body = flat(out, thickness, Z[2]).union(flat(star_points(48, MONTH_TIP, MONTH_ROOT), thickness, Z[1]).rotate((0, 0, 0), (0, 0, 1), 180.0 + 3.75))
     body = body.union(disc(3.0 * bore, Z[2] - Z[1], Z[1]))
     return drill(body, bore).translate((MONTH[0], MONTH[1], 0))

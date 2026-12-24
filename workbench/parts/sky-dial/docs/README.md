@@ -14,9 +14,9 @@ The frame: millimetres, +z toward the viewer, the celestial pole at the origin: 
 
 ## How the parts go together
 
-**Setting it by hand.** The rim of the star disc carries the months, the rim of the plate the hours. Turn the disc until today's place among the months meets the hour, and the opening shows the sky of that moment.
+**Setting it by hand.** The months stand on the rim of the star disc, outside the plate; the hours on the rim of the plate. Turn the disc until today's place among the months meets the hour, and the opening shows the sky of that moment.
 
-**Driving it.** The disc turns once in 23 hours, 56 minutes and 4 seconds. A pair of wheels with 366 and 365 teeth on a day arbor does that to within a second a day; the clock gears family cuts them.
+**Driving it.** The disc turns once in 23 hours, 56 minutes and 4 seconds, anticlockwise for the north and clockwise for the south. A pair of wheels with 366 and 365 teeth on a day arbor does that to within a second a day; the clock gears family cuts them.
 
 **What the map keeps.** The pole is at the middle and every star at its true distance from it, so shapes far from the pole are stretched sideways. The map ends sixty degrees beyond the celestial equator, and the opening is cut there too. Positions are for the year 2000 and move by less than a hair on this scale in a lifetime.
 
@@ -27,7 +27,7 @@ The frame: millimetres, +z toward the viewer, the celestial pole at the origin: 
 | Parameter | Default | Range | Meaning |
 | --- | ---: | --- | --- |
 | `latitude` | 20 | -65–65° | Latitude: north is positive: Mexico City 19, Madrid 40, Buenos Aires -35 |
-| `faintest` | 2.2 | 0.5–3 mm | Faintest star: a larger number shows more stars |
+| `faintest` | 2.5 | 0.5–3.4 mm | Faintest star: a larger number shows more stars |
 | `star_size` | 2.4 | 0.8–8 mm | Star size: of the brightest |
 | `dial_dia` | 120 | 50–300 mm | Diameter: of plate and dials |
 | `rim` | 9 | 4–30 mm | Rim: width of the ring with months or hours |
@@ -60,9 +60,9 @@ El marco: milímetros, +z hacia quien mira, el polo celeste en el origen: el dis
 
 ### Cómo van juntas las piezas
 
-**Ponerlo a mano.** La orilla del disco de estrellas lleva los meses, la de la placa las horas. Gira el disco hasta que el lugar de hoy entre los meses quede frente a la hora, y la abertura muestra el cielo de ese momento.
+**Ponerlo a mano.** Los meses van en la orilla del disco de estrellas, por fuera de la placa; las horas en la orilla de la placa. Gira el disco hasta que el lugar de hoy entre los meses quede frente a la hora, y la abertura muestra el cielo de ese momento.
 
-**Moverlo.** El disco da una vuelta en 23 horas, 56 minutos y 4 segundos. Un par de ruedas de 366 y 365 dientes en un eje de un día lo logra con menos de un segundo de error al día; la familia de engranes de reloj las corta.
+**Moverlo.** El disco da una vuelta en 23 horas, 56 minutos y 4 segundos, al revés de las manecillas en el norte y como ellas en el sur. Un par de ruedas de 366 y 365 dientes en un eje de un día lo logra con menos de un segundo de error al día; la familia de engranes de reloj las corta.
 
 **Qué conserva el mapa.** El polo está en medio y cada estrella a su distancia verdadera de él, así que las figuras lejos del polo se ven estiradas a los lados. El mapa termina sesenta grados más allá del ecuador celeste, y ahí se corta también la abertura. Las posiciones son del año 2000 y en esta escala se mueven menos de un pelo en toda una vida.
 
@@ -71,7 +71,7 @@ El marco: milímetros, +z hacia quien mira, el polo celeste en el origen: el dis
 | Parámetro | Valor | Rango | Significado |
 | --- | ---: | --- | --- |
 | `latitude` | 20 | -65–65° | Latitud: norte es positivo: Ciudad de México 19, Madrid 40, Buenos Aires -35 |
-| `faintest` | 2.2 | 0.5–3 mm | Estrella más tenue: un número más grande muestra más estrellas |
+| `faintest` | 2.5 | 0.5–3.4 mm | Estrella más tenue: un número más grande muestra más estrellas |
 | `star_size` | 2.4 | 0.8–8 mm | Tamaño de estrella: de la más brillante |
 | `dial_dia` | 120 | 50–300 mm | Diámetro: de la placa y las carátulas |
 | `rim` | 9 | 4–30 mm | Orilla: ancho del aro con los meses o las horas |
