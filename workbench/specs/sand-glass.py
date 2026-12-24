@@ -39,7 +39,7 @@ post_dia <= 0.35 * bulb_dia ;; The posts are too thick ;; Los postes son muy gru
 board >= 0.5 * post_dia ;; The boards are too thin for these posts ;; Las tablas son muy delgadas para estos postes
 """
 PRESETS = """
-half_hour | bulb | Ship's half hour | Media hora de barco | minutes=30, hole=2.4, grain=0.5, bulb_dia=110, glass=3, post_dia=16, board=16
+half_hour | bulb | Ship's half hour | Media hora de barco | minutes=30, hole=2.3, grain=0.5, bulb_dia=110, glass=3, post_dia=16, board=16
 """
 IFACES = """
 neck | Neck | Cuello | flange | bulb_dia, glass, play | -
@@ -73,7 +73,7 @@ NECK = 0.12 * B                               # inner radius of the neck
 SHEET = 0.8                                   # half the neck plate's thickness
 FLANGE = NECK + 3.2 * glass                   # radius of the bulb's flange
 RIM = 1.2 * glass                             # its thickness
-START = SHEET + 0.07 * B                      # above here the bulb widens
+START = SHEET + max(0.07 * B, 2.6 * glass + 2.0 * play)     # above here the bulb widens, clear of the ring
 WIDEST = SHEET + 0.55 * B
 CLOSE = SHEET + 0.86 * B
 END = SHEET + B                               # inner face of the flat end
@@ -115,12 +115,13 @@ def volume(outline):
 def lying(height, below):
     """Outline of the sand whose surface meets the axis at `height` over its lowest point.
 
-    Below, the sand lies on the flat end in a heap; above, it fills the neck and its surface dips."""
+    Below, the sand lies on the flat end in a heap; above, it fills the neck and its surface dips.
+    A height under 0 leaves a ring of sand round the hole."""
     slope = HEAP if below else -HEAP
     line = [(inner(END - z) if below else inner(z), z) for z in ([0.0] + [END - z for z in reversed(LEVELS[:-1])] if below else LEVELS)]
     low = line[0][1]
     top = low + height
-    out = [(0.0, low)]
+    out = [(0.0, low)] if height > 0.0 else [(height / slope, low)]
     if top - slope * line[0][0] <= low:                   # a heap that does not reach the wall
         return out + [(height / slope, low), (0.4, top - 0.4 * slope), (0.0, top - 0.4 * slope)]
     for (r0, z0), (r1, z1) in zip(line, line[1:]):
@@ -131,11 +132,11 @@ def lying(height, below):
             if 0.001 < t < 0.999:
                 out.append((r0 + t * (r1 - r0), z0 + t * (z1 - z0)))
             break
-    return out + [(0.4, top - 0.4 * slope), (0.0, top - 0.4 * slope)]
+    return out + [(0.4, top - 0.4 * slope), (0.0, top - 0.4 * slope)] if height > 0.0 else out
 
 
 def pile(amount, below):
-    low, high = 0.05, END
+    low, high = 0.05 if below else -0.95 * HEAP * NECK, END
     for _ in range(40):
         middle = (low + high) / 2.0
         if volume(lying(middle, below)) < amount:
