@@ -33,14 +33,14 @@ play | 0.25 | 0.1..0.6/0.05 | Play | Juego | Between the bezel and its seat | En
 RULES = """
 0.4775 * bezel_dia - 1.2 - insert_width >= 0.25 * bezel_dia ;; The scale is too wide for this bezel ;; La escala es muy ancha para este bisel
 insert_width >= 2.1 * figure_size ;; The figures do not fit on the scale ;; Los números no caben en la escala
-0.188 * (0.4775 * bezel_dia - 1.2 - 0.5 * insert_width) >= 2.1 * figure_size ;; The figures would run into each other ;; Los números se encimarían
+0.25 * (0.4775 * bezel_dia - 1.2 - 0.5 * insert_width) >= 2.1 * figure_size ;; The figures would run into each other ;; Los números se encimarían
 insert_width >= blade + 3 * play + 2.6 * 0.5 * bezel_dia / clicks * 2 + 2 ;; The spring and its teeth do not fit under this scale ;; El muelle y sus dientes no caben bajo esta escala
 height >= insert_thick + spring_high + 5 * play + 3.8 ;; The bezel is too low for its spring and its scale ;; El bisel es muy bajo para su muelle y su escala
 insert_thick >= engraving + 0.6 ;; The engraving would go through the scale ;; El grabado atravesaría la escala
 1.1 * bezel_dia / clicks >= 1.6 * play ;; The teeth are too small for this play ;; Los dientes son muy chicos para este juego
 """
 PRESETS = """
-kitchen | bezel_ring | Kitchen timer ring | Aro de cocina | bezel_dia=220, height=20, grips=24, clicks=60, insert_width=30, insert_thick=3, figure_size=13, blade=2, spring_high=4, play=0.35
+kitchen | bezel_ring | Kitchen timer ring | Aro de cocina | bezel_dia=220, height=20, grips=24, clicks=60, insert_width=30, insert_thick=3, figure_size=10, blade=2, spring_high=4, play=0.35
 """
 IFACES = """
 seat | Seat | Asiento | snap | bezel_dia, play | watch-case
@@ -108,7 +108,7 @@ def nose(at):
     """A tooth of the spring, drawn in the gap that begins (or, both ways, lies) at angle `at`."""
     mid = BLADE_IN + blade / 2.0
     if one_way:
-        way = [(ROOT - play, 0.95), (ROOT - play, 0.86), (TIP - play, -0.1), (mid, -1.4), (mid, -0.6), (mid, 0.2), (mid, 0.95)]
+        way = [(ROOT - play, 0.95), (ROOT - 1.2 * play, 0.84), (TIP - 1.2 * play, -0.12), (mid, -1.4), (mid, -0.6), (mid, 0.2), (mid, 0.95)]
     else:
         way = [(ROOT - 1.4 * play, 0.0), (TIP - play, -0.42), (mid, -0.85), (mid, 0.0), (mid, 0.85), (TIP - play, 0.42)]
     return flat([polar(r, at + u * STEP) for r, u in way], spring_high)
@@ -159,7 +159,7 @@ def dive_insert():
     return body.cut(flat([(0.0, low), (wide, high), (-wide, high)], engraving + 1.0, height - engraving))
 
 
-SPEEDS = (60, 65, 70, 75, 80, 90, 100, 110, 120, 140, 160, 180, 200, 250, 300, 400, 500)
+SPEEDS = (60, 65, 70, 75, 80, 90, 100, 110, 120, 140, 160, 180, 200, 250, 300, 400)
 
 
 def speed_insert():
