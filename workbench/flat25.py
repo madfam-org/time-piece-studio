@@ -100,7 +100,7 @@ def turned(outline, slices=10):
 
 
 def crossings(hub, rim, spokes, width, height, z=0.0):
-    g = ring_of(rim / 2).difference(ring_of(hub / 2)); arms = unary_union([affinity.rotate(sbox(0, -width / 2, rim, width / 2), 360 * k / spokes, origin=(0, 0)) for k in range(spokes)])
+    g = ring_of(rim).difference(ring_of(hub)); arms = unary_union([affinity.rotate(sbox(0, -width / 2, rim, width / 2), 360 * k / spokes, origin=(0, 0)) for k in range(spokes)])
     return L25([(g.difference(arms), z, z + height)])
 
 
