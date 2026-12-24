@@ -26,7 +26,7 @@ The frame: millimetres, +y up and +z toward the viewer, the middle of the frame 
 
 **Taking out a wheel.** Pull one wedge, lift that bar a little and tip it: the wheels behind it come free, and the rest stays where it is.
 
-**On top.** The two arches cross over the bell and end on the finials, the upper one on washers as thick as the strip; the bell of `striking-works` hangs from their middle. The frets stand between the finials and hide it.
+**On top.** The two arches cross over the bell and end on the finials, the upper one on washers a little thicker than the strip; the bell of `striking-works` hangs from their middle. The frets stand between the finials and hide it.
 
 ## Parameters
 
@@ -83,7 +83,7 @@ El marco: milímetros, +y hacia arriba y +z hacia quien mira, el centro del arma
 
 **Para sacar una rueda.** Quita una cuña, levanta un poco esa barra e inclínala: las ruedas de atrás quedan libres y lo demás no se mueve.
 
-**Arriba.** Los dos arcos se cruzan sobre la campana y terminan en los remates, el de arriba sobre arandelas tan gruesas como la cinta; la campana de `striking-works` cuelga de su centro. Las crestas van entre los remates y la esconden.
+**Arriba.** Los dos arcos se cruzan sobre la campana y terminan en los remates, el de arriba sobre arandelas un poco más gruesas que la cinta; la campana de `striking-works` cuelga de su centro. Las crestas van entre los remates y la esconden.
 
 | Parámetro | Valor | Rango | Significado |
 | --- | ---: | --- | --- |
