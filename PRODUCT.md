@@ -61,8 +61,8 @@ There is no sign-in, no account, no tracking and no sale.
 
 ## Brand Commitments
 
-«Time Piece Studio» is the working title, in both languages. It is not claimed as a mark. No logo, palette or typeface
-is decided.
+«Time Piece Studio» is the working title, in both languages. It is not claimed as a mark. The look is «Model kit»,
+chosen on 2026-12-24: its colours, typeface and rules are in [`DESIGN.md`](DESIGN.md). No logo is decided.
 
 ## Evidence on Hand
 
