@@ -164,8 +164,8 @@ def field_yoke():
         for z in (low + iron - 0.2, RIM_Z + rim + gap):
             body = body.union(disc(d, pole + 0.2, z, x, (y0 + y1) / 2.0))
     for s in (-1.0, 1.0):                                            # ears for its screws
-        ear = capsule((s * (half - 1.0), y1 + 0.5 * iron), (s * (half + 1.3 * rim), y1 + 0.5 * iron), 1.7 * rim, iron, low)
-        body = body.union(ear.cut(cq.Workplane("XY").box(4.0 * half, 4.0 * rim, 3.0 * iron).translate((0, y1 - 2.0 * rim, low)))).cut(disc(0.7 * rim, 3.0 * iron, low - iron, s * (half + 1.2 * rim), y1 + 0.5 * iron + 0.1 * rim))
+        ear = cq.Workplane("XY").box(2.2 * rim + 1.0, 2.0 * rim, 0.9 * iron, centered=(True, False, False)).translate((s * (half + 1.1 * rim - 0.5), y1 + 0.3 * iron, low + 0.05 * iron))
+        body = body.union(ear).cut(disc(0.7 * rim, 3.0 * iron, low - iron, s * (half + 1.1 * rim), y1 + 0.3 * iron + rim))
     return body.translate((0, STAFF, 0))
 
 
