@@ -121,11 +121,10 @@ def across_x(diameter, start, stop, y, z=0.0):
 def steel_fork():
     wide = max(4.0, 0.36 * cup_dia)
     outer, inner = HALF + fork_strip / 2.0, HALF - fork_strip / 2.0
-    ring = tube(2.0 * outer, 2.0 * inner, wide, -wide / 2.0).cut(slab(-2 * outer, 2 * outer, 0.0, 2 * outer, -wide, wide))
-    body = ring
+    top = fork_length + 0.15 * cup_dia
+    body = (cq.Workplane("XY").moveTo(-outer, top).lineTo(-outer, 0).threePointArc((0, -outer), (outer, 0)).lineTo(outer, top)
+            .lineTo(inner, top).lineTo(inner, 0).threePointArc((0, -inner), (-inner, 0)).lineTo(-inner, top).close().extrude(wide).translate((0, 0, -wide / 2.0)))
     for side in (-1.0, 1.0):
-        x = side * HALF
-        body = body.union(slab(x - fork_strip / 2.0, x + fork_strip / 2.0, -0.01, fork_length + 0.15 * cup_dia, -wide / 2.0, wide / 2.0))
         # The cup opens outward: a ring, a floor and the magnet in the middle.
         inside, floor, out = side * (HALF - 0.3 * fork_strip), side * FLOOR, side * (FLOOR + CUP)
         cup = across_x(cup_dia, inside, out, fork_length).cut(across_x(0.8 * cup_dia, floor, out + side, fork_length))

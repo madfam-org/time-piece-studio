@@ -17,7 +17,7 @@ The frame: millimetres, +z toward the viewer. The watch's parts share one frame:
 
 ## How the parts go together
 
-**Where the holes are.** Two wheels in mesh stand `module * (teeth + leaves) / 2` apart. That gives the four distances of the train; `lever_distance` and `balance_distance` are the two that `lever-escapement` states in its own README. The angles are chosen so that everything fits in a circle: the train folds round the centre and the balance comes back beside the barrel.
+**Where the holes are.** Two wheels in mesh stand `module * (teeth + leaves) / 2` apart. That gives the four distances of the train; `lever_distance` and `balance_distance` are the two that `lever-escapement` states in its own README. The angles were found by search: they fold the train into the smallest circle round the centre wheel in which no wheel covers another's arbor and the balance swings clear of the barrel.
 
 With eighty teeth driving ten leaves, seventy-five driving ten, and eighty driving eight, the centre turns once an hour, the fourth wheel sixty times and the escape wheel six hundred. A fifteen-tooth escape wheel then lets 18,000 beats an hour pass.
 
@@ -75,7 +75,7 @@ El marco: milímetros, +z hacia quien mira. Las piezas del reloj de pulso compar
 
 ### Cómo van juntas las piezas
 
-**Dónde van los orificios.** Dos ruedas engranadas quedan a `module * (dientes + hojas del piñón) / 2`. Eso da las cuatro distancias del rodaje; `lever_distance` y `balance_distance` son las dos que `lever-escapement` da en su propio README. Los ángulos se eligen para que todo quepa en un círculo: el rodaje se dobla alrededor del centro y el volante regresa junto al barrilete.
+**Dónde van los orificios.** Dos ruedas engranadas quedan a `module * (dientes + hojas del piñón) / 2`. Eso da las cuatro distancias del rodaje; `lever_distance` y `balance_distance` son las dos que `lever-escapement` da en su propio README. Los ángulos salieron de una búsqueda: doblan el rodaje en el círculo más pequeño alrededor de la rueda de centro en el que ninguna rueda tapa el eje de otra y el volante gira sin tocar el barrilete.
 
 Con ochenta dientes que mueven diez, setenta y cinco que mueven diez, y ochenta que mueven ocho, el centro da una vuelta por hora, la rueda cuarta sesenta y la de escape seiscientas. Una rueda de escape de quince dientes deja pasar entonces 18 000 golpes por hora.
 

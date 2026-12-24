@@ -613,6 +613,7 @@
       "unit": "mm",
       "visible_in_modes": [
         "main_plate",
+        "train_bridge",
         "balance_cock",
         "lever_bridge"
       ]

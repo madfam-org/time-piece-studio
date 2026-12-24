@@ -74,40 +74,24 @@ def step_from(point, distance, degrees):
     return (point[0] + distance * math.cos(a), point[1] + distance * math.sin(a))
 
 
-def meet(a, ra, b, rb, left):
-    """The point at `ra` from a and `rb` from b, on the left or the right of the way from a to b."""
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    far = math.hypot(dx, dy)
-    far_ = max(abs(ra - rb) + 0.01, min(far, ra + rb - 0.01))
-    along = (ra * ra - rb * rb + far_ * far_) / (2.0 * far_)
-    up = math.sqrt(max(0.0, ra * ra - along * along)) * (1.0 if left else -1.0)
-    return (a[0] + (along * dx - up * dy) / far, a[1] + (along * dy + up * dx) / far)
-
-
-# The watch: centre at the origin, barrel up and to the right, the train going round to the left and down.
+# The watch. The angles fold the train into the smallest circle round the centre wheel in which no wheel
+# covers another's arbor and the balance swings clear of the barrel.
 CENTRE = (0.0, 0.0)
 BARREL = step_from(CENTRE, D1, 60.0)
-THIRD = step_from(CENTRE, D2, 172.0)
-FOURTH = step_from(THIRD, D3, -58.0)
-ESCAPE = step_from(FOURTH, D4, -8.0)
-LEVER = step_from(ESCAPE, lever_distance, 28.0)
-BALANCE = step_from(LEVER, balance_distance, 62.0)
+THIRD = step_from(CENTRE, D2, 358.0)
+FOURTH = step_from(THIRD, D3, 241.0)
+ESCAPE = step_from(FOURTH, D4, 184.0)
+LEVER = step_from(ESCAPE, lever_distance, 207.0)
+BALANCE = step_from(LEVER, balance_distance, 80.0)
 HOLES = [CENTRE, THIRD, FOURTH]
 JEWELS = [ESCAPE, LEVER, BALANCE]
 WIDE = max(3.0 * screw_dia, 2.4 * pivot_dia + 6.0)
 
 
-def around_all():
-    """The smallest circle, by steps, that keeps every wheel inside the plate."""
-    spots = [(BARREL, 0.5 * module * barrel_teeth + 2.0 * module), (THIRD, 0.5 * module * third_teeth), (FOURTH, 0.5 * module * fourth_teeth), (BALANCE, balance_dia / 2.0 + 2.0), (ESCAPE, lever_distance)]
-    x = y = 0.0
-    for i in range(400):
-        far = max(spots, key=lambda s: math.hypot(s[0][0] - x, s[0][1] - y) + s[1])
-        x, y = x + (far[0][0] - x) / (i + 2.0), y + (far[0][1] - y) / (i + 2.0)
-    return (x, y), max(math.hypot(s[0][0] - x, s[0][1] - y) + s[1] for s in spots) + 1.5 * WIDE
-
-
-MIDDLE, RADIUS = around_all()
+MIDDLE = CENTRE
+RADIUS = 1.5 * WIDE + max(math.hypot(*spot) + size for spot, size in (
+    (BARREL, module * (0.5 * barrel_teeth + 1.5)), (THIRD, module * (0.5 * third_teeth + 1.5)), (FOURTH, module * (0.5 * fourth_teeth + 1.5)),
+    (ESCAPE, 0.9 * lever_distance), (BALANCE, balance_dia / 2.0), (LEVER, 0.5 * jewel_dia + 4.0)))
 
 
 def outward(point, far):
