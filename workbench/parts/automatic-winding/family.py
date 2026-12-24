@@ -106,7 +106,7 @@ def winding_rotor():
     r = rotor_dia / 2.0
     heavy = max(0.16 * r, 4.0)
     hub = eccentric_dia + 2.0 * throw + 5.0
-    body = disc(hub, thickness, low).union(sector(0.0, r, 92.0, 268.0, thickness, low))
+    body = disc(hub, thickness, low).union(sector(0.3 * hub, r, 92.0, 268.0, thickness, low))
     body = body.union(sector(r - heavy, r, 92.0, 268.0, rim_height, low))
     for a in (118.0, 156.0, 204.0, 242.0):             # lighter near the hub, so that the weight counts
         body = body.cut(sector(hub / 2.0 + 0.12 * r, r - heavy - 0.05 * r, a - 13.0, a + 13.0, thickness + 2.0, low - 1.0))
