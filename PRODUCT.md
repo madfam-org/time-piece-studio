@@ -66,7 +66,7 @@ is decided.
 
 ## Evidence on Hand
 
-- Commons parts, drafted and not merged yet: an escape wheel, its pallets, a pendulum and a segment display.
+- Commons parts: an escape wheel and its anchor are in the library. A pendulum and a segment display are drafted there.
 - A proof that the wheel and the pallets turn together without overlapping, run on named and random dimensions.
 - **Absent, and never to be invented:** a photograph or a report of a part that somebody built (nobody has built one
   yet), a figure of accuracy, a testimonial, a count of visitors, a manufacturer's photograph or manual.
