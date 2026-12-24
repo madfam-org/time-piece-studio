@@ -58,14 +58,15 @@ coils = int(PARAM(lambda: coils, 4))
 # inline-parts: clock_bars clock_wheels
 
 
-# BEGIN commons-lib/hardware/clock_bars.py@719ffdbb1718b815438c7b70b2690f560799e46f
+# BEGIN commons-lib/hardware/clock_bars.py@9227ba66de0b0d23ae75766764c4a4c523984b4a
 # SPDX-License-Identifier: CERN-OHL-W-2.0
 # SPDX-FileCopyrightText: 2026 madfam-org
 # requires:
-"""commons-lib/hardware/clock_bars.py — bars bent in space: a coil spring, a groove round a cone, a gong. Four curves, four ruled faces and two ends.
+"""commons-lib/hardware/clock_bars.py — bars bent in space: a coil spring, a groove round a cone, a gong.
 
-A swept wire gives a worse mesh and often fails on a cone; a bar made from its own edges does neither.
+Four curves, four ruled faces and two ends. A swept wire gives a worse mesh and often fails on a cone; a bar made from its own edges does neither.
 """
+
 import math
 
 import cadquery as cq
@@ -89,7 +90,7 @@ def bent_bar(stations):
     for s in (stations[0], stations[-1]):
         faces.append(cq.Face.makeFromWires(cq.Wire.makePolygon([cq.Vector(*p) for p in s], close=True)))
     return cq.Workplane(obj=cq.Solid.makeSolid(cq.Shell.makeShell(faces)))
-# END commons-lib/hardware/clock_bars.py@719ffdbb1718b815438c7b70b2690f560799e46f
+# END commons-lib/hardware/clock_bars.py@9227ba66de0b0d23ae75766764c4a4c523984b4a
 
 
 # BEGIN commons-lib/hardware/clock_wheels.py@2dc9e614061411b5c1300f368533b492bbd3b791
