@@ -51,3 +51,14 @@ def moulding(half_x, half_y, profile, flat_back=False):
         step = cq.Workplane(obj=cq.Solid.makeLoft([course(a, low), course(b, high)], True))
         body = step if body is None else body.union(step)
     return body
+
+
+def hinge_low(x, y, radius, z):
+    """The fixed half of a lift-off hinge: a knuckle with a pin standing on it. It takes 4.4 radii of height."""
+    return cq.Workplane("XY").circle(radius).extrude(2.4 * radius).union(cq.Workplane("XY").circle(0.5 * radius).extrude(4.4 * radius)).translate((x, y, z))
+
+
+def hinge_high(x, y, radius, z, play):
+    """The moving half, drawn over a `hinge_low` that stands at the same place."""
+    body = cq.Workplane("XY").circle(radius).extrude(2.4 * radius).cut(cq.Workplane("XY").circle(0.5 * radius + play).extrude(5.0 * radius, both=True))
+    return body.translate((x, y, z + 2.4 * radius + play))

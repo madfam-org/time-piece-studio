@@ -146,7 +146,7 @@ def round_bar():
 
 def round_case():
     low, soft = 0.03 * R, 0.5 * (R - HOLD)
-    shell = turned([(FEMALE - 0.4, FLOOR), (R - low, FLOOR), (R, FLOOR + low), (R, FRONT - 1.2 * soft), (R - soft, FRONT), (FEMALE - 0.4, FRONT)])
+    shell = turned([(0.5 * OPEN, FLOOR), (R - low, FLOOR), (R, FLOOR + low), (R, FRONT - 1.2 * soft), (R - soft, FRONT), (0.5 * OPEN, FRONT)])
     body = shell.union(lugs(0.0, round_bar(), FRONT - 1.4 * soft))
     body = body.cut(turned([(0.0, FLOOR - 1.0), (FEMALE, FLOOR - 1.0), (FEMALE, FLOOR + 3.0 * pitch), (BORE, FLOOR + 3.0 * pitch), (BORE, LEDGE), (OPEN, LEDGE),
                             (OPEN, SEAT), (HOLD, SEAT), (HOLD, FRONT + 1.0), (0.0, FRONT + 1.0)]))
