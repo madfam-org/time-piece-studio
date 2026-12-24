@@ -1,1 +1,1 @@
-coaxial-escapement gravity-escapement grasshopper-escapement clock-gears motion-work balance-and-spring
+mainspring-barrel weight-drive watch-dial watch-hands stepping-motor jewel-bearing tuning-fork
