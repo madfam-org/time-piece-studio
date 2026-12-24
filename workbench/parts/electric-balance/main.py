@@ -265,7 +265,7 @@ R = wheel_dia / 2.0
 STEP = 360.0 / teeth
 HALF = math.radians(swing / 2.0)
 DEPTH = min(0.17 * R, 0.8 * 2.0 * math.pi * R / teeth)               # of the saw teeth
-WANT = math.degrees(math.atan((DEPTH + 0.35 + play) / (HALF * R)))   # so far apart, the pallets go in and out by a whole tooth
+WANT = max(46.0, math.degrees(math.atan((DEPTH + 0.35 + play) / (HALF * R))))   # so far apart, the pallets go in and out by a whole tooth
 COUNT = min(int(math.ceil((2.0 * WANT) / STEP - 0.5)), int(150.0 / STEP - 0.5))
 SPAN = (COUNT + 0.5) * STEP / 2.0                                    # half the angle between the pallets, on the wheel
 AWAY = R / math.cos(math.radians(SPAN))                              # from the lever's axis to the wheel's
@@ -302,9 +302,10 @@ def wedge(side):
     """A pushing pallet, upright toward the steep faces and slanted on the other side. It is laid out where it goes
     deepest, at one end of the swing, and then turned back to the middle."""
     a = 90.0 + side * SPAN
-    out = R - DEPTH + 0.2                                            # its point is this far from the wheel's axis
+    out = R - 0.92 * DEPTH + 0.1                                      # its point is this far from the wheel's axis
     wide, high = 0.55 * STEP, 0.9 * DEPTH
-    points = [spot(out, a - 0.02 * STEP), spot(out + 1.9 * high + 1.0, a - 0.02 * STEP), spot(out + 1.9 * high + 1.0, a - wide), spot(out + high, a - wide), spot(out, a - 0.06 * STEP)]
+    lean = 0.02 * STEP + (57.3 * HALF * high / R if side < 0 else 0.0)       # the right one swings toward the next steep face
+    points = [spot(out, a - 0.02 * STEP), spot(out + 1.9 * high + 1.0, a - lean), spot(out + 1.9 * high + 1.0, a - lean - wide), spot(out + high, a - wide), spot(out, a - 0.06 * STEP)]
     c, s = math.cos(HALF), -side * math.sin(HALF)
     return [(x * c - (y - AWAY) * s, x * s + (y - AWAY) * c) for x, y in points]
 
@@ -312,7 +313,7 @@ def wedge(side):
 def index_lever():
     hub = bore + 3.4
     body = disc(1.25 * hub, thickness).union(lever_fork(FORK, 0.0))
-    wide = max(0.13 * fork_length, 2.2)
+    wide = max(min(0.13 * fork_length, 0.16 * ARM), 2.0)
     for side in (1.0, -1.0):
         points = wedge(side)
         x, y = (points[1][0] + points[2][0]) / 2.0, (points[1][1] + points[2][1]) / 2.0
