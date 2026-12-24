@@ -1,1 +1,1 @@
-lever-escapement
+lever-escapement pin-pallet-escapement verge-escapement cylinder-escapement

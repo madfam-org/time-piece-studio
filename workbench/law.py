@@ -111,3 +111,16 @@ def picture(shapes, path, size=900):
             d.polygon([f(p) for p in g.exterior.coords], fill=c, outline=(30, 30, 40, 255))
             for h in g.interiors: d.polygon([f(p) for p in h.coords], fill=(255, 255, 255, 255), outline=(30, 30, 40, 255))
     im.save(path)
+
+
+def follow(wheel, stops_at, steps, **k):
+    """{step: turn of the wheel} for a wheel pushed on while its stops go through one period."""
+    out, a = {}, None
+    for i in range(-steps, steps):
+        s = stops_at((i % steps) / steps)
+        if a is None:
+            a = next(x * 0.7 for x in range(90) if affinity.rotate(wheel, -x * 0.7, origin=(0, 0)).intersection(s).area < 2e-4)
+        a = advance(wheel, s, a, **k)
+        if a is None: raise ValueError(f"the wheel jams at step {i % steps}")
+        out[i % steps] = a
+    return out

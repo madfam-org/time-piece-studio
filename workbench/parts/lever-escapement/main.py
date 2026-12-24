@@ -199,7 +199,7 @@ def star_outline(points, tip, root):
 # END commons-lib/hardware/clock_teeth.py@253603ec5f26ad08b8843fc735af6f7db4c3fe1e
 
 
-# BEGIN commons-lib/hardware/clock_wheels.py@21f2f5d35e97416ee324e40b3527f4c0dbc276a3
+# BEGIN commons-lib/hardware/clock_wheels.py@de6d895e269ac7e1205523456c373a5ee3440eeb
 # SPDX-License-Identifier: CERN-OHL-W-2.0
 # SPDX-FileCopyrightText: 2026 madfam-org
 # requires:
@@ -271,10 +271,11 @@ def crossings(hub, rim, spokes, width, height, z=0.0):
     """The openings between a wheel's spokes, as one shape to cut away.
 
     `hub` and `rim` are the radii the openings reach; every spoke keeps its `width` from the
-    hub to the rim."""
+    hub to the rim, or as much of it as leaves a third of the way round the hub open."""
     def at(radius, angle):
         return (radius * math.cos(angle), radius * math.sin(angle))
     step = 2.0 * math.pi / spokes
+    width = min(width, 2.0 * hub * math.sin(step / 3.0))
     near, far = math.asin(width / 2.0 / hub), math.asin(width / 2.0 / rim)
     out = None
     for k in range(spokes):
@@ -308,7 +309,7 @@ def around(shape, count, start=0.0):
         one = shape.rotate((0, 0, 0), (0, 0, 1), start + 360.0 * k / count)
         out = one if out is None else out.union(one)
     return out
-# END commons-lib/hardware/clock_wheels.py@21f2f5d35e97416ee324e40b3527f4c0dbc276a3
+# END commons-lib/hardware/clock_wheels.py@de6d895e269ac7e1205523456c373a5ee3440eeb
 
 
 # BEGIN commons-lib/hardware/clock_levers.py@266095093dcd9ad772aea85e8e2f8f6477cc054b

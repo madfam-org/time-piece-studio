@@ -62,7 +62,7 @@ wide-lift | roller | Low lift at the balance | Poco levante en el volante | bala
 """
 IFACES = """
 tooth_corners | Locking corners | Esquinas de reposo | spline | teeth, outer_dia, tooth_width
-impulse_pin | Impulse pin | Elipse | shaft | pin_dia, fork_length, balance_lift
+impulse_pin | Impulse pin | Elipse | boss | pin_dia, fork_length, balance_lift
 arbor_bore | Arbor bore | Barreno del eje | socket | bore
 """
 PARTS = "clock_teeth clock_levers"
@@ -165,3 +165,4 @@ def lever():
 def roller():
     return double_roller(FORK, bore, thickness)
 '''
+UNDER = ["roller"]

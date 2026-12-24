@@ -92,7 +92,7 @@ def draw(items, size, view, zoom=1.0, focus=None):
     win = vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetMultiSamples(4); win.SetSize(size, size); win.AddRenderer(ren)
     cam = ren.GetActiveCamera(); cam.ParallelProjectionOn()
     pos, up = {"iso": ((0.55, -0.8, 0.85), (0, 0, 1)), "front": ((0, 0, 1), (0, 1, 0)), "side": ((0, -1, 0), (0, 0, 1)), "back": ((0.55, -0.8, -0.85), (0, 0, 1))}[view]
-    cam.SetPosition(*pos); cam.SetFocalPoint(0, 0, 0); cam.SetViewUp(*up); ren.ResetCamera(); cam.Zoom(1.35 * zoom)
+    cam.SetPosition(*pos); cam.SetFocalPoint(0, 0, 0); cam.SetViewUp(*up); ren.ResetCamera(); cam.Zoom(1.18 * zoom)
     ren.ResetCameraClippingRange(); win.Render()
     g = vtkWindowToImageFilter(); g.SetInput(win); g.ReadFrontBufferOff(); g.Update(); im = g.GetOutput(); w, h, _ = im.GetDimensions()
     arr = vtk_to_numpy(im.GetPointData().GetScalars()).reshape(h, w, -1)[::-1, :, :3]
@@ -133,7 +133,7 @@ def main(out, slugs):
     for slug in slugs:
         t0 = time.time(); m = manifest(slug); print(f"::group::{slug}")
         defaults = {p["id"]: p["default"] for p in m["parameters"]}; colours = {p["id"]: p["color"] for p in m["parts"]}; tiles = []
-        over = m["verification"].get("mode_overrides", {})
+        over = m["verification"].get("mode_overrides", {}); sp = {}; exec((HERE / f"specs/{slug}.py").read_text(), sp); under = sp.get("UNDER", [])
         for mode in m["modes"]:
             k = mode["id"]; want = 1
             if k in over: want = over[k]["part_overrides"][k]["geometry.body_count"]["expected"]
@@ -161,7 +161,7 @@ def main(out, slugs):
                     else:
                         b = shape.val().BoundingBox() if len(shape.vals()) == 1 else cq.Compound.makeCompound(shape.vals()).BoundingBox()
                         print(f"  {k}: {vol:.0f} mm3, {b.xlen:.1f} x {b.ylen:.1f} x {b.zlen:.1f}, {len(shape.faces().vals())} faces, {got} random of {tries}")
-                        tiles.append(label(draw([(shape, colours[k])], 430, "iso"), f"{slug} / {k}"))
+                        tiles.append(label(draw([(shape, colours[k])], 430, "back" if k in under else "iso"), f"{slug} / {k}"))
                 if bad:
                     fails += 1; diff = {a: b for a, b in v.items() if b != defaults[a]}
                     print(f"  FAIL {k} {name}: {'; '.join(bad)} {diff}")

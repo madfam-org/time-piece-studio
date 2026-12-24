@@ -903,7 +903,7 @@
           "en": "Impulse pin",
           "es": "Elipse"
         },
-        "geometry_type": "shaft",
+        "geometry_type": "boss",
         "standard": "internal",
         "parameters": [
           "pin_dia",

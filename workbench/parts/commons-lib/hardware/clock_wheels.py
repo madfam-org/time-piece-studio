@@ -69,10 +69,11 @@ def crossings(hub, rim, spokes, width, height, z=0.0):
     """The openings between a wheel's spokes, as one shape to cut away.
 
     `hub` and `rim` are the radii the openings reach; every spoke keeps its `width` from the
-    hub to the rim."""
+    hub to the rim, or as much of it as leaves a third of the way round the hub open."""
     def at(radius, angle):
         return (radius * math.cos(angle), radius * math.sin(angle))
     step = 2.0 * math.pi / spokes
+    width = min(width, 2.0 * hub * math.sin(step / 3.0))
     near, far = math.asin(width / 2.0 / hub), math.asin(width / 2.0 / rim)
     out = None
     for k in range(spokes):
