@@ -101,7 +101,12 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.
 .callouts .touch { right: 0; top: 2.75rem; }
 .callouts .touch::before { content: ""; display: block; width: 0.8rem; height: 0.8rem; margin: 0 0 0.35rem auto; border-radius: 50%; background: var(--touch); }
 .callouts .hint { left: 0; bottom: 0; font-weight: 400; }
-.stage:not(.live) .hint, .apart .touch { display: none; }
+.stage:not(.live) .hint, .apart .touch, .apart .hint { display: none; }
+/* Apart, the anchor comes forward to the upper right and the wheel stays at the lower left: each name goes with its part. */
+.apart [data-part="anchor"] { left: auto; right: 0; top: 44%; text-align: right; }
+.apart [data-part="anchor"] b { margin-left: auto; }
+.apart [data-part="wheel"] { left: 58%; right: auto; text-align: left; }
+.apart [data-part="wheel"] b { margin-left: 0; }
 .bench { display: grid; gap: 0.75rem; }
 .moment { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.25rem 0.75rem; }
 .moment b { font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; }

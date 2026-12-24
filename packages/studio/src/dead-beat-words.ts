@@ -53,7 +53,7 @@ export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => Mechanis
     otherLanguage: 'English',
     still: 'Una rueda con dientes en punta y, encima, un áncora de dos brazos. Un diente descansa en la paleta izquierda.',
     frame: 'Las dos piezas en su marco, a la misma escala',
-    contact: 'se tocan aquí',
+    contact: 'punto de contacto',
     pallets: { entry: ['paleta de', 'entrada'], exit: ['paleta de', 'salida'] },
     loose: { name: 'Fuera de su lugar', text: 'Cada pieza sigue girando en su propio eje. Júntalas para ver dónde se tocan.' },
     controls: {
@@ -102,7 +102,7 @@ export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => Mechanis
     otherLanguage: 'Español',
     still: 'A wheel with pointed teeth and, above it, an anchor with two arms. A tooth rests on the left pallet.',
     frame: 'Both parts in their frame, at the same scale',
-    contact: 'they touch here',
+    contact: 'point of contact',
     pallets: { entry: ['entry', 'pallet'], exit: ['exit', 'pallet'] },
     loose: { name: 'Out of place', text: 'Each part still turns on its own arbor. Put them together to see where they touch.' },
     controls: {
