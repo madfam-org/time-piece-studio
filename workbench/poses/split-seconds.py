@@ -3,6 +3,7 @@ from flat25 import parts as plane
 S, W = "split-seconds", "chronograph-works"
 f = plane(S); C0 = plane(W)["SWITCH"]; C, X, OPEN, P = f["SWITCH"], f["CROSS"], f["OPEN"], f["PIVOT"]
 PARTS = {n: (S, n) for n in ("split_wheel", "heart_piece", "roller_lever", "left_clamp", "right_clamp")}; PARTS["switch"] = (W, "column_wheel")
+JOINED = [("roller_lever", "split_wheel")]      # its thin tail bends against the peg
 STEPS, SHOW, VIEWS = 16, [0.0, 0.5], ["iso", "front", "back"]
 g = {n: f[n]() for n in ("heart_piece", "roller_lever")}; z = f["TOP"] + f["T"] / 2
 def ride(a):
