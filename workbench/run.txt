@@ -1,1 +1,1 @@
-grasshopper-escapement
+stepping-motor jewel-bearing

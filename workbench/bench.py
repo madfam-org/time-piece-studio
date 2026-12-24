@@ -73,6 +73,8 @@ def draw(items, size, view, zoom=1.0, focus=None):
     from vtkmodules.vtkFiltersCore import vtkPolyDataNormals, vtkFeatureEdges
     from vtkmodules.vtkRenderingCore import vtkActor, vtkPolyDataMapper, vtkRenderer, vtkRenderWindow, vtkWindowToImageFilter
     from vtkmodules.util.numpy_support import vtk_to_numpy
+    if view == "cut":      # the half behind y = 0, seen from the front
+        half = cq.Workplane("XY").box(4000, 2000, 4000).translate((0, 1000, 0)); items = [(c.intersect(half), col) for c, col in items]; view = "side"
     ren = vtkRenderer(); ren.SetBackground(1, 1, 1)
     for shape, colour in items:
         for val in shape.vals():
