@@ -47,7 +47,7 @@ thickness = float(PARAM(lambda: thickness, 1.2))
 window = int(PARAM(lambda: window, 0))
 hour_bore = float(PARAM(lambda: hour_bore, 9.2))
 minute_bore = float(PARAM(lambda: minute_bore, 6.4))
-minute_flats = float(PARAM(lambda: minute_flats, 5.3))
+minute_flats = float(PARAM(lambda: minute_flats, 5.4))
 seconds_bore = float(PARAM(lambda: seconds_bore, 1.6))
 
 # inline-parts: clock_wheels

@@ -1,1 +1,1 @@
-balance-and-spring weight-drive watch-hands verge-escapement pinwheel-escapement
+detent-escapement duplex-escapement pinwheel-escapement watch-hands balance-and-spring

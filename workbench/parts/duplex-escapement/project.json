@@ -200,8 +200,8 @@
     {
       "id": "notch",
       "type": "slider",
-      "default": 44,
-      "min": 30,
+      "default": 46,
+      "min": 42,
       "max": 60,
       "step": 1,
       "group": "staff",
@@ -447,7 +447,7 @@
       ]
     },
     {
-      "expression": "impulse_dia >= 0.62 * outer_dia",
+      "expression": "impulse_dia >= 0.66 * outer_dia",
       "message": {
         "en": "The upright teeth are too far in: the finger would be longer than the gap between them",
         "es": "Los dientes parados están muy adentro: el dedo sería más largo que el hueco entre ellos"

@@ -21,7 +21,7 @@ window | 0# | 0..1/1 | Window | Ventana | 1 opens the blade, for luminous paint 
 #hubs | Hubs | Cubos
 hour_bore | 9.2 | 1..24/0.1 | Hour bore | Barreno de horas | Outside of the hour pipe | Exterior del tubo de las horas
 minute_bore | 6.4 | 0.8..20/0.1 | Minute bore | Barreno del minutero | Outside of the cannon pinion | Exterior del piñón de cañón
-minute_flats | 5.3 | 0.6..20/0.1 | Flats | Caras planas | Width between the two flats; the same as the bore for a round hole | Distancia entre las dos caras; igual al barreno si el orificio es redondo
+minute_flats | 5.4 | 0.6..20/0.1 | Flats | Caras planas | Width between the two flats; the same as the bore for a round hole | Distancia entre las dos caras; igual al barreno si el orificio es redondo
 seconds_bore | 1.6 | 0.4..8/0.1 | Seconds bore | Barreno del segundero | Pivot of the fourth wheel | Pivote de la rueda de segundos
 """
 RULES = """
@@ -50,13 +50,13 @@ PARTS = "clock_wheels"
 FRAME = ("millimetres, every hand on the dial's centre with its lower face at z = 0, pointing to +y, which is twelve o'clock.",
          "milímetros, cada manecilla en el centro de la carátula con la cara inferior en z = 0, apuntando a +y, que son las doce.")
 FIT = ("""
-The hours go on first, then the minutes, then the seconds, each on its own arbor and each clear of the one below. The bores given are the ones of the `motion-work` family at its defaults: 9.2 mm for the hour pipe, 6.4 mm with flats 5.3 mm apart for the minute seat.
+The hours go on first, then the minutes, then the seconds, each on its own arbor and each clear of the one below. The bores given are the ones of the `motion-work` family at its defaults: 9.2 mm for the hour pipe, 6.4 mm with flats 5.4 mm apart for the minute seat.
 
 Set them all at twelve before pressing them home. The hour hand must point exactly at its figure when the minute hand stands at twelve; if it does not, only the hour hand needs moving, since it is held by friction.
 
 To be read at a glance, the minute hand should reach the minute marks and the hour hand should stop short of the figures. Two hands that differ only in length are easy to confuse: that is what the shapes are for.
 """, """
-Primero va la de horas, después la de minutos y al final la de segundos, cada una en su eje y separada de la de abajo. Los barrenos son los de la familia `motion-work` en sus valores iniciales: 9.2 mm para el tubo de las horas y 6.4 mm, con caras a 5.3 mm, para el asiento del minutero.
+Primero va la de horas, después la de minutos y al final la de segundos, cada una en su eje y separada de la de abajo. Los barrenos son los de la familia `motion-work` en sus valores iniciales: 9.2 mm para el tubo de las horas y 6.4 mm, con caras a 5.4 mm, para el asiento del minutero.
 
 Ponlas todas a las doce antes de apretarlas. La de horas debe apuntar justo a su número cuando el minutero está en las doce; si no, sólo hay que mover la de horas, que va a fricción.
 

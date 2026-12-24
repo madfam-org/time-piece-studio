@@ -16,7 +16,7 @@ impulse_dia | 78 | 40..160/1 | Upright teeth | Dientes parados | Diameter of the
 upright | 5 | 3..14/0.5 | Height of the upright teeth | Altura de los dientes parados | Above the wheel's face | Sobre la cara de la rueda
 #staff | Staff | Eje
 roller_dia | 7 | 3..16/0.1 | Roller | Rodillo | The long teeth rest on it | Los dientes largos descansan en él
-notch | 44° | 30..60/1 | Notch | Muesca | Its opening round the roller | Su abertura alrededor del rodillo
+notch | 46° | 42..60/1 | Notch | Muesca | Its opening round the roller | Su abertura alrededor del rodillo
 drop | 1.5° | 0.8..3/0.1 | Drop | Caída | Free turn of the wheel before and after the push | Giro libre de la rueda antes y después del empuje
 finger_width | 4 | 1.5..10/0.5 | Finger | Dedo | Width of the finger that takes the push | Ancho del dedo que recibe el empuje
 pivot_dia | 1.6 | 0.6..5/0.1 | Pivots | Pivotes | Of the staff | Del eje
@@ -31,7 +31,7 @@ RULES = """
 roller_dia <= 1.2 * outer_dia / teeth ;; The roller is too thick: the long teeth would not get past it ;; El rodillo es muy grueso: los dientes largos no pasarían
 roller_dia >= 0.04 * outer_dia ;; The roller is too thin for this wheel ;; El rodillo es muy delgado para esta rueda
 impulse_dia <= 0.84 * outer_dia ;; The upright teeth are too near the edge ;; Los dientes parados están muy cerca de la orilla
-impulse_dia >= 0.62 * outer_dia ;; The upright teeth are too far in: the finger would be longer than the gap between them ;; Los dientes parados están muy adentro: el dedo sería más largo que el hueco entre ellos
+impulse_dia >= 0.66 * outer_dia ;; The upright teeth are too far in: the finger would be longer than the gap between them ;; Los dientes parados están muy adentro: el dedo sería más largo que el hueco entre ellos
 impulse_dia / 2 - 0.09 * outer_dia - rim_width >= hub_dia / 2 + 3 ;; The rim runs into the hub ;; El aro llega al cubo
 bore + 2.4 <= hub_dia ;; The hub is too thin around the bore ;; El cubo queda muy delgado alrededor del barreno
 drop <= 100 / teeth - 4 ;; Too much drop for this many teeth ;; Demasiada caída para tantos dientes
@@ -110,7 +110,7 @@ def upright_points():
 
 def finger_points():
     """The finger, round the staff's axis, with its notch side toward -y at the middle of the swing."""
-    lean = -MEET - GO - 2.0                   # its pushing face, from straight down toward +x
+    lean = 2.0 - MEET - GO                    # its pushing face, from straight down toward +x, well inside the teeth
     a = math.radians(lean)
     ux, uy = math.sin(a), -math.cos(a)        # along the finger
     tx, ty = -uy, ux                          # the way the staff turns when it is pushed

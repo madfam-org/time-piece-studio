@@ -42,7 +42,7 @@ outer_dia = int(PARAM(lambda: outer_dia, 100))
 impulse_dia = int(PARAM(lambda: impulse_dia, 78))
 upright = int(PARAM(lambda: upright, 5))
 roller_dia = int(PARAM(lambda: roller_dia, 7))
-notch = int(PARAM(lambda: notch, 44))
+notch = int(PARAM(lambda: notch, 46))
 drop = float(PARAM(lambda: drop, 1.5))
 finger_width = int(PARAM(lambda: finger_width, 4))
 pivot_dia = float(PARAM(lambda: pivot_dia, 1.6))
@@ -98,7 +98,7 @@ def upright_points():
 
 def finger_points():
     """The finger, round the staff's axis, with its notch side toward -y at the middle of the swing."""
-    lean = -MEET - GO - 2.0                   # its pushing face, from straight down toward +x
+    lean = 2.0 - MEET - GO                    # its pushing face, from straight down toward +x, well inside the teeth
     a = math.radians(lean)
     ux, uy = math.sin(a), -math.cos(a)        # along the finger
     tx, ty = -uy, ux                          # the way the staff turns when it is pushed

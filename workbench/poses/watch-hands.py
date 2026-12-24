@@ -4,6 +4,6 @@ f = run(M, "hour_wheel"); g = run(D, "dial"); h = run(H, "hour")
 base = f["UP"] + f["thickness"] + 0.6
 def pose(t):
     top = f["TOP"]; T = h["thickness"]
-    return {"dial": loc(0, 0, base), "cannon": loc(rz=-54), "hour_wheel": loc(), "minute_wheel": loc(f["APART"], 0, 0, 180 + 180 / f["MINUTE_TEETH"]),
-            "hour": loc(0, 0, top - 1.9 * T, -304), "minute": loc(0, 0, top + 0.6, -54), "seconds": loc(0, 0, top + f["minute_seat"] + 0.3, -180)}
+    return {"dial": loc(0, 0, base), "cannon": loc(rz=-60), "hour_wheel": loc(), "minute_wheel": loc(f["APART"], 0, 0, 180 + 180 / f["MINUTE_TEETH"]),
+            "hour": loc(0, 0, top - 1.9 * T, -305), "minute": loc(0, 0, top + 0.6, -60), "seconds": loc(0, 0, top + f["minute_seat"] + 0.3, -180)}
 JOINED = [("minute_wheel", "hour_wheel")]

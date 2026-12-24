@@ -28,7 +28,7 @@ On the way back the notch passes the resting tooth, which dips into it and is pu
 | `impulse_dia` | 78 | 40–160 mm | Upright teeth: diameter of the circle of their tips |
 | `upright` | 5 | 3–14 mm | Height of the upright teeth: above the wheel's face |
 | `roller_dia` | 7 | 3–16 mm | Roller: the long teeth rest on it |
-| `notch` | 44 | 30–60° | Notch: its opening round the roller |
+| `notch` | 46 | 42–60° | Notch: its opening round the roller |
 | `drop` | 1.5 | 0.8–3° | Drop: free turn of the wheel before and after the push |
 | `finger_width` | 4 | 1.5–10 mm | Finger: width of the finger that takes the push |
 | `pivot_dia` | 1.6 | 0.6–5 mm | Pivots: of the staff |
@@ -74,7 +74,7 @@ De regreso la muesca pasa frente al diente en reposo, que se asoma a ella y es e
 | `impulse_dia` | 78 | 40–160 mm | Dientes parados: diámetro del círculo de sus puntas |
 | `upright` | 5 | 3–14 mm | Altura de los dientes parados: sobre la cara de la rueda |
 | `roller_dia` | 7 | 3–16 mm | Rodillo: los dientes largos descansan en él |
-| `notch` | 44 | 30–60° | Muesca: su abertura alrededor del rodillo |
+| `notch` | 46 | 42–60° | Muesca: su abertura alrededor del rodillo |
 | `drop` | 1.5 | 0.8–3° | Caída: giro libre de la rueda antes y después del empuje |
 | `finger_width` | 4 | 1.5–10 mm | Dedo: ancho del dedo que recibe el empuje |
 | `pivot_dia` | 1.6 | 0.6–5 mm | Pivotes: del eje |
