@@ -26,7 +26,7 @@ square_long | 176 | 70..320/1 | Length | Largo | From twelve to six, without lug
 #room | Room inside | Espacio interior
 below | 44 | 16..140/1 | Under the dial | Bajo la carátula | For the movement | Para la máquina
 above | 14 | 4..50/0.5 | Over the dial | Sobre la carátula | For the hands | Para las manecillas
-dial_thick | 2 | 1..8/0.1 | Dial thickness | Espesor de la carátula | It rests on a ledge | Descansa en una cornisa
+dial_thick | 2.8 | 1..8/0.1 | Dial thickness | Espesor de la carátula | With its raised marks, which rest on a ledge | Con sus marcas en relieve, que descansan en una cornisa
 #holes | Holes | Orificios
 stem_down | 18 | 6..80/0.5 | Stem | Tija | Its axis, below the dial | Su eje, bajo la carátula
 tube_dia | 14 | 4..36/0.5 | Crown tube | Tubo de la corona | Hole in the case | Orificio en la caja
@@ -124,7 +124,7 @@ KNUCKLE = bar_dia / 2.0 + 2.5                 # radius of a lug's end
 BAR_Z = FLOOR + KNUCKLE + 1.0
 SX, SY = square_wide / 2.0, square_long / 2.0
 CORNER = 0.09 * square_wide
-AT = screw_dia + 1.5                          # the screws lie this far inside the outline
+AT = max(screw_dia + 1.5, 0.3 * CORNER + 0.71 * (screw_dia + 1.3))     # the screws lie this far inside the outline, clear of its round corners
 RIM = 1.8                                     # of metal outside the gasket
 CUT = SX + SY - 2.0 * AT - math.sqrt(2.0) * (0.5 * screw_dia + play + 1.5)     # x + y where the gasket passes a screw
 WALL = RIM + 1.4 * seal + 1.2
@@ -180,7 +180,7 @@ def round_bar():
 
 def round_case():
     low, soft = 0.03 * R, 0.5 * (R - HOLD)
-    shell = turned([(FEMALE - 0.4, FLOOR), (R - low, FLOOR), (R, FLOOR + low), (R, FRONT - 1.2 * soft), (R - soft, FRONT), (FEMALE - 0.4, FRONT)])
+    shell = turned([(0.5 * OPEN, FLOOR), (R - low, FLOOR), (R, FLOOR + low), (R, FRONT - 1.2 * soft), (R - soft, FRONT), (0.5 * OPEN, FRONT)])
     body = shell.union(lugs(0.0, round_bar(), FRONT - 1.4 * soft))
     body = body.cut(turned([(0.0, FLOOR - 1.0), (FEMALE, FLOOR - 1.0), (FEMALE, FLOOR + 3.0 * pitch), (BORE, FLOOR + 3.0 * pitch), (BORE, LEDGE), (OPEN, LEDGE),
                             (OPEN, SEAT), (HOLD, SEAT), (HOLD, FRONT + 1.0), (0.0, FRONT + 1.0)]))

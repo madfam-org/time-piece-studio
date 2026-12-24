@@ -41,7 +41,7 @@ The frame: millimetres, +z toward the viewer, the dial's underside in the plane 
 | `square_long` | 176 | 70–320 mm | Length: from twelve to six, without lugs |
 | `below` | 44 | 16–140 mm | Under the dial: for the movement |
 | `above` | 14 | 4–50 mm | Over the dial: for the hands |
-| `dial_thick` | 2 | 1–8 mm | Dial thickness: it rests on a ledge |
+| `dial_thick` | 2.8 | 1–8 mm | Dial thickness: with its raised marks, which rest on a ledge |
 | `stem_down` | 18 | 6–80 mm | Stem: its axis, below the dial |
 | `tube_dia` | 14 | 4–36 mm | Crown tube: hole in the case |
 | `button_dia` | 8 | 3–24 mm | Buttons: hole in the case |
@@ -106,7 +106,7 @@ El marco: milímetros, +z hacia quien mira, el revés de la carátula en el plan
 | `square_long` | 176 | 70–320 mm | Largo: de las doce a las seis, sin asas |
 | `below` | 44 | 16–140 mm | Bajo la carátula: para la máquina |
 | `above` | 14 | 4–50 mm | Sobre la carátula: para las manecillas |
-| `dial_thick` | 2 | 1–8 mm | Espesor de la carátula: descansa en una cornisa |
+| `dial_thick` | 2.8 | 1–8 mm | Espesor de la carátula: con sus marcas en relieve, que descansan en una cornisa |
 | `stem_down` | 18 | 6–80 mm | Tija: su eje, bajo la carátula |
 | `tube_dia` | 14 | 4–36 mm | Tubo de la corona: orificio en la caja |
 | `button_dia` | 8 | 3–24 mm | Pulsadores: orificio en la caja |
