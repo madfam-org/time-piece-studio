@@ -12,7 +12,7 @@ def path(on, over={}, count=44, before=22):
     """The fusee's turn, and (x, y, z, turn, tilt) of `count` links, `before` of them still on the cone."""
     n = numbers(over); r, R, A, p = n["reach"](on), n["ROUND"], n["APART"], n["link_pitch"]
     # The cone turns so that the place `on` stands at `lift`, where the straight run to the barrel begins.
-    dip = math.degrees(math.asin((R - r) / A)); lift = 90.0 + dip; turned = lift - 360.0 * on     # both circles touch the run from above
+    dip = math.degrees(math.asin((R - r) / A)); lift = 90.0 - dip; turned = lift - 360.0 * on     # both circles touch the run from above
     pts, t = [], 0.0
     while t < on:
         a = math.radians(turned + 360.0 * t); q = n["reach"](t); pts.append((q * math.cos(a), q * math.sin(a), n["level"](t))); t += 0.002
