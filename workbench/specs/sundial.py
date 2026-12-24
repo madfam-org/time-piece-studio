@@ -129,10 +129,9 @@ def dial(slope, root, noon):
     body = disc(plate_dia, plate, -plate).cut(marks).cut(ring)
     for low, high in tabs(slope, root, noon):
         body = body.cut(slab((-HALF - play, HALF + play), (low - play, high + play), (-plate - 1.0, 1.0)))
-    for a in (45.0, 135.0, 225.0, 315.0):               # in the band inside the ring
-        x, y = polar(0.6 * R, a + (0.0 if math.sin(math.radians(a)) * noon < 0 else -20.0 if a in (45.0, 225.0) else 20.0))
-        if y * noon < 0:
-            body = drill(body, screw_dia, x, y)
+    for a in (238.0, 302.0):                            # beyond the style's root no hour line runs
+        x, y = polar(0.66 * R, a)
+        body = drill(body, screw_dia, x, noon * y)
     return body
 
 

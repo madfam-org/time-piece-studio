@@ -66,7 +66,7 @@ FIT = ("""
 
 **Taking out a wheel.** Pull one wedge, lift that bar a little and tip it: the wheels behind it come free, and the rest stays where it is.
 
-**On top.** The two arches cross over the bell and end on the finials, the upper one on washers as thick as the strip; the bell of `striking-works` hangs from their middle. The frets stand between the finials and hide it.
+**On top.** The two arches cross over the bell and end on the finials, the upper one on washers a little thicker than the strip; the bell of `striking-works` hangs from their middle. The frets stand between the finials and hide it.
 """, """
 **Armado.** Mete los pernos de los postes por las esquinas de la placa inferior y pon una pata en cada uno. Para las tres barras en sus ranuras. Baja la placa superior sobre postes y barras, pon los remates y mete una cuña en cada barra donde sale por arriba.
 
@@ -74,7 +74,7 @@ FIT = ("""
 
 **Para sacar una rueda.** Quita una cuña, levanta un poco esa barra e inclínala: las ruedas de atrás quedan libres y lo demás no se mueve.
 
-**Arriba.** Los dos arcos se cruzan sobre la campana y terminan en los remates, el de arriba sobre arandelas tan gruesas como la cinta; la campana de `striking-works` cuelga de su centro. Las crestas van entre los remates y la esconden.
+**Arriba.** Los dos arcos se cruzan sobre la campana y terminan en los remates, el de arriba sobre arandelas un poco más gruesas que la cinta; la campana de `striking-works` cuelga de su centro. Las crestas van entre los remates y la esconden.
 """)
 CODE = '''
 # Everything is built standing, with z up and the front toward -y, and turned at the end.
@@ -156,18 +156,19 @@ def finial():
 
 
 TIP = TOP + 0.9 * finial_high                 # where the arches rest
+WASHER = 0.35 * plate + 0.6 * R * bell_high / math.hypot(X, Y) * 0.14 + 0.1      # under the feet of the upper one
 
 
 def bell_arch():
-    """From the front left finial to the back right one. The second one crosses it, a strip's thickness higher."""
+    """From the front left finial to the back right one. The second one crosses it on washers."""
     span, thick, wide_ = math.hypot(X, Y), 0.35 * plate, 0.9 * R
     way = [polar(1.0, 180.0 - 15.0 * k) for k in range(13)]
     outer = [(span * x, bell_high * y) for x, y in way]
     inner = [((span - thick) * x, (bell_high - thick) * y) for x, y in way]
     body = cq.Workplane("XZ").polyline(outer + inner[::-1]).close().extrude(wide_).translate((0, wide_ / 2.0, 0))
     for s in (-1.0, 1.0):
-        body = body.union(disc(1.5 * R, thick, 0.0, s * (span - 0.2 * thick), 0.0))
-        body = body.cut(disc(0.6 * R + 2.0 * play, thick + 40.0, -20.0, s * (span - 0.2 * thick), 0.0).intersect(slab((-2.0 * span, 2.0 * span), (-R, R), (-1.0, thick + 0.5 * R))))
+        body = body.union(disc(1.5 * R, thick, 0.0, s * span, 0.0))
+        body = body.cut(disc(0.6 * R + 2.0 * play, thick + 40.0, -20.0, s * span, 0.0).intersect(slab((-2.0 * span, 2.0 * span), (-R, R), (-1.0, thick + 0.5 * R))))
     body = body.cut(disc(max(1.5, 0.35 * R), 4.0 * thick, bell_high - 3.0 * thick))
     return stand(body.rotate((0, 0, 0), (0, 0, 1), math.degrees(math.atan2(Y, X))).translate((0, 0, TIP)))
 

@@ -87,13 +87,13 @@ def draw(items, size, view, zoom=1.0, focus=None):
             nm = vtkPolyDataNormals(); nm.SetInputData(pd); nm.SplittingOn(); nm.SetFeatureAngle(25); nm.Update()
             mp = vtkPolyDataMapper(); mp.SetInputConnection(nm.GetOutputPort()); mp.ScalarVisibilityOff()
             a = vtkActor(); a.SetMapper(mp); c = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-            a.GetProperty().SetColor(*c); a.GetProperty().SetAmbient(0.35); a.GetProperty().SetDiffuse(0.75); ren.AddActor(a)
+            a.GetProperty().SetColor(*c); a.GetProperty().SetOpacity(0.35 if c[2] > 0.84 and c[2] - c[0] > 0.12 else 1.0); a.GetProperty().SetAmbient(0.35); a.GetProperty().SetDiffuse(0.75); ren.AddActor(a)
             fe = vtkFeatureEdges(); fe.SetInputData(pd); fe.BoundaryEdgesOff(); fe.SetFeatureAngle(25); fe.NonManifoldEdgesOff()
             em = vtkPolyDataMapper(); em.SetInputConnection(fe.GetOutputPort()); em.ScalarVisibilityOff()
             ea = vtkActor(); ea.SetMapper(em); ea.GetProperty().SetColor(0.12, 0.12, 0.14); ea.GetProperty().SetLineWidth(1.2); ren.AddActor(ea)
     win = vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetMultiSamples(4); win.SetSize(size, size); win.AddRenderer(ren)
     cam = ren.GetActiveCamera(); cam.ParallelProjectionOn()
-    pos, up = {"iso": ((0.55, -0.8, 0.85), (0, 0, 1)), "front": ((0, 0, 1), (0, 1, 0)), "side": ((0, -1, 0), (0, 0, 1)), "back": ((0.55, -0.8, -0.85), (0, 0, 1))}[view]
+    pos, up = {"iso": ((0.55, -0.8, 0.85), (0, 0, 1)), "front": ((0, 0, 1), (0, 1, 0)), "side": ((0, -1, 0), (0, 0, 1)), "back": ((0.55, -0.8, -0.85), (0, 0, 1)), "room": ((0.5, 0.35, 0.9), (0, 1, 0)), "rear": ((-0.5, 0.35, -0.9), (0, 1, 0))}[view]
     cam.SetPosition(*pos); cam.SetFocalPoint(0, 0, 0); cam.SetViewUp(*up); ren.ResetCamera(); cam.Zoom(1.18 * zoom)
     ren.ResetCameraClippingRange(); win.Render()
     g = vtkWindowToImageFilter(); g.SetInput(win); g.ReadFrontBufferOff(); g.Update(); im = g.GetOutput(); w, h, _ = im.GetDimensions()
