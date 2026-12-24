@@ -99,6 +99,7 @@ FIT = ("""
 
 **Es un modelo** de unas diez veces el tamaño real. Cuando mucho aguanta salpicaduras y no es un reloj de buceo.
 """)
+NOTIME = "water"
 CODE = '''
 R = case_dia / 2.0
 BORE = dial_dia / 2.0 + play                  # where dial and movement go in

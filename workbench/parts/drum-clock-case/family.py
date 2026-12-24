@@ -52,7 +52,7 @@ bell_dia = float(PARAM(lambda: bell_dia, 52))
 stud_dia = float(PARAM(lambda: stud_dia, 6))
 play = float(PARAM(lambda: play, 0.3))
 
-# inline-parts: clock_wheels clock_bars clock_cases
+# inline-parts: clock_teeth clock_wheels clock_bars clock_cases
 
 IN = dial_dia / 2.0 + play                    # inside the drum, round the dial
 LEDGE = 0.95 * dial_dia / 2.0                 # the dial rests on a ring of this bore

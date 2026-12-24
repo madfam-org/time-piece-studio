@@ -69,6 +69,7 @@ FIT = ("""
 
 **Impresión.** Cada pieza se imprime por separado; el cuerpo y el capelo van acostados. Una caja de verdad se corta en tabla: toma los contornos y corta las molduras a inglete.
 """)
+NOTIME = False
 CODE = '''
 # Everything is built standing, with z up and the front toward -y, and turned at the end.
 D = dial_side / 2.0

@@ -3,7 +3,7 @@
 
 Runs in CI. For each cartridge it prints one line a part and one a pose, and writes <out>/<slug>.png.
 """
-import json, math, random, re, signal, sys, time, traceback, zlib
+import json, math, random, re, signal, subprocess, sys, time, traceback, zlib
 from pathlib import Path
 
 import cadquery as cq
@@ -87,13 +87,13 @@ def draw(items, size, view, zoom=1.0, focus=None):
             nm = vtkPolyDataNormals(); nm.SetInputData(pd); nm.SplittingOn(); nm.SetFeatureAngle(25); nm.Update()
             mp = vtkPolyDataMapper(); mp.SetInputConnection(nm.GetOutputPort()); mp.ScalarVisibilityOff()
             a = vtkActor(); a.SetMapper(mp); c = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-            a.GetProperty().SetColor(*c); a.GetProperty().SetAmbient(0.35); a.GetProperty().SetDiffuse(0.75); ren.AddActor(a)
+            a.GetProperty().SetColor(*c); a.GetProperty().SetOpacity(0.35 if c[2] > 0.84 and c[2] - c[0] > 0.12 else 1.0); a.GetProperty().SetAmbient(0.35); a.GetProperty().SetDiffuse(0.75); ren.AddActor(a)
             fe = vtkFeatureEdges(); fe.SetInputData(pd); fe.BoundaryEdgesOff(); fe.SetFeatureAngle(25); fe.NonManifoldEdgesOff()
             em = vtkPolyDataMapper(); em.SetInputConnection(fe.GetOutputPort()); em.ScalarVisibilityOff()
             ea = vtkActor(); ea.SetMapper(em); ea.GetProperty().SetColor(0.12, 0.12, 0.14); ea.GetProperty().SetLineWidth(1.2); ren.AddActor(ea)
     win = vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetMultiSamples(4); win.SetSize(size, size); win.AddRenderer(ren)
     cam = ren.GetActiveCamera(); cam.ParallelProjectionOn()
-    pos, up = {"iso": ((0.55, -0.8, 0.85), (0, 0, 1)), "front": ((0, 0, 1), (0, 1, 0)), "side": ((0, -1, 0), (0, 0, 1)), "back": ((0.55, -0.8, -0.85), (0, 0, 1))}[view]
+    pos, up = {"iso": ((0.55, -0.8, 0.85), (0, 0, 1)), "front": ((0, 0, 1), (0, 1, 0)), "side": ((0, -1, 0), (0, 0, 1)), "back": ((0.55, -0.8, -0.85), (0, 0, 1)), "room": ((0.5, 0.35, 0.9), (0, 1, 0)), "rear": ((-0.5, 0.35, -0.9), (0, 1, 0))}[view]
     cam.SetPosition(*pos); cam.SetFocalPoint(0, 0, 0); cam.SetViewUp(*up); ren.ResetCamera(); cam.Zoom(1.18 * zoom)
     ren.ResetCameraClippingRange(); win.Render()
     g = vtkWindowToImageFilter(); g.SetInput(win); g.ReadFrontBufferOff(); g.Update(); im = g.GetOutput(); w, h, _ = im.GetDimensions()
@@ -157,6 +157,34 @@ def drive(part, place, stops, at, steps, start=0.0, stride=0.8, eps=0.004):
     return out
 
 
+def posing(slug):
+    """What poses/<slug>.py says, and its parts."""
+    P = {"run": run, "solid": solid, "loc": loc, "math": math, "cq": cq, "drive": drive, "common": common, "moved": moved, "gap": gap}
+    exec((HERE / f"poses/{slug}.py").read_text(), P); return P, {n: solid(*spec) for n, spec in P["PARTS"].items()}
+
+
+def some_steps(slug, k, share):
+    """What meets, and how near the named pairs come, at every `share`-th step from step k. Pairs that keep their place against each other are cut once."""
+    P, parts = posing(slug); steps = P.get("STEPS", 1); ok = set(map(frozenset, P.get("JOINED", []))); seen = {}; out = []
+    for i in range(k, steps, share):
+        t = i / max(1, steps); where = P["pose"](t); at = {n: moved(parts[n], w) for n, w in where.items()}; names = list(at); worst, nearest = [], []
+        for a in range(len(names)):
+            for b in range(a + 1, len(names)):
+                x, y = names[a], names[b]
+                if frozenset((x, y)) in ok: continue
+                rel = (where[x].inverse * where[y]).toTuple(); key = (x, y, tuple(round(q, 5) % 360 for q in rel[0] + rel[1]))
+                if key not in seen:
+                    t0 = time.time(); seen[key] = common(at[x], at[y])
+                    if time.time() - t0 > 15: print(f"slow: {x} + {y} {time.time() - t0:.0f} s", file=sys.stderr, flush=True)
+                if seen[key] > 0: worst.append((x, y, seen[key], t))
+        for a, b in P.get("TOUCH", []):
+            if i % P.get("TOUCH_EVERY", 1) == 0:
+                t0 = time.time(); nearest.append((a, b, gap(at[a], at[b]), t))
+                if time.time() - t0 > 15: print(f"slow: gap {a} - {b} {time.time() - t0:.0f} s", file=sys.stderr, flush=True)
+        out.append((worst, nearest))
+    return out
+
+
 def main(out, slugs):
     out = Path(out); out.mkdir(parents=True, exist_ok=True); fails = 0
     for slug in slugs:
@@ -199,24 +227,25 @@ def main(out, slugs):
         pf = HERE / f"poses/{slug}.py"
         if pf.exists():
             try:
-                P = {"run": run, "solid": solid, "loc": loc, "math": math, "cq": cq, "drive": drive, "common": common, "moved": moved, "gap": gap}; exec(pf.read_text(), P)
-                parts = {n: solid(*spec) for n, spec in P["PARTS"].items()}; cl = P.get("COLOURS", {})
+                P, parts = posing(slug); cl = P.get("COLOURS", {})
                 shades = {n: cl.get(n) or (manifest(sp[0])["parts"][[x["id"] for x in manifest(sp[0])["parts"]].index(sp[1])]["color"]) for n, sp in P["PARTS"].items()}
-                ok = set(map(frozenset, P.get("JOINED", []))); steps = P.get("STEPS", 1); worst = {}; nearest = {}
-                for i in range(steps):
-                    t = i / max(1, steps); at = {n: moved(parts[n], w) for n, w in P["pose"](t).items()}; names = list(at)
-                    for a in range(len(names)):
-                        for b in range(a + 1, len(names)):
-                            pair = frozenset((names[a], names[b]))
-                            if pair in ok: continue
-                            v = common(at[names[a]], at[names[b]])
-                            if v > worst.get(pair, (0, 0))[0]: worst[pair] = (v, t)
-                    for a, b in P.get("TOUCH", []):
-                        g = gap(at[a], at[b]) if i % P.get("TOUCH_EVERY", 1) == 0 else 9e9
-                        if g < nearest.get((a, b), (9e9, 0))[0]: nearest[a, b] = (g, t)
-                    if i in [round(steps * q) for q in P.get("SHOW", [0])]:
-                        items = [(at[n], shades[n]) for n in at]
-                        for v in P.get("VIEWS", ["iso", "front"]): tiles.append(label(draw(items, 430, v), f"{slug} together, {v}, t={t:.2f}"))
+                steps = P.get("STEPS", 1); worst = {}; nearest = {}; share = min(4, steps)
+                crew = [subprocess.Popen([sys.executable, __file__, "--steps", slug, str(k), str(share)], stdout=subprocess.PIPE, text=True) for k in range(share)]
+                for one in crew:                                   # the steps do not depend on each other
+                    told = one.communicate(timeout=1200)[0]
+                    if one.returncode: raise RuntimeError("a share of the steps failed")
+                    for w, n in json.loads(told.strip().split("\n")[-1]):
+                        for x, y, v, t in w:
+                            if v > worst.get(frozenset((x, y)), (0, 0))[0]: worst[frozenset((x, y))] = (v, t)
+                        for x, y, g, t in n:
+                            if g < nearest.get((x, y), (9e9, 0))[0]: nearest[x, y] = (g, t)
+                for i in sorted({round(steps * q) for q in P.get("SHOW", [0])}):
+                    if i >= steps: continue
+                    t = i / max(1, steps); at = {n: (moved(parts[n], w), shades[n]) for n, w in P["pose"](t).items()}
+                    for v in P.get("VIEWS", ["iso", "front"]):              # a view may leave some parts out: (view, their names, what to call it)
+                        v, out_, said = v if isinstance(v, tuple) else (v, (), v)
+                        tiles.append(label(draw([x for n, x in at.items() if n not in out_], P.get("TILE", 430), v).resize((430, 430)), f"{slug} together, {said}, t={t:.2f}"))
+                        if P.get("TILE"): draw([x for n, x in at.items() if n not in out_], P["TILE"], v).save(out / f"{slug}-{said.replace(' ', '-')}.png")
                 eps = P.get("EPS", 0.05)
                 for pair, (v, t) in sorted(worst.items(), key=lambda x: -x[1][0]):
                     if v > eps: fails += 1; print(f"  FAIL pose {' + '.join(sorted(pair))}: {v:.3f} mm3 in common at t={t:.3f}")
@@ -235,4 +264,6 @@ def main(out, slugs):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--steps":
+        print(json.dumps(some_steps(sys.argv[2], int(sys.argv[3]), int(sys.argv[4])))); sys.exit()
     sys.exit(1 if main(sys.argv[1], sys.argv[2:]) else 0)

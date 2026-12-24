@@ -5,7 +5,7 @@ for k in range(3): PARTS.update({f"bar{k}": (S, "upright_bar"), f"wedge{k}": (S,
 STEPS, SHOW, VIEWS = 6, [0.0, 0.5], ["iso", "front", "back"]
 f = run(S, "none"); X, Y, H = f["X"], f["Y"], f["H"]
 def pose(t):
-    s = 0.5 - 0.5 * math.cos(2 * math.pi * t); up = 0.35 * f["plate"] + 0.05
+    s = 0.5 - 0.5 * math.cos(2 * math.pi * t); up = f["WASHER"]
     out = {"plate": loc(), "plate2": loc(0, -2 * H - f["plate"], 0), "arch": loc(), "arch2": loc(0, up, 0) * loc(ry=180 - 2 * math.degrees(math.atan2(Y, X))), "fret": loc()}
     for k, (x, z) in enumerate([(0, 0), (2 * X, 0), (2 * X, -2 * Y), (0, -2 * Y)]):
         for n in ("post", "foot", "finial"): out[f"{n}{k}"] = loc(x, 0, z)

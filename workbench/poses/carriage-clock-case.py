@@ -10,5 +10,5 @@ def pose(t):
     x0, y0 = C[0]
     for k, (x, y, a) in enumerate([(C[0][0], C[0][1], 0), (C[2][0], C[2][1], 90), (C[3][0], C[3][1], 180), (C[1][0], C[1][1], 270)]):
         out[f"post{k}"] = loc(x, 0, -y) * loc(ry=a) * loc(-x0, 0, y0)
-    out["rear_door"] = loc(hx, 0, -hy) * loc(ry=-110 * s) * loc(-hx, 0, hy); out["handle"] = loc(0, H, M) * loc(rx=-80 * s) * loc(0, -H, -M)
+    out["rear_door"] = loc(hx, 0, -hy) * loc(ry=-110 * s) * loc(-hx, 0, hy); out["handle"] = loc(0, H, M) * loc(rx=-f["FOLD"] * s) * loc(0, -H, -M)
     return out

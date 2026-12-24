@@ -56,7 +56,7 @@ spread = float(PARAM(lambda: spread, 40))
 bell_high = float(PARAM(lambda: bell_high, 62))
 play = float(PARAM(lambda: play, 0.3))
 
-# inline-parts: clock_wheels clock_bars clock_cases
+# inline-parts: clock_teeth clock_wheels clock_bars clock_cases
 
 # Everything is built standing, with z up and the front toward -y, and turned at the end.
 X, Y, H = wide / 2.0, deep / 2.0, high / 2.0
@@ -137,18 +137,19 @@ def finial():
 
 
 TIP = TOP + 0.9 * finial_high                 # where the arches rest
+WASHER = 0.35 * plate + 0.6 * R * bell_high / math.hypot(X, Y) * 0.14 + 0.1      # under the feet of the upper one
 
 
 def bell_arch():
-    """From the front left finial to the back right one. The second one crosses it, a strip's thickness higher."""
+    """From the front left finial to the back right one. The second one crosses it on washers."""
     span, thick, wide_ = math.hypot(X, Y), 0.35 * plate, 0.9 * R
     way = [polar(1.0, 180.0 - 15.0 * k) for k in range(13)]
     outer = [(span * x, bell_high * y) for x, y in way]
     inner = [((span - thick) * x, (bell_high - thick) * y) for x, y in way]
     body = cq.Workplane("XZ").polyline(outer + inner[::-1]).close().extrude(wide_).translate((0, wide_ / 2.0, 0))
     for s in (-1.0, 1.0):
-        body = body.union(disc(1.5 * R, thick, 0.0, s * (span - 0.2 * thick), 0.0))
-        body = body.cut(disc(0.6 * R + 2.0 * play, thick + 40.0, -20.0, s * (span - 0.2 * thick), 0.0).intersect(slab((-2.0 * span, 2.0 * span), (-R, R), (-1.0, thick + 0.5 * R))))
+        body = body.union(disc(1.5 * R, thick, 0.0, s * span, 0.0))
+        body = body.cut(disc(0.6 * R + 2.0 * play, thick + 40.0, -20.0, s * span, 0.0).intersect(slab((-2.0 * span, 2.0 * span), (-R, R), (-1.0, thick + 0.5 * R))))
     body = body.cut(disc(max(1.5, 0.35 * R), 4.0 * thick, bell_high - 3.0 * thick))
     return stand(body.rotate((0, 0, 0), (0, 0, 1), math.degrees(math.atan2(Y, X))).translate((0, 0, TIP)))
 

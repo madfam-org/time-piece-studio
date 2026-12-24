@@ -2,7 +2,7 @@
 
 The open frame of the oldest clocks: four corner posts between two plates, with upright bars in the middle that carry the wheels. With turned posts, a bell on top and pierced frets it is a lantern clock; with plain posts, a church clock.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -26,7 +26,7 @@ The frame: millimetres, +y up and +z toward the viewer, the middle of the frame 
 
 **Taking out a wheel.** Pull one wedge, lift that bar a little and tip it: the wheels behind it come free, and the rest stays where it is.
 
-**On top.** The two arches cross over the bell and end on the finials, the upper one on washers as thick as the strip; the bell of `striking-works` hangs from their middle. The frets stand between the finials and hide it.
+**On top.** The two arches cross over the bell and end on the finials, the upper one on washers a little thicker than the strip; the bell of `striking-works` hangs from their middle. The frets stand between the finials and hide it.
 
 ## Parameters
 
@@ -53,13 +53,13 @@ The frame: millimetres, +y up and +z toward the viewer, the middle of the frame 
 y4d-spec check ./posted-clock-frame --render --require-openscad --parity --openscad-path libs --openscad-path .
 ```
 
-`family.py` is the authored source; `main.py` is generated from it and from `commons-lib/hardware/` (`clock_wheels`, `clock_bars`, `clock_cases`).
+`family.py` is the authored source; `main.py` is generated from it and from `commons-lib/hardware/` (`clock_teeth`, `clock_wheels`, `clock_bars`, `clock_cases`).
 
 ## En español
 
 El armazón abierto de los relojes más antiguos: cuatro postes entre dos placas, con barras verticales en medio que llevan las ruedas. Con postes torneados, una campana arriba y crestas caladas es un reloj de linterna; con postes lisos, uno de iglesia.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |
@@ -83,7 +83,7 @@ El marco: milímetros, +y hacia arriba y +z hacia quien mira, el centro del arma
 
 **Para sacar una rueda.** Quita una cuña, levanta un poco esa barra e inclínala: las ruedas de atrás quedan libres y lo demás no se mueve.
 
-**Arriba.** Los dos arcos se cruzan sobre la campana y terminan en los remates, el de arriba sobre arandelas tan gruesas como la cinta; la campana de `striking-works` cuelga de su centro. Las crestas van entre los remates y la esconden.
+**Arriba.** Los dos arcos se cruzan sobre la campana y terminan en los remates, el de arriba sobre arandelas un poco más gruesas que la cinta; la campana de `striking-works` cuelga de su centro. Las crestas van entre los remates y la esconden.
 
 | Parámetro | Valor | Rango | Significado |
 | --- | ---: | --- | --- |
