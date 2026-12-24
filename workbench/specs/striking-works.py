@@ -20,7 +20,7 @@ PARAMS = """
 #size | Size | Tamaño
 snail_dia | 100 | 70..200/1 | Snail | Caracol | Its largest diameter; rack and levers follow it | Su diámetro mayor; la cremallera y las palancas lo siguen
 halves | 0# | 0..1/1 | Half hours | Medias horas | 1 adds one blow at each half hour to the count wheel | 1 agrega un golpe en cada media hora a la rueda contadora
-pins | 8# | 6..12/1 | Pins | Pernos | On the pin wheel | En la rueda de pernos
+pins | 8# | 4..8/1 | Pins | Pernos | On the pin wheel | En la rueda de pernos
 bell_dia | 80 | 40..200/1 | Bell | Campana | Its mouth | Su boca
 bell_wall | 2 | 1.2..6/0.1 | Bell wall | Pared de la campana | Thickness at the lip | Espesor en el labio
 #make | Making | Fabricación
@@ -37,8 +37,8 @@ bell_dia >= 4 * post_dia + 8 ;; The bell is too small for its post ;; La campana
 """
 PRESETS = """
 halves | count_wheel | With half hours | Con medias horas | halves=1
-wall | strike_rack | Wall clock | Reloj de pared | snail_dia=60, thickness=2, gap=0.5, post_dia=2.4, play=0.15, bell_dia=60, bell_wall=1.6
-""".replace("snail_dia=60", "snail_dia=74")
+wall | strike_rack | Wall clock | Reloj de pared | snail_dia=74, thickness=2, gap=0.5, post_dia=2.4, play=0.15, bell_dia=60, bell_wall=1.6
+"""
 IFACES = """
 hours | Hour axis | Eje de las horas | hinge | post_dia | motion-work
 posts | Posts | Postes | bolt_pattern | post_dia, snail_dia | movement-plates
@@ -48,7 +48,7 @@ PARTS = "clock_teeth clock_wheels clock_cams"
 FRAME = ("millimetres, +z toward the viewer, the hour hand's axis at the origin, every part drawn at rest: rack gathered, pallet stopped on its pin, hammer down. The count wheel and its lever take the place of snail and rack, on the same axis.",
          "milímetros, +z hacia quien mira, el eje de la manecilla de las horas en el origen, cada pieza dibujada en reposo: la cremallera recogida, el dedo detenido en su perno, el martillo abajo. La rueda contadora y su palanca ocupan el lugar del caracol y la cremallera, en el mismo eje.")
 FIT = ("""
-**The rack.** A few minutes before the hour the clock lifts the hook, and the rack falls until its tail meets the snail: one tooth at one o'clock, twelve at twelve. The train starts. With every turn the pallet gathers one tooth and the pin wheel gives one blow. When the last tooth is in, a pin on the rack stands in the way of the pallet's tail, and all is quiet. Because the snail turns with the hour hand, the count can never fall out of step.
+**The rack.** A few minutes before the hour the clock lifts the hook, and the rack falls until its tail meets the snail: one tooth at one o'clock, twelve at twelve. A light spring helps it. The train starts. With every turn the pallet gathers one tooth and the pin wheel gives one blow. When the last tooth is in, a pin on the rack stands in the way of the pallet's tail, and all is quiet. Because the snail turns with the hour hand, the count can never fall out of step.
 
 **The count wheel.** It turns once in twelve hours while the bell sounds. As long as the blade of the lever rides on the rim, the clock goes on striking; when it drops into a notch, it stops. The spaces grow by one blow from hour to hour. If the hands are moved without letting it strike, it tells the wrong hour until it is brought round again.
 
@@ -56,7 +56,7 @@ FIT = ("""
 
 **The fly** sits on the last axis, held by a light spring, so that it can run on a little when the train stops.
 """, """
-**La cremallera.** Unos minutos antes de la hora el reloj levanta el gancho, y la cremallera cae hasta que su cola toca el caracol: un diente a la una, doce a las doce. El tren arranca. En cada vuelta el dedo recoge un diente y la rueda de pernos da un golpe. Cuando entra el último diente, un perno de la cremallera queda en el camino de la cola del dedo, y todo calla. Como el caracol gira con la manecilla de las horas, la cuenta nunca se desfasa.
+**La cremallera.** Unos minutos antes de la hora el reloj levanta el gancho, y la cremallera cae hasta que su cola toca el caracol: un diente a la una, doce a las doce. Un resorte suave la ayuda. El tren arranca. En cada vuelta el dedo recoge un diente y la rueda de pernos da un golpe. Cuando entra el último diente, un perno de la cremallera queda en el camino de la cola del dedo, y todo calla. Como el caracol gira con la manecilla de las horas, la cuenta nunca se desfasa.
 
 **La rueda contadora.** Da una vuelta en doce horas de campanadas. Mientras la hoja de la palanca va sobre el borde, el reloj sigue sonando; cuando cae en una muesca, se detiene. Los espacios crecen un golpe de una hora a otra. Si se mueven las manecillas sin dejarlo sonar, dice la hora equivocada hasta que se vuelve a acomodar.
 
@@ -106,8 +106,8 @@ def feeler(hour):
 
 
 def hour_snail():
-    """The step of twelve o'clock looks up; the later the hour, the deeper the step."""
-    radii = [math.hypot(*feeler(k)) - FEELER for k in [12] + list(range(1, 12))]
+    """The step of twelve o'clock looks up; the later the hour, the deeper the step. It turns clockwise."""
+    radii = [math.hypot(*feeler(k)) - FEELER for k in range(12, 0, -1)]
     at = math.degrees(math.atan2(feeler(6)[1], feeler(6)[0]))
     body = flat(stepped(radii, at + 15.0), T).union(disc(4.0 * post_dia + 2.0, T + G, 0.0))
     return drill(body, HOLE)
@@ -118,17 +118,18 @@ RIGHT, LEFT = int(round((HOOK_AT - PALLET_AT) / TOOTH)) + 2, 14      # teeth on 
 
 
 def strike_rack():
+    """The teeth lie on the snail's level. The tail passes one level higher, so that it can fall deep beside a high step."""
     first = HOOK_AT - RIGHT * TOOTH
     edge = []
     for k in range(RIGHT + LEFT):
         a = first + k * TOOTH
-        edge += [there(POST, REACH - HIGH, a), there(POST, REACH, a - 0.12 * TOOTH), there(POST, REACH, a + 0.06 * TOOTH)]
+        edge += [there(POST, REACH - HIGH, a), there(POST, REACH, a - 0.03 * TOOTH), there(POST, REACH, a + 0.14 * TOOTH)]
     last = first + (RIGHT + LEFT) * TOOTH
     edge.append(there(POST, REACH - HIGH, last))
     inner = [there(POST, REACH - 0.28 * R, last - (last - first) * k / 12.0) for k in range(13)]
-    body = flat(edge + inner, T)
-    body = body.union(rod([there(POST, REACH - 0.2 * R, 0.5 * (first + last)), POST, feeler(0)], 0.0, 1.2 * ARM)).union(disc(2.0 * FEELER, T, 0.0, *feeler(0)))
-    body = body.union(disc(2.4 * ARM, T, 0.0, *POST)).union(rod([there(POST, REACH - 0.2 * R, first + 1.0), PIN], 0.0, 0.8 * ARM)).union(disc(0.8 * ARM, LEVEL + T, 0.0, *PIN))
+    body = flat(edge + inner, T).union(rod([there(POST, REACH - 0.2 * R, 0.5 * (first + last)), POST], 0.0, 1.2 * ARM)).union(disc(2.4 * ARM, LEVEL + T, 0.0, *POST))
+    body = body.union(rod([POST, feeler(0)], LEVEL, 1.2 * ARM)).union(disc(2.0 * FEELER, LEVEL + T, 0.0, *feeler(0)))      # the tail passes over the snail, its pin reaches down
+    body = body.union(rod([there(POST, REACH - 0.2 * R, first + 1.0), PIN], 0.0, 0.8 * ARM)).union(disc(0.8 * ARM, LEVEL + T, 0.0, *PIN))
     return drill(body, HOLE, *POST)
 
 
@@ -138,19 +139,19 @@ HOOK_POST = there(POST, REACH + 0.2 * R, HOOK_AT + 26.0)
 def rack_hook():
     """Its nose lies behind a steep face; pressed at its far end it lets the rack fall."""
     at = HOOK_AT
-    nose = [there(POST, r, at + a * TOOTH) for r, a in ((REACH - 0.86 * HIGH, -0.1), (REACH + 0.02 * R, -0.24), (REACH + 0.16 * R, -0.24), (REACH + 0.16 * R, -1.5), (REACH + 0.05 * R, -1.1), (REACH - 0.86 * HIGH, -0.24))]
+    nose = [there(POST, r, at + a * TOOTH) for r, a in ((REACH - 0.8 * HIGH, -0.06), (REACH + 0.02 * R, -0.12), (REACH + 0.16 * R, -0.12), (REACH + 0.16 * R, -1.5), (REACH + 0.05 * R, -1.1), (REACH - 0.58 * HIGH, -0.3))]
     base = there(POST, REACH + 0.13 * R, at - 0.9 * TOOTH)
     body = flat(nose, T).union(rod([base, HOOK_POST, there(HOOK_POST, 0.45 * R, HOOK_AT + 100.0)], 0.0, 0.8 * ARM)).union(disc(2.2 * ARM, T, 0.0, *HOOK_POST))
     return drill(body, HOLE, *HOOK_POST)
 
 
-STOPPED = 205.0                               # where the pallet's finger stands at rest
+STOPPED = 197.0                               # where the pallet's finger stands at rest
 
 
 def gathering_pallet():
     """The finger works on the rack's level, the tail one level higher."""
-    x, y = polar(FINGER - 0.024 * R, STOPPED)
-    body = disc(0.15 * R, LEVEL + T).union(capsule((0.0, 0.0), (x, y), 0.048 * R, T, 0.0))
+    claw = [(FINGER, -0.003 * R), (FINGER, 0.005 * R), (FINGER - 0.075 * R, 0.047 * R), (0.0, 0.06 * R), (0.0, -0.05 * R), (FINGER - 0.075 * R, -0.016 * R)]
+    body = disc(0.15 * R, LEVEL + T).union(flat(claw, T).rotate((0, 0, 0), (0, 0, 1), STOPPED))
     top = math.degrees(math.atan2(PIN[1] - PALLET[1], PIN[0] - PALLET[0])) + math.degrees(math.asin((0.04 + 0.03) * R / math.hypot(PIN[0] - PALLET[0], PIN[1] - PALLET[1]))) + 0.4
     x, y = polar(0.37 * R, top)
     body = body.union(capsule((0.0, 0.0), (x, y), 0.06 * R, T, LEVEL))
@@ -188,7 +189,7 @@ def count_lever():
     """The blade stands in a notch; the far end holds a pin of the train."""
     thin = 0.34 * 2.0 * math.pi * R / BLOWS
     low = R - 0.9 * NOTCH
-    blade = flat([(-thin / 2.0, low), (thin / 2.0, low), (thin / 2.0 + 0.03 * R, R + 0.02 * R), (thin / 2.0 + 0.03 * R, R + 0.2 * R), (-thin / 2.0 - 0.03 * R, R + 0.2 * R), (-thin / 2.0 - 0.03 * R, R + 0.02 * R)], T)
+    blade = flat([(-thin / 2.0, low), (thin / 2.0, low), (thin / 2.0, R + 0.02 * R), (thin / 2.0 + 0.03 * R, R + 0.07 * R), (thin / 2.0 + 0.03 * R, R + 0.2 * R), (-thin / 2.0 - 0.03 * R, R + 0.2 * R), (-thin / 2.0 - 0.03 * R, R + 0.07 * R), (-thin / 2.0, R + 0.02 * R)], T)
     body = rod([COUNT_POST, (-0.5 * R, 1.2 * R), (0.0, 1.2 * R), (0.7 * R, 1.3 * R), (0.74 * R, 1.13 * R)], 0.0, ARM).union(blade).union(disc(2.4 * ARM, T, 0.0, *COUNT_POST))
     return drill(body, HOLE, *COUNT_POST)
 
@@ -197,14 +198,14 @@ WHEEL = (1.0 * R, 3.4 * R)
 CIRCLE = 0.36 * R                             # of the pins
 PEG = 0.035 * R
 HAMMER = (WHEEL[0] + 0.95 * R, WHEEL[1])
-HIT = 0.09 * R                                # how deep the hammer's tail stands in the pins' way
+HIT = 0.07 * R                                # how deep the hammer's tail stands in the pins' way
 
 
 def pin_wheel():
     """The pins stand up on the hammer's level. One has just let the hammer go."""
     body = disc(2.0 * (CIRCLE + 0.1 * R), T, -LEVEL).cut(crossings(0.12 * R, 0.27 * R, 4, 0.08 * R, T + 2.0, -LEVEL - 1.0))
     for k in range(pins):
-        x, y = polar(CIRCLE, -52.0 + 360.0 * k / pins)
+        x, y = polar(CIRCLE, 14.0 + 360.0 * k / pins)
         body = body.union(disc(2.0 * PEG, LEVEL + T, -LEVEL, x, y))
     return drill(body, HOLE).translate((WHEEL[0], WHEEL[1], 0))
 

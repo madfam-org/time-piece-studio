@@ -60,8 +60,9 @@ SHARP = focal * 2000.0 / (2000.0 - focal)     # from the dial to the lens, for a
 INSIDE = R + play                             # of the house, round the discs
 THREAD = 0.35 * pitch                         # depth of the thread
 TUBE = R + THREAD + 0.3                       # outside of the focus tube, over its thread; the discs pass through the house's nut
-NUT_IN = TUBE - THREAD + play
-OUT = TUBE + play + wall                       # outside of the house
+NUT_IN = TUBE + play                          # bore of the house's nut
+RIDGE = 0.5 * pitch - 0.5 * play              # height of each thread; the two lie half a turn's advance apart
+OUT = NUT_IN + wall                            # outside of the house
 RIB = 1.2                                     # the ledge that the dial leans on
 LENS_AT = SHARP
 CURVE = (glass - 1.0) * focal                 # radius of the lens's round face
@@ -82,7 +83,7 @@ def screw(radius, high, z, turns, wide):
 def lamp_house():
     body = turned([(lamp_dia / 2.0 + play, -DEEP - wall), (OUT, -DEEP - wall), (OUT, FRONT + NUT + pitch), (NUT_IN, FRONT + NUT + pitch), (NUT_IN, FRONT),
                    (INSIDE, FRONT - 1.0), (INSIDE, -slide_thick), (INSIDE - RIB, -slide_thick), (INSIDE - RIB, -DEEP), (lamp_dia / 2.0 + play, -DEEP)])
-    body = body.cut(screw(NUT_IN, 0.5 * pitch + 2.0 * play, FRONT + 0.2 * pitch - pitch, NUT / pitch + 2.2, 2.0 * THREAD))
+    body = body.union(screw(NUT_IN - 0.25 * THREAD, RIDGE, FRONT + 0.7 * pitch, NUT / pitch - 0.2, 1.5 * THREAD))
     for a in range(0, 360, 60):                        # to let the heat out
         body = body.cut(capsule((NUT_IN - 2.0, 0.0), (OUT + 2.0, 0.0), 0.2 * R, 0.4 * DEEP, -0.75 * DEEP).rotate((0, 0, 0), (0, 0, 1), a + 30.0))
     for s in (-1.0, 1.0):
@@ -94,7 +95,11 @@ def dial_slide():
     body = drill(disc(slide_dia, slide_thick, -slide_thick), pinion_dia)
     marks = dial_marks(12, 0.84 * R, 0.94 * R, 0.05 * R, slide_thick + 2.0, -slide_thick - 1.0, skip=3)
     words = dial_figures(["12", "3", "6", "9"], 0.72 * R, 0.3 * R, slide_thick + 2.0, -slide_thick - 1.0)
-    return body.cut(marks.add(words))
+    body = body.cut(marks.add(words))
+    for clock in (180.0, 270.0):                       # the middles of the 6 and the 9 would fall out without a bridge
+        x, y = dial_point(0.72 * R, clock)
+        body = body.union(capsule((x, y - 0.2 * R), (x, y + 0.2 * R), 0.045 * R, slide_thick, -slide_thick))
+    return body
 
 
 def hand_disc(z, reach, width):
@@ -117,17 +122,18 @@ def focus_tube():
     outside = TUBE - THREAD
     body = turned([(ledge, low), (outside, low), (outside, high - GRIP), (outside + THREAD + wall, high - GRIP), (outside + THREAD + wall, high), (bore, high), (bore, LENS_AT), (ledge, LENS_AT)])
     turns = (min(high - GRIP, FRONT + NUT) - low - 0.8 * pitch) / pitch
-    skip = 0.2 * pitch + pitch                         # so that it lies in the house's groove
-    return body.union(screw(outside + 0.25 * THREAD, 0.5 * pitch, FRONT + skip, max(0.6, turns - 1.2), 1.5 * THREAD))
+    skip = 0.2 * pitch + pitch                         # so that it lies between the turns of the house's
+    return body.union(screw(outside + 0.25 * THREAD, RIDGE, FRONT + skip, max(0.6, turns - 1.2), 1.5 * THREAD))
 
 
 def lens():
     r = lens_dia / 2.0
     top = LENS_AT + EDGE
     edge = [(0.0, LENS_AT + 0.02), (r, LENS_AT + 0.02), (r, top)]
-    for k in range(1, 25):
+    for k in range(1, 24):                             # the last step to the axis is flat
         x = r * (1.0 - k / 24.0)
         edge.append((x, top + math.sqrt(CURVE * CURVE - x * x) - CURVE + RISE))
+    edge.append((0.0, edge[-1][1]))
     return turned(edge)
 
 

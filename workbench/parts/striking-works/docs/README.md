@@ -21,7 +21,7 @@ The frame: millimetres, +z toward the viewer, the hour hand's axis at the origin
 
 ## How the parts go together
 
-**The rack.** A few minutes before the hour the clock lifts the hook, and the rack falls until its tail meets the snail: one tooth at one o'clock, twelve at twelve. The train starts. With every turn the pallet gathers one tooth and the pin wheel gives one blow. When the last tooth is in, a pin on the rack stands in the way of the pallet's tail, and all is quiet. Because the snail turns with the hour hand, the count can never fall out of step.
+**The rack.** A few minutes before the hour the clock lifts the hook, and the rack falls until its tail meets the snail: one tooth at one o'clock, twelve at twelve. A light spring helps it. The train starts. With every turn the pallet gathers one tooth and the pin wheel gives one blow. When the last tooth is in, a pin on the rack stands in the way of the pallet's tail, and all is quiet. Because the snail turns with the hour hand, the count can never fall out of step.
 
 **The count wheel.** It turns once in twelve hours while the bell sounds. As long as the blade of the lever rides on the rim, the clock goes on striking; when it drops into a notch, it stops. The spaces grow by one blow from hour to hour. If the hands are moved without letting it strike, it tells the wrong hour until it is brought round again.
 
@@ -35,7 +35,7 @@ The frame: millimetres, +z toward the viewer, the hour hand's axis at the origin
 | --- | ---: | --- | --- |
 | `snail_dia` | 100 | 70–200 mm | Snail: its largest diameter; rack and levers follow it |
 | `halves` | 0 | 0–1 | Half hours: 1 adds one blow at each half hour to the count wheel |
-| `pins` | 8 | 6–12 | Pins: on the pin wheel |
+| `pins` | 8 | 4–8 | Pins: on the pin wheel |
 | `bell_dia` | 80 | 40–200 mm | Bell: its mouth |
 | `bell_wall` | 2 | 1.2–6 mm | Bell wall: thickness at the lip |
 | `thickness` | 3 | 1.6–8 mm | Thickness: of wheels and levers |
@@ -74,7 +74,7 @@ El marco: milímetros, +z hacia quien mira, el eje de la manecilla de las horas 
 
 ### Cómo van juntas las piezas
 
-**La cremallera.** Unos minutos antes de la hora el reloj levanta el gancho, y la cremallera cae hasta que su cola toca el caracol: un diente a la una, doce a las doce. El tren arranca. En cada vuelta el dedo recoge un diente y la rueda de pernos da un golpe. Cuando entra el último diente, un perno de la cremallera queda en el camino de la cola del dedo, y todo calla. Como el caracol gira con la manecilla de las horas, la cuenta nunca se desfasa.
+**La cremallera.** Unos minutos antes de la hora el reloj levanta el gancho, y la cremallera cae hasta que su cola toca el caracol: un diente a la una, doce a las doce. Un resorte suave la ayuda. El tren arranca. En cada vuelta el dedo recoge un diente y la rueda de pernos da un golpe. Cuando entra el último diente, un perno de la cremallera queda en el camino de la cola del dedo, y todo calla. Como el caracol gira con la manecilla de las horas, la cuenta nunca se desfasa.
 
 **La rueda contadora.** Da una vuelta en doce horas de campanadas. Mientras la hoja de la palanca va sobre el borde, el reloj sigue sonando; cuando cae en una muesca, se detiene. Los espacios crecen un golpe de una hora a otra. Si se mueven las manecillas sin dejarlo sonar, dice la hora equivocada hasta que se vuelve a acomodar.
 
@@ -86,7 +86,7 @@ El marco: milímetros, +z hacia quien mira, el eje de la manecilla de las horas 
 | --- | ---: | --- | --- |
 | `snail_dia` | 100 | 70–200 mm | Caracol: su diámetro mayor; la cremallera y las palancas lo siguen |
 | `halves` | 0 | 0–1 | Medias horas: 1 agrega un golpe en cada media hora a la rueda contadora |
-| `pins` | 8 | 6–12 | Pernos: en la rueda de pernos |
+| `pins` | 8 | 4–8 | Pernos: en la rueda de pernos |
 | `bell_dia` | 80 | 40–200 mm | Campana: su boca |
 | `bell_wall` | 2 | 1.2–6 mm | Pared de la campana: espesor en el labio |
 | `thickness` | 3 | 1.6–8 mm | Espesor: de ruedas y palancas |
