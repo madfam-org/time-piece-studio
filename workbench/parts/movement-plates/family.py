@@ -189,7 +189,7 @@ LOW = 0.42 * between                          # the lever's bridge is lower: the
 
 def lever_bridge():
     foot = LEVER_FEET[0]
-    body = capsule(LEVER, foot, 2.2 * screw_dia, 0.75 * bridge, LOW).union(disc(jewel_dia + 5.0, 0.75 * bridge, LOW, *LEVER))
+    body = capsule(LEVER, foot, 1.9 * screw_dia, 0.75 * bridge, LOW).union(disc(jewel_dia + 5.0, 0.75 * bridge, LOW, *LEVER))
     body = body.union(disc(2.2 * screw_dia, LOW + 0.75 * bridge, 0.0, *foot))
     return drill(drill(body, screw_dia, *foot), jewel_dia, *LEVER)
 
