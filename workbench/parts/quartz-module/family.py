@@ -112,10 +112,9 @@ def radio_antenna():
     outline = [(0.0, -half), (r, -half), (r, -wound / 2.0 - 0.3 * r), (1.6 * r, -wound / 2.0 - 0.3 * r), (1.6 * r, -wound / 2.0)]
     for k in range(count):                             # one layer of wire, drawn as rings
         z = -wound / 2.0 + step * k
-        outline += [(1.2 * r, z), (1.36 * r, z + 0.3 * step), (1.36 * r, z + 0.7 * step), (1.2 * r, z + step)]
-    outline += [(1.6 * r, wound / 2.0), (1.6 * r, wound / 2.0 + 0.3 * r), (r, wound / 2.0 + 0.3 * r), (r, half), (0.0, half)]
-    clean = [p for k, p in enumerate(outline) if k == 0 or p != outline[k - 1]]
-    return turned(clean).rotate((0, 0, 0), (0, 1, 0), 90.0).translate((0, 0, 1.6 * r))
+        outline += [(1.2 * r, z), (1.36 * r, z + 0.3 * step), (1.36 * r, z + 0.7 * step)]
+    outline += [(1.2 * r, wound / 2.0), (1.6 * r, wound / 2.0), (1.6 * r, wound / 2.0 + 0.3 * r), (r, wound / 2.0 + 0.3 * r), (r, half), (0.0, half)]
+    return turned(outline).rotate((0, 0, 0), (0, 1, 0), 90.0).translate((0, 0, 1.6 * r))
 
 
 def sky_antenna():

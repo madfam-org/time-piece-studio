@@ -1,1 +1,1 @@
-torsion-pendulum quartz-module
+quartz-module
