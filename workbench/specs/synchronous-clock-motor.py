@@ -74,16 +74,15 @@ PITCH = 360.0 / poles
 
 
 def claw_plate():
-    body = tube(2.0 * EDGE, 2.0 * NEAR, finger)
+    """Turned in one piece, then cut away between the fingers: wide gaps above, narrow ones below."""
+    end = finger + 0.9 * height
+    body = turned([(NEAR, 0.0), (EDGE, 0.0), (EDGE, finger), (FAR, finger), (FAR, end), (NEAR, end)])
     wide = 0.36 * PITCH
-    claws = None
     for k in range(poles // 2):
         a = 2.0 * PITCH * k
-        base = sector(NEAR, FAR, a - wide, a + wide, 0.55 * height + 0.2, finger - 0.2)
-        tip = sector(NEAR, FAR, a - 0.66 * wide, a + 0.66 * wide, 0.35 * height + 0.2, finger + 0.55 * height - 0.2)
-        claw = base.union(tip)
-        claws = claw if claws is None else claws.union(claw)
-    return body.union(claws)
+        body = body.cut(sector(0.6 * NEAR, FAR + 0.8, a + wide, a + 2.0 * PITCH - wide, height, finger + 0.1))
+        body = body.cut(sector(0.7 * NEAR, FAR + 1.0, a + 0.66 * wide, a + 2.0 * PITCH - 0.66 * wide, height, finger + 0.55 * height))
+    return body
 
 
 def coil_bobbin():

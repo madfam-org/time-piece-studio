@@ -1,1 +1,1 @@
-aneroid-capsule fusee-and-chain
+synchronous-clock-motor
