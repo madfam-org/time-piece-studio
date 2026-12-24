@@ -1,0 +1,799 @@
+{
+  "project": {
+    "name": "Tourbillon",
+    "slug": "tourbillon",
+    "version": "1.0.0",
+    "attribution": {
+      "author": "Innovaciones MADFAM",
+      "license": "CERN-OHL-W-2.0"
+    },
+    "engine": "cadquery",
+    "force_backend": true,
+    "difficulty": "advanced",
+    "description": {
+      "en": "A cage that carries balance, lever and escape wheel round and round, so that no position lasts long enough to spoil the rate. The escape wheel's pinion rolls on a wheel that stands still, and that is what drives it. With a toothed cage for a carousel, and an outer cage that turns the whole thing about a second axis. No unit has been built from it and nothing is claimed about how well it keeps time.\n\nOfficial Visualizer and Configurator: Yantra4D",
+      "es": "Una jaula que lleva dando vueltas al volante, al áncora y a la rueda de escape, para que ninguna posición dure lo bastante como para echar a perder la marcha. El piñón de la rueda de escape rueda sobre una rueda quieta, y eso es lo que lo mueve. Con una jaula dentada para un carrusel, y una jaula exterior que gira todo sobre un segundo eje. No se ha construido ninguna unidad con él y no se afirma nada sobre su exactitud.\n\nVisualizador y configurador oficial: Yantra4D"
+    },
+    "thumbnail": "/projects/tourbillon.webp",
+    "tags": [
+      "tourbillon",
+      "carousel",
+      "karrusel",
+      "cage",
+      "fixed-wheel",
+      "double-axis",
+      "watch",
+      "escapement",
+      "horology",
+      "hyperobject",
+      "commons"
+    ],
+    "hyperobject": {
+      "is_hyperobject": true
+    }
+  },
+  "modes": [
+    {
+      "id": "cage_base",
+      "label": {
+        "en": "Cage base",
+        "es": "Base de la jaula"
+      },
+      "scad_file": "main.py",
+      "cq_file": "main.py",
+      "parts": [
+        "cage_base"
+      ],
+      "estimate": {
+        "base_time": 10,
+        "per_unit": 2,
+        "per_part": 10
+      }
+    },
+    {
+      "id": "cage_bridge",
+      "label": {
+        "en": "Cage bridge",
+        "es": "Puente de la jaula"
+      },
+      "scad_file": "main.py",
+      "cq_file": "main.py",
+      "parts": [
+        "cage_bridge"
+      ],
+      "estimate": {
+        "base_time": 10,
+        "per_unit": 2,
+        "per_part": 10
+      }
+    },
+    {
+      "id": "escape_pinion",
+      "label": {
+        "en": "Escape pinion",
+        "es": "Piñón de escape"
+      },
+      "scad_file": "main.py",
+      "cq_file": "main.py",
+      "parts": [
+        "escape_pinion"
+      ],
+      "estimate": {
+        "base_time": 10,
+        "per_unit": 2,
+        "per_part": 10
+      }
+    },
+    {
+      "id": "fixed_wheel",
+      "label": {
+        "en": "Fixed wheel",
+        "es": "Rueda fija"
+      },
+      "scad_file": "main.py",
+      "cq_file": "main.py",
+      "parts": [
+        "fixed_wheel"
+      ],
+      "estimate": {
+        "base_time": 10,
+        "per_unit": 2,
+        "per_part": 10
+      }
+    },
+    {
+      "id": "tourbillon_bridge",
+      "label": {
+        "en": "Bridge",
+        "es": "Puente"
+      },
+      "scad_file": "main.py",
+      "cq_file": "main.py",
+      "parts": [
+        "tourbillon_bridge"
+      ],
+      "estimate": {
+        "base_time": 10,
+        "per_unit": 2,
+        "per_part": 10
+      }
+    },
+    {
+      "id": "carousel_base",
+      "label": {
+        "en": "Carousel base",
+        "es": "Base del carrusel"
+      },
+      "scad_file": "main.py",
+      "cq_file": "main.py",
+      "parts": [
+        "carousel_base"
+      ],
+      "estimate": {
+        "base_time": 10,
+        "per_unit": 2,
+        "per_part": 10
+      }
+    },
+    {
+      "id": "outer_cage",
+      "label": {
+        "en": "Outer cage",
+        "es": "Jaula exterior"
+      },
+      "scad_file": "main.py",
+      "cq_file": "main.py",
+      "parts": [
+        "outer_cage"
+      ],
+      "estimate": {
+        "base_time": 10,
+        "per_unit": 2,
+        "per_part": 10
+      }
+    },
+    {
+      "id": "still_crown",
+      "label": {
+        "en": "Still crown",
+        "es": "Corona quieta"
+      },
+      "scad_file": "main.py",
+      "cq_file": "main.py",
+      "parts": [
+        "still_crown"
+      ],
+      "estimate": {
+        "base_time": 10,
+        "per_unit": 2,
+        "per_part": 10
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "cage_base",
+      "label": {
+        "en": "Cage base",
+        "es": "Base de la jaula"
+      },
+      "render_mode": 0,
+      "color": "#5a7ba6"
+    },
+    {
+      "id": "cage_bridge",
+      "label": {
+        "en": "Cage bridge",
+        "es": "Puente de la jaula"
+      },
+      "render_mode": 1,
+      "color": "#7f9cc0"
+    },
+    {
+      "id": "escape_pinion",
+      "label": {
+        "en": "Escape pinion",
+        "es": "Piñón de escape"
+      },
+      "render_mode": 2,
+      "color": "#c0504d"
+    },
+    {
+      "id": "fixed_wheel",
+      "label": {
+        "en": "Fixed wheel",
+        "es": "Rueda fija"
+      },
+      "render_mode": 3,
+      "color": "#d1a24a"
+    },
+    {
+      "id": "tourbillon_bridge",
+      "label": {
+        "en": "Bridge",
+        "es": "Puente"
+      },
+      "render_mode": 4,
+      "color": "#a7b0ba"
+    },
+    {
+      "id": "carousel_base",
+      "label": {
+        "en": "Carousel base",
+        "es": "Base del carrusel"
+      },
+      "render_mode": 5,
+      "color": "#6f8f76"
+    },
+    {
+      "id": "outer_cage",
+      "label": {
+        "en": "Outer cage",
+        "es": "Jaula exterior"
+      },
+      "render_mode": 6,
+      "color": "#7c6a9c"
+    },
+    {
+      "id": "still_crown",
+      "label": {
+        "en": "Still crown",
+        "es": "Corona quieta"
+      },
+      "render_mode": 7,
+      "color": "#e0bd6b"
+    }
+  ],
+  "parameter_groups": [
+    {
+      "id": "escapement",
+      "label": {
+        "en": "Escapement",
+        "es": "Escape"
+      }
+    },
+    {
+      "id": "wheels",
+      "label": {
+        "en": "Wheels",
+        "es": "Ruedas"
+      }
+    },
+    {
+      "id": "make",
+      "label": {
+        "en": "Making",
+        "es": "Fabricación"
+      }
+    }
+  ],
+  "parameters": [
+    {
+      "id": "escape_at",
+      "type": "slider",
+      "default": 71.2,
+      "min": 40,
+      "max": 200,
+      "step": 0.1,
+      "group": "escapement",
+      "label": {
+        "en": "To the escape wheel",
+        "es": "A la rueda de escape"
+      },
+      "tooltip": {
+        "en": "From the balance's axis",
+        "es": "Desde el eje del volante"
+      },
+      "unit": "mm"
+    },
+    {
+      "id": "lever_at",
+      "type": "slider",
+      "default": 42.3,
+      "min": 20,
+      "max": 150,
+      "step": 0.1,
+      "group": "escapement",
+      "label": {
+        "en": "To the lever",
+        "es": "Al áncora"
+      },
+      "tooltip": {
+        "en": "From the balance's axis",
+        "es": "Desde el eje del volante"
+      },
+      "unit": "mm",
+      "visible_in_modes": [
+        "cage_base",
+        "cage_bridge",
+        "carousel_base"
+      ]
+    },
+    {
+      "id": "cage_height",
+      "type": "slider",
+      "default": 34,
+      "min": 14,
+      "max": 100,
+      "step": 1,
+      "group": "escapement",
+      "label": {
+        "en": "Inside height",
+        "es": "Altura interior"
+      },
+      "tooltip": {
+        "en": "Between base and bridge",
+        "es": "Entre la base y el puente"
+      },
+      "unit": "mm"
+    },
+    {
+      "id": "fixed_teeth",
+      "type": "slider",
+      "default": 80,
+      "min": 48,
+      "max": 120,
+      "step": 1,
+      "group": "wheels",
+      "label": {
+        "en": "Fixed wheel",
+        "es": "Rueda fija"
+      },
+      "tooltip": {
+        "en": "Teeth",
+        "es": "Dientes"
+      },
+      "visible_in_modes": [
+        "cage_base",
+        "escape_pinion",
+        "fixed_wheel",
+        "carousel_base",
+        "outer_cage",
+        "still_crown"
+      ]
+    },
+    {
+      "id": "leaves",
+      "type": "slider",
+      "default": 8,
+      "min": 6,
+      "max": 12,
+      "step": 1,
+      "group": "wheels",
+      "label": {
+        "en": "Escape pinion",
+        "es": "Piñón de escape"
+      },
+      "tooltip": {
+        "en": "Leaves",
+        "es": "Alas"
+      },
+      "visible_in_modes": [
+        "cage_base",
+        "escape_pinion",
+        "fixed_wheel",
+        "carousel_base",
+        "outer_cage",
+        "still_crown"
+      ]
+    },
+    {
+      "id": "drive_leaves",
+      "type": "slider",
+      "default": 14,
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "group": "wheels",
+      "label": {
+        "en": "Cage pinion",
+        "es": "Piñón de la jaula"
+      },
+      "tooltip": {
+        "en": "Leaves",
+        "es": "Alas"
+      },
+      "visible_in_modes": [
+        "cage_base"
+      ]
+    },
+    {
+      "id": "rim_teeth",
+      "type": "slider",
+      "default": 132,
+      "min": 80,
+      "max": 200,
+      "step": 1,
+      "group": "wheels",
+      "label": {
+        "en": "Carousel",
+        "es": "Carrusel"
+      },
+      "tooltip": {
+        "en": "Teeth round its rim",
+        "es": "Dientes en su orilla"
+      },
+      "visible_in_modes": [
+        "carousel_base",
+        "outer_cage",
+        "still_crown"
+      ]
+    },
+    {
+      "id": "thickness",
+      "type": "slider",
+      "default": 3,
+      "min": 1.6,
+      "max": 8,
+      "step": 0.1,
+      "group": "make",
+      "label": {
+        "en": "Thickness",
+        "es": "Espesor"
+      },
+      "tooltip": {
+        "en": "Of plates and wheels",
+        "es": "De placas y ruedas"
+      },
+      "unit": "mm"
+    },
+    {
+      "id": "gap",
+      "type": "slider",
+      "default": 0.6,
+      "min": 0.3,
+      "max": 2,
+      "step": 0.1,
+      "group": "make",
+      "label": {
+        "en": "Between levels",
+        "es": "Entre niveles"
+      },
+      "tooltip": {
+        "en": "Room between one part and the next",
+        "es": "Espacio entre una pieza y la siguiente"
+      },
+      "unit": "mm"
+    },
+    {
+      "id": "post_dia",
+      "type": "slider",
+      "default": 2,
+      "min": 1.2,
+      "max": 6,
+      "step": 0.1,
+      "group": "make",
+      "label": {
+        "en": "Pivots",
+        "es": "Pivotes"
+      },
+      "tooltip": {
+        "en": "Of balance, lever and escape wheel",
+        "es": "Del volante, del áncora y de la rueda de escape"
+      },
+      "unit": "mm"
+    },
+    {
+      "id": "play",
+      "type": "slider",
+      "default": 0.15,
+      "min": 0.05,
+      "max": 0.4,
+      "step": 0.05,
+      "group": "make",
+      "label": {
+        "en": "Play",
+        "es": "Juego"
+      },
+      "tooltip": {
+        "en": "Of all pivots",
+        "es": "De todos los pivotes"
+      },
+      "unit": "mm",
+      "visible_in_modes": [
+        "cage_base",
+        "cage_bridge",
+        "fixed_wheel",
+        "tourbillon_bridge",
+        "carousel_base",
+        "outer_cage",
+        "still_crown"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "carousel",
+      "mode": "carousel_base",
+      "label": {
+        "en": "Carousel",
+        "es": "Carrusel"
+      },
+      "values": {
+        "rim_teeth": 150
+      }
+    },
+    {
+      "id": "large",
+      "mode": "cage_base",
+      "label": {
+        "en": "For the large escapement",
+        "es": "Para el escape grande"
+      },
+      "values": {
+        "escape_at": 112,
+        "lever_at": 65.8,
+        "cage_height": 50,
+        "thickness": 4,
+        "post_dia": 3
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "expression": "lever_at <= 0.72 * escape_at",
+      "message": {
+        "en": "The lever's arbor lies too near the escape wheel",
+        "es": "El eje del áncora queda muy cerca de la rueda de escape"
+      },
+      "severity": "error",
+      "applies_to": [
+        "lever_at",
+        "escape_at"
+      ]
+    },
+    {
+      "expression": "lever_at >= 0.4 * escape_at",
+      "message": {
+        "en": "The lever's arbor lies too near the balance",
+        "es": "El eje del áncora queda muy cerca del volante"
+      },
+      "severity": "error",
+      "applies_to": [
+        "lever_at",
+        "escape_at"
+      ]
+    },
+    {
+      "expression": "rim_teeth >= 1.45 * (fixed_teeth + leaves)",
+      "message": {
+        "en": "The escape wheel would reach past the carousel's teeth: give it more",
+        "es": "La rueda de escape saldría de los dientes del carrusel: ponle más"
+      },
+      "severity": "error",
+      "applies_to": [
+        "rim_teeth",
+        "fixed_teeth",
+        "leaves"
+      ]
+    },
+    {
+      "expression": "rim_teeth <= 1.75 * (fixed_teeth + leaves)",
+      "message": {
+        "en": "The carousel is needlessly wide",
+        "es": "El carrusel es demasiado ancho"
+      },
+      "severity": "error",
+      "applies_to": [
+        "rim_teeth",
+        "fixed_teeth",
+        "leaves"
+      ]
+    },
+    {
+      "expression": "drive_leaves * escape_at / (fixed_teeth + leaves) >= 2.2 * post_dia + 5",
+      "message": {
+        "en": "The cage pinion is too small for its axis: give it more leaves",
+        "es": "El piñón de la jaula es muy chico para su eje: ponle más alas"
+      },
+      "severity": "error",
+      "applies_to": [
+        "drive_leaves",
+        "escape_at",
+        "fixed_teeth",
+        "leaves",
+        "post_dia"
+      ]
+    },
+    {
+      "expression": "(leaves - 3.5) * escape_at / (fixed_teeth + leaves) >= 0.5 * post_dia + 0.6",
+      "message": {
+        "en": "The escape pinion is too small for its arbor",
+        "es": "El piñón de escape es muy chico para su eje"
+      },
+      "severity": "error",
+      "applies_to": [
+        "leaves",
+        "escape_at",
+        "fixed_teeth",
+        "post_dia"
+      ]
+    },
+    {
+      "expression": "drive_leaves <= 0.4 * fixed_teeth",
+      "message": {
+        "en": "The cage pinion would touch the fixed wheel's feet",
+        "es": "El piñón de la jaula tocaría los pies de la rueda fija"
+      },
+      "severity": "error",
+      "applies_to": [
+        "drive_leaves",
+        "fixed_teeth"
+      ]
+    },
+    {
+      "expression": "escape_at >= 16 * thickness",
+      "message": {
+        "en": "The parts are too thick for this cage",
+        "es": "Las piezas son muy gruesas para esta jaula"
+      },
+      "severity": "error",
+      "applies_to": [
+        "escape_at",
+        "thickness"
+      ]
+    },
+    {
+      "expression": "0.5 * cage_height >= 3 * thickness",
+      "message": {
+        "en": "The cage is too low for its parts",
+        "es": "La jaula es muy baja para sus piezas"
+      },
+      "severity": "error",
+      "applies_to": [
+        "cage_height",
+        "thickness"
+      ]
+    },
+    {
+      "expression": "cage_height <= 0.8 * escape_at",
+      "message": {
+        "en": "The cage is too tall for its width",
+        "es": "La jaula es muy alta para su ancho"
+      },
+      "severity": "error",
+      "applies_to": [
+        "cage_height",
+        "escape_at"
+      ]
+    }
+  ],
+  "camera_views": [
+    {
+      "id": "iso",
+      "label": {
+        "en": "Isometric",
+        "es": "Isométrica"
+      },
+      "position": [
+        66.0,
+        -77.0,
+        77.0
+      ]
+    },
+    {
+      "id": "front",
+      "label": {
+        "en": "Front",
+        "es": "Frontal"
+      },
+      "position": [
+        0,
+        0,
+        143.0
+      ]
+    }
+  ],
+  "export_formats": [
+    "stl",
+    "3mf",
+    "step",
+    "glb",
+    "gltf",
+    "obj"
+  ],
+  "estimate_constants": {
+    "base_time": 10,
+    "per_unit": 2,
+    "per_part": 10,
+    "fn_factor": 32,
+    "wasm_multiplier": 4,
+    "warning_threshold_seconds": 90
+  },
+  "hyperobject": {
+    "domain": "industrial",
+    "cdg_interfaces": [
+      {
+        "id": "escapement",
+        "label": {
+          "en": "Escapement axes",
+          "es": "Ejes del escape"
+        },
+        "geometry_type": "bolt_pattern",
+        "standard": "internal",
+        "parameters": [
+          "escape_at",
+          "lever_at",
+          "post_dia"
+        ],
+        "compatible_with": [
+          "lever-escapement"
+        ]
+      },
+      {
+        "id": "balance",
+        "label": {
+          "en": "Balance axis",
+          "es": "Eje del volante"
+        },
+        "geometry_type": "hinge",
+        "standard": "internal",
+        "parameters": [
+          "post_dia",
+          "cage_height"
+        ],
+        "compatible_with": [
+          "balance-and-spring"
+        ]
+      },
+      {
+        "id": "drive",
+        "label": {
+          "en": "Cage pinion",
+          "es": "Piñón de la jaula"
+        },
+        "geometry_type": "spline",
+        "standard": "internal",
+        "parameters": [
+          "drive_leaves",
+          "escape_at",
+          "fixed_teeth"
+        ],
+        "compatible_with": [
+          "clock-gears"
+        ]
+      },
+      {
+        "id": "plate",
+        "label": {
+          "en": "Feet",
+          "es": "Pies"
+        },
+        "geometry_type": "bolt_pattern",
+        "standard": "internal",
+        "parameters": [
+          "escape_at",
+          "post_dia"
+        ],
+        "compatible_with": [
+          "movement-plates"
+        ]
+      }
+    ],
+    "material_awareness": {
+      "shrinkage_compensation": false,
+      "recycled_material_toggle": false,
+      "tolerance_by_material": false
+    },
+    "societal_benefit": {
+      "en": "Takes apart the most admired mechanism in a watch, so that anyone can turn it slowly and see that it is a wheel rolling round another.",
+      "es": "Desarma el mecanismo más admirado de un reloj, para que cualquiera pueda girarlo despacio y ver que es una rueda que gira alrededor de otra."
+    },
+    "commons_license": "CERN-OHL-W-2.0"
+  },
+  "verification": {
+    "stages": {
+      "geometry": {
+        "checks": {
+          "watertight": {
+            "enabled": true
+          },
+          "body_count": {
+            "enabled": true,
+            "expected": 1
+          }
+        }
+      }
+    }
+  }
+}
