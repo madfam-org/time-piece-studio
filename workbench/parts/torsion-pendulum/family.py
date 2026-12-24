@@ -65,16 +65,13 @@ def across(x, z, diameter, long, y=0.0):
 
 def ball_pendulum():
     r = ball_dia / 2.0
-    flat_, steps = 0.12 * r, 14
-    a0 = math.acos(math.sqrt(1.0 - 0.0144))
-    lat = [-math.pi / 2.0 + a0 + (math.pi - 2.0 * a0) * k / steps for k in range(steps + 1)]
-    ball = turned([(0.0, r * math.sin(lat[0]))] + [(r * math.cos(a), r * math.sin(a)) for a in lat] + [(0.0, r * math.sin(lat[-1]))])
+    ball = cq.Workplane("XY").sphere(r).intersect(disc(3.0 * r, 1.985 * r, -0.9925 * r))        # a small flat above and below
     body = disc(2.0 * HUB, 0.5 * ball_dia, -0.25 * ball_dia)
     for k in range(balls):
         a = 360.0 * k / balls + 180.0 / balls
         x, y = swing_dia / 2.0 * math.cos(math.radians(a)), swing_dia / 2.0 * math.sin(math.radians(a))
         rod = cq.Workplane("YZ").circle(0.11 * ball_dia).extrude(swing_dia / 2.0 - 0.6 * r - 0.3 * HUB).translate((0.3 * HUB, 0, 0)).rotate((0, 0, 0), (0, 0, 1), a)
-        body = body.union(rod).union(ball.translate((x, y, 0)))
+        body = body.union(rod).union(ball.rotate((0, 0, 0), (0, 0, 1), a).translate((x, y, 0)))
     wide = BLOCK[0] + 2.0 * play
     column = cq.Workplane("XY").box(wide + 3.0, 2.0 * STEM, LOW, centered=(True, True, False)).intersect(disc(2.0 * max(HUB, 0.62 * wide + 1.5), LOW))
     slot = cq.Workplane("XY").box(wide, BLOCK[1] + 2.0 * play, BLOCK[2] + 1.0, centered=(True, True, False)).translate((0, 0, FOOT - play))

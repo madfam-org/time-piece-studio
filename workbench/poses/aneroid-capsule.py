@@ -1,5 +1,5 @@
 S = "aneroid-capsule"
-seam = lambda: 2.5 + 5 + 0.8 + 1.2
+seam = lambda: 2.5 + 5 + 0.8 + 2.8
 PARTS = dict(cup=(S, "capsule_cup"), lower=(S, "diaphragm"), upper=(S, "diaphragm"), rod=(S, "push_rod"), spring=(S, "return_spring"), lid=(S, "cup_lid"))
 STEPS, SHOW, VIEWS = 1, [0.0], ["iso", "cut"]
 def pose(t):

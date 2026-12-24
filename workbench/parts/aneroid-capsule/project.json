@@ -260,10 +260,7 @@
         "en": "From trough to crest",
         "es": "Del valle a la cresta"
       },
-      "unit": "mm",
-      "visible_in_modes": [
-        "diaphragm"
-      ]
+      "unit": "mm"
     },
     {
       "id": "dome",

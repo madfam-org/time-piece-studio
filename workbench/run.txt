@@ -1,1 +1,1 @@
-compensated-pendulum torsion-pendulum
+torsion-pendulum quartz-module

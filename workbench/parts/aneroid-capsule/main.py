@@ -210,7 +210,7 @@ def around(shape, count, start=0.0):
 
 RIM = capsule_dia / 2.0
 SEAM = max(2.0, 0.04 * capsule_dia)                    # flat rim where the two halves are joined
-SHOULDER = 1.5 * skin
+SHOULDER = max(1.5 * skin, wave_height + 0.3)          # the boss stands higher than the last wave
 HALF = dome + skin + SHOULDER                          # from the seam to the shoulder of the boss
 PEG = 0.5 * stub_dia
 SEAMS = wall + HALF                                    # height of the seam
