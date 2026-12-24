@@ -2,9 +2,8 @@ import law
 from t_dup import parts
 S = "duplex-escapement"
 PARTS = {"wheel": (S, "wheel"), "staff": (S, "staff")}
-STEPS, SHOW, TOUCH, VIEWS = 72, [0.0, 0.125], [("wheel", "staff")], ["iso", "front"]
-f = law.family(S); W, AT = parts(f); turn = lambda t: 110 * math.sin(2 * math.pi * t)
-T = law.follow(W, lambda t: AT(turn(t)), STEPS, back=4.0)
+STEPS, SHOW, TOUCH, VIEWS = 90, [0.0, 0.34], [("wheel", "staff")], ["iso", "front"]
+f = law.family(S); W, AT = parts(f); seq = law.swing(110, 90); T = law.cycle(W, AT, seq, step=0.1, back=4.0, far=40)
 def pose(t):
-    i = round(t * STEPS) % STEPS
-    return {"wheel": loc(rz=-T[i]), "staff": loc(0, f["CENTRE"], 0, turn(i / STEPS))}
+    q, a = T[2 * (round(t * STEPS) % STEPS)]
+    return {"wheel": loc(rz=-a), "staff": loc(0, f["CENTRE"], 0, q)}

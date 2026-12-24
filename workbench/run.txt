@@ -1,1 +1,1 @@
-coaxial-escapement
+duplex-escapement
