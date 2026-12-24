@@ -1,1 +1,1 @@
-clock-gears motion-work cylinder-escapement verge-escapement
+balance-and-spring mainspring-barrel weight-drive watch-dial watch-hands
