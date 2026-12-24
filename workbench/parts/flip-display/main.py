@@ -236,7 +236,9 @@ STEP = 360.0 / leaves
 BODY = leaf_width - 2.0 * play                         # width of a leaf
 CHEEK = leaf_width / 2.0 + thickness + 1.0             # inner face of the frame's cheeks
 HELD = R * math.sin(math.radians(0.35 * STEP))         # how much of the tip the window's edge covers
-FRONT = R + leaf_thick / 2.0 + relief + 0.3            # inner face of the window
+OUTER = R + 0.5 * (pin_dia + play) + max(1.0, 0.4 * thickness)     # radius of the rims
+EDGE = R + leaf_thick / 2.0 + relief + 0.3             # where the tip of the upright leaf leans
+FRONT = OUTER + 0.6                                    # inner face of the window
 
 
 def along(diameter, start, stop, y=0.0, z=0.0):
@@ -245,12 +247,11 @@ def along(diameter, start, stop, y=0.0, z=0.0):
 
 
 def flip_drum():
-    outer = hinge_dia + 2.0 * pin_dia + 2.0 * play
     half = leaf_width / 2.0
     core = max(1.5 * bore, bore + 3.0)
     body = along(core, -half - 0.5, half + 0.5)
     for start in (-half - thickness, half):
-        body = body.union(along(outer, start, start + thickness))
+        body = body.union(along(2.0 * OUTER, start, start + thickness))
     holes = None
     for k in range(leaves):
         a = math.radians(STEP * k)
@@ -290,6 +291,8 @@ def flip_frame():
     face = cq.Workplane("XY").rect(wide, high - low + thickness).extrude(thickness).translate((0, (high + low - thickness) / 2.0, FRONT))
     window = cq.Workplane("XY").rect(leaf_width + 0.6, top - low).extrude(thickness + 2.0).translate((0, (top + low) / 2.0, FRONT - 1.0))
     body = face.cut(window)
+    lip = cq.Workplane("XY").rect(leaf_width - 1.0, thickness).extrude(FRONT + 0.5 - EDGE).translate((0, top + thickness / 2.0, EDGE))
+    body = body.union(lip)                             # it reaches back between the rims, to the leaves
     reach = R + pin_dia + play + 1.5
     for side in (-1.0, 1.0):
         start = CHEEK if side > 0 else -CHEEK - thickness
