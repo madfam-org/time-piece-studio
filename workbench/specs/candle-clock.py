@@ -116,7 +116,7 @@ def hour_weight():
     b, pin = ball_dia / 2.0, 0.16 * ball_dia
     a = math.degrees(math.asin(0.3))
     ball = [(b * math.cos(math.radians(t)), b * math.sin(math.radians(t))) for t in [-90.0 + a + (180.0 - 2.0 * a) * k / 14.0 for k in range(15)]]
-    body = turned([(0.0, ball[0][1])] + ball + [(pin, ball[-1][1]), (pin, b + 0.25 * C), (0.0, b + 0.45 * C)])      # the pin points up here
+    body = turned([(0.0, ball[0][1])] + ball + [(pin, ball[-1][1]), (pin, b + 0.25 * C), (0.35 * pin, b + 0.45 * C), (0.0, b + 0.45 * C)])      # the pin points up here
     return stand(body.rotate((0, 0, 0), (1, 0, 0), -90.0).translate((0, -C - b - 0.1, z)))
 
 
