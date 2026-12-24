@@ -57,7 +57,41 @@ wall = float(PARAM(lambda: wall, 2))
 journal_dia = float(PARAM(lambda: journal_dia, 7))
 square = float(PARAM(lambda: square, 4.5))
 
-# inline-parts: clock_wheels
+# inline-parts: clock_bars clock_wheels
+
+
+# BEGIN commons-lib/hardware/clock_bars.py@719ffdbb1718b815438c7b70b2690f560799e46f
+# SPDX-License-Identifier: CERN-OHL-W-2.0
+# SPDX-FileCopyrightText: 2026 madfam-org
+# requires:
+"""commons-lib/hardware/clock_bars.py — bars bent in space: a coil spring, a groove round a cone, a gong. Four curves, four ruled faces and two ends.
+
+A swept wire gives a worse mesh and often fails on a cone; a bar made from its own edges does neither.
+"""
+import math
+
+import cadquery as cq
+
+
+def bar_corners(radius, degrees, z, wide, high):
+    """The four corners of a bar `wide` across and `high` along z, where it crosses the half plane at `degrees`."""
+    a = math.radians(degrees)
+    near, far = radius - wide / 2.0, radius + wide / 2.0
+    return [
+        (r * math.cos(a), r * math.sin(a), z + up)
+        for r, up in ((near, -high / 2.0), (far, -high / 2.0), (far, high / 2.0), (near, high / 2.0))
+    ]
+
+
+def bent_bar(stations):
+    """A bar through `stations`, each the four corners of its section, in the same order round the section."""
+    along = [float(k) / (len(stations) - 1) for k in range(len(stations))]
+    edges = [cq.Edge.makeSpline([cq.Vector(*s[k]) for s in stations], parameters=along) for k in range(4)]
+    faces = [cq.Face.makeRuledSurface(edges[k], edges[(k + 1) % 4]) for k in range(4)]
+    for s in (stations[0], stations[-1]):
+        faces.append(cq.Face.makeFromWires(cq.Wire.makePolygon([cq.Vector(*p) for p in s], close=True)))
+    return cq.Workplane(obj=cq.Solid.makeSolid(cq.Shell.makeShell(faces)))
+# END commons-lib/hardware/clock_bars.py@719ffdbb1718b815438c7b70b2690f560799e46f
 
 
 # BEGIN commons-lib/hardware/clock_wheels.py@2dc9e614061411b5c1300f368533b492bbd3b791
@@ -202,23 +236,13 @@ def level(t):
 
 
 def groove():
-    """A bar bent along the chain's way: four ruled faces between four curves, and two ends."""
+    """A bar bent along the chain's way, to cut from the cone."""
     count = 16 * turns
-    along = [turns * k / count for k in range(count + 1)]
-
-    def curve(out, up):
-        points = []
-        for t in along:
-            a, r = 2.0 * math.pi * t, reach(t) + out
-            points.append(cq.Vector(r * math.cos(a), r * math.sin(a), level(t) + up))
-        return cq.Edge.makeSpline(points, parameters=along)
-
-    half = GROOVE / 2.0
-    edges = [curve(-DEEP, -half), curve(plate_wide, -half), curve(plate_wide, half), curve(-DEEP, half)]
-    faces = [cq.Face.makeRuledSurface(edges[k], edges[(k + 1) % 4]) for k in range(4)]
-    for end in ("startPoint", "endPoint"):
-        faces.append(cq.Face.makeFromWires(cq.Wire.makePolygon([getattr(e, end)() for e in edges], close=True)))
-    return cq.Workplane(obj=cq.Solid.makeSolid(cq.Shell.makeShell(faces)))
+    out = []
+    for k in range(count + 1):
+        t = turns * k / float(count)
+        out.append(bar_corners(reach(t) + (plate_wide - DEEP) / 2.0, 360.0 * t, level(t), plate_wide + DEEP, GROOVE))
+    return bent_bar(out)
 
 
 def fusee():

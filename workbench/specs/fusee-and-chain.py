@@ -49,7 +49,7 @@ fusee_journals | Fusee journals | Muñones del caracol | boss | journal_dia
 chain_joint | Chain joint | Unión de la cadena | hinge | plate_wide, plate, play
 barrel_floor | Barrel floor | Fondo del tambor | socket | journal_dia, barrel_dia | mainspring-barrel
 """
-PARTS = "clock_wheels"
+PARTS = "clock_bars clock_wheels"
 FRAME = ("millimetres. The fusee stands on the origin with its wide end down, and the barrel stands to its left at the same height, so the chain runs level from one to the other. The three plates of the chain are drawn round the origin, between two rivets on the x axis, each at its height in the chain.",
          "milímetros. El caracol está en el origen con el extremo ancho abajo, y el tambor a su izquierda a la misma altura, para que la cadena corra a nivel de uno a otro. Las tres placas de la cadena están dibujadas alrededor del origen, entre dos remaches sobre el eje x, cada una a su altura en la cadena.")
 FIT = ("""
@@ -100,23 +100,13 @@ def level(t):
 
 
 def groove():
-    """A bar bent along the chain's way: four ruled faces between four curves, and two ends."""
+    """A bar bent along the chain's way, to cut from the cone."""
     count = 16 * turns
-    along = [turns * k / count for k in range(count + 1)]
-
-    def curve(out, up):
-        points = []
-        for t in along:
-            a, r = 2.0 * math.pi * t, reach(t) + out
-            points.append(cq.Vector(r * math.cos(a), r * math.sin(a), level(t) + up))
-        return cq.Edge.makeSpline(points, parameters=along)
-
-    half = GROOVE / 2.0
-    edges = [curve(-DEEP, -half), curve(plate_wide, -half), curve(plate_wide, half), curve(-DEEP, half)]
-    faces = [cq.Face.makeRuledSurface(edges[k], edges[(k + 1) % 4]) for k in range(4)]
-    for end in ("startPoint", "endPoint"):
-        faces.append(cq.Face.makeFromWires(cq.Wire.makePolygon([getattr(e, end)() for e in edges], close=True)))
-    return cq.Workplane(obj=cq.Solid.makeSolid(cq.Shell.makeShell(faces)))
+    out = []
+    for k in range(count + 1):
+        t = turns * k / float(count)
+        out.append(bar_corners(reach(t) + (plate_wide - DEEP) / 2.0, 360.0 * t, level(t), plate_wide + DEEP, GROOVE))
+    return bent_bar(out)
 
 
 def fusee():

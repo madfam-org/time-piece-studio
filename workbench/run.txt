@@ -1,1 +1,1 @@
-automatic-winding fusee-and-chain
+compensated-pendulum torsion-pendulum

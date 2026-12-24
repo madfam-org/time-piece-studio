@@ -49,7 +49,7 @@ The frame: millimetres. The fusee stands on the origin with its wide end down, a
 y4d-spec check ./fusee-and-chain --render --require-openscad --parity --openscad-path libs --openscad-path .
 ```
 
-`family.py` is the authored source; `main.py` is generated from it and from `commons-lib/hardware/` (`clock_wheels`).
+`family.py` is the authored source; `main.py` is generated from it and from `commons-lib/hardware/` (`clock_bars`, `clock_wheels`).
 
 ## En español
 

@@ -54,7 +54,7 @@ wall = float(PARAM(lambda: wall, 2))
 journal_dia = float(PARAM(lambda: journal_dia, 7))
 square = float(PARAM(lambda: square, 4.5))
 
-# inline-parts: clock_wheels
+# inline-parts: clock_bars clock_wheels
 
 TALL = 3.0 * plate + 2.0 * play                        # height of the chain
 GROOVE = TALL + 2.0 * play
@@ -82,23 +82,13 @@ def level(t):
 
 
 def groove():
-    """A bar bent along the chain's way: four ruled faces between four curves, and two ends."""
+    """A bar bent along the chain's way, to cut from the cone."""
     count = 16 * turns
-    along = [turns * k / count for k in range(count + 1)]
-
-    def curve(out, up):
-        points = []
-        for t in along:
-            a, r = 2.0 * math.pi * t, reach(t) + out
-            points.append(cq.Vector(r * math.cos(a), r * math.sin(a), level(t) + up))
-        return cq.Edge.makeSpline(points, parameters=along)
-
-    half = GROOVE / 2.0
-    edges = [curve(-DEEP, -half), curve(plate_wide, -half), curve(plate_wide, half), curve(-DEEP, half)]
-    faces = [cq.Face.makeRuledSurface(edges[k], edges[(k + 1) % 4]) for k in range(4)]
-    for end in ("startPoint", "endPoint"):
-        faces.append(cq.Face.makeFromWires(cq.Wire.makePolygon([getattr(e, end)() for e in edges], close=True)))
-    return cq.Workplane(obj=cq.Solid.makeSolid(cq.Shell.makeShell(faces)))
+    out = []
+    for k in range(count + 1):
+        t = turns * k / float(count)
+        out.append(bar_corners(reach(t) + (plate_wide - DEEP) / 2.0, 360.0 * t, level(t), plate_wide + DEEP, GROOVE))
+    return bent_bar(out)
 
 
 def fusee():
