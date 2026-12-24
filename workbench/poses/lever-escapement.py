@@ -1,7 +1,8 @@
 import law
 S = "lever-escapement"
-PARTS = {"wheel": (S, "wheel"), "lever": (S, "lever"), "roller": (S, "roller")}
-STEPS, SHOW, TOUCH = 48, [0.0, 0.29], [("wheel", "lever")]
+PARTS = {"wheel": (S, "wheel"), "lever": (S, "lever"), "roller": (S, "roller"),
+         "wheel2": (S, "wheel"), "lever2": (S, "lever", {"bend": 90}), "roller2": (S, "roller")}         # the same escapement with a bent lever
+STEPS, SHOW, TOUCH = 48, [0.0, 0.29], [("wheel", "lever"), ("wheel2", "lever2")]
 f = law.family(S); k = f["fork_sizes"](f["FORK"]); A = f["swing"] / 2
 W = law.poly(f["wheel_points"]()); ST = law.unary_union([law.poly(s) for s in f["stones"]()])
 at = lambda th: law.affinity.translate(law.affinity.rotate(ST, -th, origin=(0, 0)), 0, f["D"])
@@ -17,4 +18,6 @@ for i in range(-STEPS, STEPS):
     a = law.advance(W, at(th), a); T[i % STEPS] = a
 def pose(t):
     phi, th = angles(t)
-    return {"wheel": loc(rz=-T[round(t * STEPS) % STEPS]), "lever": loc(0, f["D"], 0, -th), "roller": loc(0, f["D"] + k["centre"], 0, phi)}
+    w, l, r = loc(rz=-T[round(t * STEPS) % STEPS]), loc(0, f["D"], 0, -th), loc(0, f["D"] + k["centre"], 0, phi)
+    there = loc(150, 0)
+    return {"wheel": w, "lever": l, "roller": r, "wheel2": there * w, "lever2": there * l, "roller2": there * loc(0, f["D"], 0, 90) * loc(0, -f["D"]) * r}

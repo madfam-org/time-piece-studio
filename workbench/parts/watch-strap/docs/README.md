@@ -2,7 +2,7 @@
 
 What holds a watch on the wrist: the two halves of a strap with their loop, the buckle with its tongue, and the link and pin of a metal bracelet. Both kinds hang on the spring bars of the case.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -56,7 +56,7 @@ y4d-spec check ./watch-strap --render --require-openscad --parity --openscad-pat
 
 Lo que sujeta un reloj a la muñeca: las dos mitades de una correa con su pasador, la hebilla con su aguja, y el eslabón y el perno de un brazalete de metal. Los dos tipos cuelgan de los pasadores de resorte de la caja.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |

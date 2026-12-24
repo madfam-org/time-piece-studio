@@ -2,7 +2,7 @@
 
 Cases for clocks that show their time in figures. A rounded box with a window, a row of buttons and a snooze bar on top holds a lit display or a flip clock; a low box with a row of round openings holds glowing tubes.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -57,7 +57,7 @@ y4d-spec check ./desk-clock-case --render --require-openscad --parity --openscad
 
 Cajas para relojes que muestran la hora en cifras. Una caja redondeada con ventana, una fila de botones y una barra para dormir un poco más, para una pantalla luminosa o un reloj de láminas; y una caja baja con una fila de aberturas redondas para tubos luminosos.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |

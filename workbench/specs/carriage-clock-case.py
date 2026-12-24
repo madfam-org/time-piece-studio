@@ -65,6 +65,7 @@ FIT = ("""
 
 **La máquina** va sobre la base, con el escape en una plataforma arriba, bajo la ventana. Una `contrate-wheel` hace girar en ángulo recto el eje que llega ahí.
 """)
+NOTIME = False
 CODE = '''
 # Everything is built standing, with z up and the front toward -y, and turned at the end.
 X, H = wide / 2.0, high / 2.0

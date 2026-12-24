@@ -36,6 +36,8 @@ The drum turns with the train while the arbor stands still, held by its ratchet.
 | `air` | 0.4 | 0.2–1.2 mm | Air between turns: so that the drawn turns do not touch |
 | `core_dia` | 14 | 6–40 mm | Core: the ribbon winds on it: at least a third of the drum in most watches |
 | `journal_dia` | 7 | 3–20 mm | Journals: where the drum turns on the arbor |
+| `journal_low` | 3 | 1–80 mm | Below the drum: how far the lower journal stands out |
+| `journal_high` | 3 | 1–80 mm | Above the drum: how far the upper journal stands out, before the square |
 | `square` | 4.5 | 2–14 mm | Winding square: across its flats |
 
 ## Reproduction
@@ -82,4 +84,6 @@ El tambor gira con el rodaje mientras el árbol está quieto, detenido por su tr
 | `air` | 0.4 | 0.2–1.2 mm | Aire entre vueltas: para que las vueltas dibujadas no se toquen |
 | `core_dia` | 14 | 6–40 mm | Núcleo: la cinta se enrolla en él: al menos un tercio del tambor en casi todos los relojes |
 | `journal_dia` | 7 | 3–20 mm | Muñones: donde el tambor gira sobre el árbol |
+| `journal_low` | 3 | 1–80 mm | Bajo el tambor: cuánto sale el muñón de abajo |
+| `journal_high` | 3 | 1–80 mm | Sobre el tambor: cuánto sale el muñón de arriba, antes del cuadrado |
 | `square` | 4.5 | 2–14 mm | Cuadrado de cuerda: entre caras |

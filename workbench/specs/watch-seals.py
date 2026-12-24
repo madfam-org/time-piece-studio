@@ -81,6 +81,7 @@ FIT = ("""
 
 **Es un modelo** de unas diez veces el tamaño real y no sirve para bucear.
 """)
+NOTIME = "water"
 CODE = '''
 DEPTH = 0.35 * pitch                          # of the thread
 STEM = stem_dia / 2.0

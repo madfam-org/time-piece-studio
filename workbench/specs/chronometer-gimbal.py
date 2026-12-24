@@ -66,6 +66,7 @@ FIT = ("""
 
 **La marcha.** Un cardán no hace exacto a un reloj; evita que el volante se incline. La máquina de adentro es de cronómetro, con `detent-escapement` y `fusee-and-chain`.
 """)
+NOTIME = False
 CODE = '''
 BR = bore / 2.0 + wall                        # the bowl's outer radius
 TALL = depth + ballast

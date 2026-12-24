@@ -2,7 +2,7 @@
 
 The bell of glass that keeps dust and draughts off an open movement: a skeleton clock, a torsion clock, a mystery clock. It stands in the groove of a moulded base, on a soft cushion, round a raised bed for the clock.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -49,7 +49,7 @@ y4d-spec check ./glass-dome --render --require-openscad --parity --openscad-path
 
 La campana de vidrio que protege del polvo y del aire a una máquina descubierta: un reloj esqueleto, uno de torsión, uno misterioso. Se para en la ranura de una base moldurada, sobre un cojín suave, alrededor de una cama elevada para el reloj.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |

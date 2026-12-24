@@ -109,7 +109,7 @@ def build(slug):
            for r in rows(s["IFACES"])]
     for i in ifs:
         for x in i["parameters"]: assert x in names, (slug, x)
-    d = s["DESC"]; none = NONE if g("NOTIME", True) else {"en": " No unit has been built from it.", "es": " No se ha construido ninguna unidad con él."}
+    d = s["DESC"]; claim = g("NOTIME", True); none = NONE if claim is True else {"en": " No unit has been built from it" + (" and nothing is claimed about how much water it keeps out." if claim else "."), "es": " No se ha construido ninguna unidad con él" + (" y no se afirma nada sobre cuánta agua detiene." if claim else ".")}
     size = s.get("VIEW", 110)
     man = {"project": {"name": s["NAME"][0], "slug": slug, "version": "1.0.0",
              "attribution": {"author": "Innovaciones MADFAM", "license": "CERN-OHL-W-2.0"}, "engine": "cadquery", "force_backend": True,
@@ -190,7 +190,7 @@ result = MAKERS.get(target_part, {modes[0]["id"]})()
 
 {" ".join(d[0].split())}
 
-**Unmeasured.** No unit has been built from this cartridge. {"Nothing here is a claim about how well it keeps time." if g("NOTIME", True) else ""}
+**Unmeasured.** No unit has been built from this cartridge. {"Nothing here is a claim about how well it keeps time." if claim is True else "Nothing here is a claim about how much water it keeps out." if claim else ""}
 
 | Mode | What it is |
 | --- | --- |
@@ -218,7 +218,7 @@ y4d-spec check ./{slug} --render --require-openscad --parity --openscad-path lib
 
 {" ".join(d[1].split())}
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. {"Nada de lo que se dice aquí es una afirmación sobre su exactitud." if g("NOTIME", True) else ""}
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. {"Nada de lo que se dice aquí es una afirmación sobre su exactitud." if claim is True else "Nada de lo que se dice aquí es una afirmación sobre cuánta agua detiene." if claim else ""}
 
 | Modo | Qué es |
 | --- | --- |

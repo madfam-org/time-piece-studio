@@ -49,6 +49,8 @@ ribbon = float(PARAM(lambda: ribbon, 0.8))
 air = float(PARAM(lambda: air, 0.4))
 core_dia = float(PARAM(lambda: core_dia, 14))
 journal_dia = float(PARAM(lambda: journal_dia, 7))
+journal_low = float(PARAM(lambda: journal_low, 3))
+journal_high = float(PARAM(lambda: journal_high, 3))
 square = float(PARAM(lambda: square, 4.5))
 
 # inline-parts: clock_teeth clock_wheels clock_springs
@@ -100,12 +102,11 @@ def cover():
 
 
 def core():
-    reach = 1.5 * wall
-    body = arbor([(journal_dia, wall + reach + 0.2), (core_dia, INSIDE - 0.4), (journal_dia, wall + reach + 0.2)], -reach)
+    body = arbor([(journal_dia, wall + journal_low + 0.2), (core_dia, INSIDE - 0.4), (journal_dia, wall + journal_high + 0.2)], -journal_low)
     # The hook stands behind the ribbon's inner end.
     hook = cq.Workplane("XY").box(CORE - 0.25 * journal_dia, 1.6, 0.4 * INSIDE, centered=(False, False, True)).translate((0.25 * journal_dia + 0.35 + 0.8 * ribbon, -1.9, height / 2.0))
     body = body.union(hook.intersect(disc(2.0 * (NEAR + 0.3 * ribbon), height)))
-    return body.union(cq.Workplane("XY").rect(square, square).extrude(2.0 * square + 0.5).translate((0, 0, height + reach - 0.5)))
+    return body.union(cq.Workplane("XY").rect(square, square).extrude(2.0 * square + 0.5).translate((0, 0, height + journal_high - 0.5)))
 
 
 MAKERS = {"barrel": barrel, "cover": cover, "core": core, "spring_wound": spring_wound, "spring_down": spring_down}

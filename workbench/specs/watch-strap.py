@@ -70,6 +70,7 @@ FIT = ("""
 
 **Un brazalete.** Va eslabón tras eslabón, con un perno en cada par. Con los valores iniciales son diez u once por lado. Los eslabones se doblan hacia un lado y hacia el otro unos treinta grados.
 """)
+NOTIME = False
 CODE = '''
 HOLE = bar_dia + 2.0 * play
 EYE = max(HOLE + 3.2, thickness)              # thickness of the loops round the bars

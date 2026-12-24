@@ -64,6 +64,7 @@ FIT = ("""
 
 **Adorno.** Las hojas de aquí son nuestras, sencillas. Talla o imprime otras con la misma cara plana; nada se apoya en ellas.
 """)
+NOTIME = False
 CODE = '''
 # Everything is built standing, with z up and the front toward -y, and turned at the end.
 W = wide / 2.0

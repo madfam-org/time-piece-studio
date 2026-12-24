@@ -2,7 +2,7 @@
 
 The little house of a cuckoo clock: a front with a gable, a door for the bird and a hole for the hands, two roof boards that meet in a mitre, a crest of leaves, a ring of hours, and the two things that hang below, a pine-cone weight and a pendulum with a leaf.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -54,7 +54,7 @@ y4d-spec check ./cuckoo-house --render --require-openscad --parity --openscad-pa
 
 La casita de un reloj cucú: un frente con hastial, una puerta para el pájaro y un orificio para las manecillas, dos tablas de techo que se unen a inglete, una cresta de hojas, un anillo de horas y las dos cosas que cuelgan: una pesa de piña y un péndulo con una hoja.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |

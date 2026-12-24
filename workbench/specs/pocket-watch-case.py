@@ -68,6 +68,7 @@ FIT = ("""
 
 **Tamaño.** Las piezas se dibujan unas dos veces y media más grandes que un reloj de bolsillo de verdad, para que se puedan imprimir.
 """)
+NOTIME = False
 CODE = '''
 BORE = dial_dia / 2.0 + play                  # the dial goes in here
 LIP = 0.95 * BORE                             # and rests on this ledge
