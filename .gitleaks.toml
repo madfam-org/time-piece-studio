@@ -1,0 +1,8 @@
+# gitleaks configuration (CI job `secrets`, over the full git history, with --redact so a finding never prints
+# the value). The default ruleset is enough: this repository holds no credential of any kind. A hit in history
+# means the value was exposed: rotate it first. Never "fix" a finding by widening an allowlist.
+
+title = "time-piece-studio"
+
+[extend]
+useDefault = true
