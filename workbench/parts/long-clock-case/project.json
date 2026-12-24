@@ -509,8 +509,10 @@
       "unit": "mm",
       "visible_in_modes": [
         "base",
+        "trunk",
         "trunk_door",
         "seat_board",
+        "hood",
         "hood_door",
         "hood_glass"
       ]

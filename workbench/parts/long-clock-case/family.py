@@ -61,7 +61,7 @@ HW = D + SIDE + board                         # half the hood's width
 TW, BW = trunk_wide / 2.0, base_wide / 2.0
 HOOD = -front - board                         # front face of the hood
 MOUTH = -D - SIDE                             # where the hood stands on the trunk
-ROOF = D + SIDE + board
+ROOF = D + SIDE + 2.0 * board                 # the cornice clears the door
 SHELF = -D - 0.3 * SIDE                       # top of the shelf
 FOOT = MOUTH - trunk_high                     # where the trunk stands in the base
 FLOOR = FOOT - base_high
@@ -111,7 +111,7 @@ def trunk():
     body = body.cut(slab((-TW + board, TW - board), (FACE + board, depth - board), (low - 1.0, SHELF + 1.0)))
     body = body.cut(slab((-INNER, INNER), (HOOD - 2.0 * HW, FACE + 2.0 * board), (SILL, HEAD)))
     for z in (SILL + 2.0 * PIN, HEAD - 8.0 * PIN):
-        body = body.union(hinge_low(TW - PIN, FACE - 0.6 * PIN, PIN, z))
+        body = body.cut(hinge_seat(TW - PIN, FACE - 0.6 * PIN, PIN, z, play)).union(hinge_low(TW - PIN, FACE - 0.6 * PIN, PIN, z))
     return stand(body)
 
 
@@ -150,7 +150,7 @@ def hood():
     middle = (HOOD + depth) / 2.0
     body = body.cut(disc(1.2 * board, 2.0 * board, top - 1.5 * board, 0.0, HOOD + 0.3 * HW + 0.24 * (depth - HOOD)))
     for z in (-D + PIN, D - 6.0 * PIN):
-        body = body.union(hinge_low(HW - PIN, HOOD - 0.6 * PIN, PIN, z))
+        body = body.cut(hinge_seat(HW - PIN, HOOD - 0.6 * PIN, PIN, z, play)).union(hinge_low(HW - PIN, HOOD - 0.6 * PIN, PIN, z))
     return stand(body)
 
 

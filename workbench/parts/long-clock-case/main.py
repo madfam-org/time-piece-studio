@@ -210,7 +210,7 @@ def bent_bar(stations):
 # END commons-lib/hardware/clock_bars.py@9227ba66de0b0d23ae75766764c4a4c523984b4a
 
 
-# BEGIN commons-lib/hardware/clock_cases.py@72dc7403401e44429b05bf83a2b53fbdaee8d38e
+# BEGIN commons-lib/hardware/clock_cases.py@82288a7e6e2c8562eb8b33a64ce6ace7c338ca21
 # SPDX-License-Identifier: CERN-OHL-W-2.0
 # SPDX-FileCopyrightText: 2026 madfam-org
 # requires: clock_bars
@@ -271,11 +271,16 @@ def hinge_low(x, y, radius, z):
     return cq.Workplane("XY").circle(radius).extrude(2.4 * radius).union(cq.Workplane("XY").circle(0.5 * radius).extrude(4.4 * radius)).translate((x, y, z))
 
 
+def hinge_seat(x, y, radius, z, play):
+    """The room to cut out of the wall behind a hinge, so that the moving half turns and lifts off freely."""
+    return cq.Workplane("XY").circle(radius + play).extrude(4.8 * radius).translate((x, y, z + 2.4 * radius))
+
+
 def hinge_high(x, y, radius, z, play):
     """The moving half, drawn over a `hinge_low` that stands at the same place."""
     body = cq.Workplane("XY").circle(radius).extrude(2.4 * radius).cut(cq.Workplane("XY").circle(0.5 * radius + play).extrude(5.0 * radius, both=True))
     return body.translate((x, y, z + 2.4 * radius + play))
-# END commons-lib/hardware/clock_cases.py@72dc7403401e44429b05bf83a2b53fbdaee8d38e
+# END commons-lib/hardware/clock_cases.py@82288a7e6e2c8562eb8b33a64ce6ace7c338ca21
 
 # Everything is built standing, with z up and the front toward -y, and turned at the end.
 D = dial_side / 2.0
@@ -284,7 +289,7 @@ HW = D + SIDE + board                         # half the hood's width
 TW, BW = trunk_wide / 2.0, base_wide / 2.0
 HOOD = -front - board                         # front face of the hood
 MOUTH = -D - SIDE                             # where the hood stands on the trunk
-ROOF = D + SIDE + board
+ROOF = D + SIDE + 2.0 * board                 # the cornice clears the door
 SHELF = -D - 0.3 * SIDE                       # top of the shelf
 FOOT = MOUTH - trunk_high                     # where the trunk stands in the base
 FLOOR = FOOT - base_high
@@ -334,7 +339,7 @@ def trunk():
     body = body.cut(slab((-TW + board, TW - board), (FACE + board, depth - board), (low - 1.0, SHELF + 1.0)))
     body = body.cut(slab((-INNER, INNER), (HOOD - 2.0 * HW, FACE + 2.0 * board), (SILL, HEAD)))
     for z in (SILL + 2.0 * PIN, HEAD - 8.0 * PIN):
-        body = body.union(hinge_low(TW - PIN, FACE - 0.6 * PIN, PIN, z))
+        body = body.cut(hinge_seat(TW - PIN, FACE - 0.6 * PIN, PIN, z, play)).union(hinge_low(TW - PIN, FACE - 0.6 * PIN, PIN, z))
     return stand(body)
 
 
@@ -373,7 +378,7 @@ def hood():
     middle = (HOOD + depth) / 2.0
     body = body.cut(disc(1.2 * board, 2.0 * board, top - 1.5 * board, 0.0, HOOD + 0.3 * HW + 0.24 * (depth - HOOD)))
     for z in (-D + PIN, D - 6.0 * PIN):
-        body = body.union(hinge_low(HW - PIN, HOOD - 0.6 * PIN, PIN, z))
+        body = body.cut(hinge_seat(HW - PIN, HOOD - 0.6 * PIN, PIN, z, play)).union(hinge_low(HW - PIN, HOOD - 0.6 * PIN, PIN, z))
     return stand(body)
 
 
