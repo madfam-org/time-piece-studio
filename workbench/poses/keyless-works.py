@@ -8,8 +8,7 @@ f, lever, yo, hack = t_key.levers(); lean = t_key.yoke_turn(f, lever, yo, 1.0); 
 spin = lambda a, x=0.0: cq.Location(cq.Vector(x, 0, 0), cq.Vector(1, 0, 0), a)
 def about(p, a): return loc(p[0], p[1], 0, a) * loc(-p[0], -p[1], 0)
 def own(x, a): return loc(x, 0, 0, a) * loc(-x, 0, 0)
-XC = 0.62 * f["WIND_LONG"] - f["module"] * f["crown_wheel_teeth"] / 2
-XS = f["LEFT"] - f["END"] - 0.35 * f["module"] - f["wheel_tip"](f["setting_wheel_teeth"], f["sliding_teeth"])
+XC, XS = f["CROWN_X"], f["SETTING_X"]
 def pose(t):
     i = round(t * STEPS) % STEPS; out = i >= STEPS // 2; a = 5.0 * (i % 8)
     at = {n: loc() for n in N}

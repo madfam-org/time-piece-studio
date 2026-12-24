@@ -6,7 +6,7 @@ BENEFIT = ("The plate is where most first clocks fail. Change a wheel here and i
 TAGS = ["movement-plate", "bridge", "balance-cock", "pillar", "going-train", "clock", "watch"]
 MODES = """
 main_plate | Main plate | Platina | #c9ccd1 | Round, for a watch: barrel, four wheels, lever and balance | Redonda, para reloj de pulso: barrilete, cuatro ruedas, áncora y volante
-train_bridge | Train bridge | Puente de rodaje | #b4bac2 | Holds the upper pivots of barrel and train | Sostiene los pivotes de arriba del barrilete y el rodaje
+train_bridge | Train bridge | Puente de rodaje | #b4bac2 | Holds the upper pivots, from the barrel to the escape wheel | Sostiene los pivotes de arriba, del barrilete a la rueda de escape
 balance_cock | Balance cock | Puente de volante | #a9b0b8 | One foot, one arm, one jewel: the balance hangs under it | Un pie, un brazo, un rubí: debajo cuelga el volante
 lever_bridge | Lever bridge | Puente de áncora | #9aa2ab | The small bridge over the lever | El puente pequeño sobre el áncora
 clock_plate | Clock plate | Platina de reloj de péndulo | #d8b866 | Upright, for a clock: great wheel at the bottom, escape wheel at the top | Vertical, para reloj de péndulo: la rueda mayor abajo, la de escape arriba
@@ -181,14 +181,14 @@ def foot_block(foot):
 
 def train_bridge():
     web = 1.2 * WIDE
-    paths = [(FEET[0], BARREL), (BARREL, CENTRE), (CENTRE, THIRD), (THIRD, FEET[1]), (THIRD, FOURTH), (FOURTH, FEET[2])]
-    body = disc(1.5 * WIDE, bridge, ROOM, *BARREL)
+    paths = [(FEET[0], BARREL), (BARREL, CENTRE), (CENTRE, THIRD), (THIRD, FEET[1]), (THIRD, FOURTH), (FOURTH, FEET[2]), (FOURTH, ESCAPE)]
+    body = disc(1.5 * WIDE, bridge, ROOM, *BARREL).union(disc(jewel_dia + 1.1 * WIDE, bridge, ROOM, *ESCAPE))
     for a, b in paths:
         body = body.union(capsule(a, b, web, bridge, ROOM))
     for foot in FEET:
         body = body.union(foot_block(foot))
         body = pierced(body, [beside(foot, -1.0), beside(foot, 1.0)], screw_dia)
-    return drill(pierced(body, HOLES, pivot_dia), 2.2 * pivot_dia, *BARREL)
+    return drill(drill(pierced(body, HOLES, pivot_dia), 2.2 * pivot_dia, *BARREL), jewel_dia, *ESCAPE)
 
 
 def balance_cock():

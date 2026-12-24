@@ -117,7 +117,7 @@ def winding_pinion():
 def sliding_pinion():
     body = turned([(0.0, 0.0), (0.92 * SLIDE_R, 0.0), (SLIDE_R, 0.08 * SLIDE_R), (SLIDE_R, 2.5 * module), (WAIST, 2.5 * module), (WAIST, 2.5 * module + GROOVE), (SLIDE_R, 2.5 * module + GROOVE), (SLIDE_R, BODY), (0.0, BODY)])
     body = body.union(face_saw(SLANTS, 0.45 * SLIDE_R, SLIDE_R, STEP, BODY, 0.1 * module, 1, 0.4))
-    inner = crown_teeth(sliding_teeth, 0.62 * SLIDE_R, SLIDE_R + 0.7 * module, END, 1.15 * module, 0.0, 0.4)
+    inner = crown_teeth(sliding_teeth, 0.62 * SLIDE_R, SLIDE_R + 0.7 * module, END, module, 0.0, 0.4)
     collar = disc(2.0 * SLIDE_R + 1.4 * module, 1.2 * module, 0.0)
     body = body.union(collar).union(inner.rotate((0, 0, 0), (1, 0, 0), 180))
     side = SQUARE + play
@@ -125,25 +125,32 @@ def sliding_pinion():
     return along_x(body, LEFT)
 
 
-def plate_wheel(count, partner, x, z, first):
-    body = drill(flat(clock_wheel_outline(count, module, partner), plate), 0.24 * module * count)
+def blunt_outline(count):
+    """A wheel that meets a pinion at a right angle: straight, slim teeth, as crown wheels have."""
+    pitch, out = module * count / 2.0, []
+    for k in range(count):
+        for along, beyond in ((-0.6, -1.3), (-0.6, 0.0), (-0.2, 0.85), (0.2, 0.85), (0.6, 0.0), (0.6, -1.3)):
+            out += turn([(pitch + beyond * module, along * module)], 360.0 * k / count)
+    return out
+
+
+CROWN_X = 1.2 * module - module * crown_wheel_teeth / 2.0           # the wheel's rim ends where the winding pinion begins
+SETTING_X = LEFT - END - slide + 1.2 * module - module * setting_wheel_teeth / 2.0    # room for the teeth when they are in
+
+
+def plate_wheel(count, x, z, first):
+    body = drill(flat(blunt_outline(count), plate), 0.24 * module * count)
     return body.rotate((0, 0, 0), (0, 0, 1), first).translate((x, 0, z))
 
 
 def crown_wheel():
     """Over the winding pinion, its axis toward the middle of the watch."""
-    x = 0.62 * WIND_LONG - module * crown_wheel_teeth / 2.0
-    return plate_wheel(crown_wheel_teeth, winding_teeth, x, WIND_R - 0.1 * plate, 180.0 / crown_wheel_teeth if winding_teeth % 2 == 0 else 0.0)
+    return plate_wheel(crown_wheel_teeth, CROWN_X, WIND_R - 0.1 * plate, 180.0 / crown_wheel_teeth if winding_teeth % 2 == 0 else 0.0)
 
 
 def setting_wheel():
     """Under the inner end of the sliding pinion, out of its reach until the crown is pulled."""
-    x = LEFT - END - 0.35 * module - wheel_tip(setting_wheel_teeth, sliding_teeth)
-    return plate_wheel(setting_wheel_teeth, sliding_teeth, x, -SLIDE_R - 0.1 * module - plate / 2.0, 180.0 / setting_wheel_teeth)
-
-
-def wheel_tip(count, partner):
-    return max(math.hypot(x, y) for x, y in clock_wheel_outline(count, module, partner))
+    return plate_wheel(setting_wheel_teeth, SETTING_X, -SLIDE_R - 0.1 * module - plate / 2.0, 180.0 / setting_wheel_teeth)
 
 
 # The levers, in the plane under the stem.

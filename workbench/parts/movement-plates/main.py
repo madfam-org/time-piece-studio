@@ -11,7 +11,7 @@ of the wheels it must keep in mesh.
 
 Parts:
   - main_plate: round, for a watch: barrel, four wheels, lever and balance
-  - train_bridge: holds the upper pivots of barrel and train
+  - train_bridge: holds the upper pivots, from the barrel to the escape wheel
   - balance_cock: one foot, one arm, one jewel: the balance hangs under it
   - lever_bridge: the small bridge over the lever
   - clock_plate: upright, for a clock: great wheel at the bottom, escape wheel at the top
@@ -457,14 +457,14 @@ def foot_block(foot):
 
 def train_bridge():
     web = 1.2 * WIDE
-    paths = [(FEET[0], BARREL), (BARREL, CENTRE), (CENTRE, THIRD), (THIRD, FEET[1]), (THIRD, FOURTH), (FOURTH, FEET[2])]
-    body = disc(1.5 * WIDE, bridge, ROOM, *BARREL)
+    paths = [(FEET[0], BARREL), (BARREL, CENTRE), (CENTRE, THIRD), (THIRD, FEET[1]), (THIRD, FOURTH), (FOURTH, FEET[2]), (FOURTH, ESCAPE)]
+    body = disc(1.5 * WIDE, bridge, ROOM, *BARREL).union(disc(jewel_dia + 1.1 * WIDE, bridge, ROOM, *ESCAPE))
     for a, b in paths:
         body = body.union(capsule(a, b, web, bridge, ROOM))
     for foot in FEET:
         body = body.union(foot_block(foot))
         body = pierced(body, [beside(foot, -1.0), beside(foot, 1.0)], screw_dia)
-    return drill(pierced(body, HOLES, pivot_dia), 2.2 * pivot_dia, *BARREL)
+    return drill(drill(pierced(body, HOLES, pivot_dia), 2.2 * pivot_dia, *BARREL), jewel_dia, *ESCAPE)
 
 
 def balance_cock():

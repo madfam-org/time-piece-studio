@@ -7,7 +7,7 @@ What holds a movement together and every arbor at its true distance from the nex
 | Mode | What it is |
 | --- | --- |
 | `main_plate` | Round, for a watch: barrel, four wheels, lever and balance |
-| `train_bridge` | Holds the upper pivots of barrel and train |
+| `train_bridge` | Holds the upper pivots, from the barrel to the escape wheel |
 | `balance_cock` | One foot, one arm, one jewel: the balance hangs under it |
 | `lever_bridge` | The small bridge over the lever |
 | `clock_plate` | Upright, for a clock: great wheel at the bottom, escape wheel at the top |
@@ -65,7 +65,7 @@ Lo que mantiene unida una máquina y a cada eje a su distancia exacta del siguie
 | Modo | Qué es |
 | --- | --- |
 | `main_plate` | Redonda, para reloj de pulso: barrilete, cuatro ruedas, áncora y volante |
-| `train_bridge` | Sostiene los pivotes de arriba del barrilete y el rodaje |
+| `train_bridge` | Sostiene los pivotes de arriba, del barrilete a la rueda de escape |
 | `balance_cock` | Un pie, un brazo, un rubí: debajo cuelga el volante |
 | `lever_bridge` | El puente pequeño sobre el áncora |
 | `clock_plate` | Vertical, para reloj de péndulo: la rueda mayor abajo, la de escape arriba |

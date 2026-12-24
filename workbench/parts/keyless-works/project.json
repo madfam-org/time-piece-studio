@@ -438,6 +438,7 @@
       "unit": "mm",
       "visible_in_modes": [
         "stem",
+        "setting_wheel",
         "setting_lever"
       ]
     },
