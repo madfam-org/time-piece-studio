@@ -6,7 +6,7 @@ import { DEAD_BEAT_ADDRESS } from '../src/mechanism-page.ts'
 
 const ES = DEAD_BEAT_ADDRESS.es
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
-const nothing = Object.fromEntries(['teeth', 'wheelThickness', 'anchorThickness', 'bore', 'centreDistance', 'leastSwing', 'secondsPerTurn'].map((k) => [k, ''])) as Parameters<typeof DEAD_BEAT_WORDS.es>[0]
+const nothing = Object.fromEntries(['teeth', 'wheelThickness', 'anchorThickness', 'bore', 'centreDistance', 'leastSwing', 'secondsPerTurn'].map((k) => [k, ''])) as unknown as Parameters<typeof DEAD_BEAT_WORDS.es>[0]
 const words = DEAD_BEAT_WORDS.es(nothing)
 const moment = (page: Page) => page.locator('.moment b')
 const count = (page: Page) => page.locator('.turn input').evaluate((range) => Number((range as HTMLInputElement).value))

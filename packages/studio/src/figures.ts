@@ -83,7 +83,7 @@ export function assembly(law: DeadBeat, words: { readonly label: string; readonl
   const moment = law.at((law.spans[0].from + law.spans[0].to) / 2)
   const d = law.centreDistance
   const cross = (y: number): Html => html`<path class="axis" d="M-9 ${mm(y)}H9M0 ${mm(y - 9)}V${mm(y + 9)}"/>`
-  return html`<svg class="assembly" viewBox="-45 -76 124 122" role="img" aria-label="${words.label}">${pairAt(law, { ...moment, anchor: 0 })}
+  return html`<svg class="assembly" viewBox="-45 -76 142 122" role="img" aria-label="${words.label}">${pairAt(law, { ...moment, anchor: 0 })}
 ${cross(0)}${cross(-d)}
 <path class="extension" d="M10 0H56M10 ${mm(-d)}H56"/><path class="dimension" d="M52 0V${mm(-d)}M52 0l-1.6 -5h3.2zM52 ${mm(-d)}l-1.6 5h3.2z"/>
 <text x="56" y="${mm(-d / 2 + 1.5)}">${words.distance}</text><text class="note" x="56" y="6">${words.holes}</text></svg>`

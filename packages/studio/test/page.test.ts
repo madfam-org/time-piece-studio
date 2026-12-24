@@ -66,7 +66,7 @@ for (const language of LANGUAGES) {
   test(`${language}: the page says that nobody has made the parts, and lists what is missing`, () => {
     const text = page(language)
     assert.match(text, language === 'es' ? /Nadie ha hecho todavía estas piezas/ : /Nobody has made these parts yet/)
-    for (const { slice, page: own, name } of Object.values(MECHANISMS) as { slice: number; page?: string; name: Record<string, string> }[]) {
+    for (const { slice, page: own, name } of Object.values(MECHANISMS) as unknown as { slice: number; page?: string; name: Record<string, string> }[]) {
       assert.equal(text.includes(`<li>${name[language]}</li>`), slice === 1 && own === undefined, name[language])
     }
   })

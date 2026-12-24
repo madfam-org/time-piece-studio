@@ -65,7 +65,7 @@ export async function solidView(place: HTMLElement, law: DeadBeat, still: () => 
     asked = 0
     // The pair is 92 mm wide and 112 mm high: stand far enough back for both.
     const half = Math.tan(MathUtils.degToRad(camera.fov / 2))
-    const distance = Math.max(60 / half, 50 / (half * camera.aspect)) + 10
+    const distance = Math.max(58 / half, 49 / (half * camera.aspect)) + 10
     camera.position.copy(eye).multiplyScalar(distance)
     camera.lookAt(0, 0, 0)
     anchor.position.z = -0.5 + gap

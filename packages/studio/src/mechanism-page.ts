@@ -85,20 +85,20 @@ ${outlines({ wheel, anchor })}
 <section class="kit">
 <header><span class="studio" lang="en">Time Piece Studio</span><a href="${DEAD_BEAT_ADDRESS[other]}" hreflang="${other}" lang="${other}">${words.otherLanguage}</a></header>
 <div class="title"><h1>${words.title}</h1><p>${words.lead}</p></div>
-<div class="sprue">${frame({ wheel, anchor }, [{ name: wheel.name[language], href: anchorOf('escape-wheel') }, { name: anchor.name[language], href: anchorOf('escapement-pallets') }], words.frame)}</div>
 <div class="stage" data-numbers="${JSON.stringify(partsOfTheLaw(pack))}" data-seconds="${2 * SECONDS_EACH_WAY}">
 <div class="view">${mechanism(law, law.at(0), words.still)}</div>
 <div class="bench" hidden>
+<p class="hint">${c.hint}</p>
 <p class="moment"><b></b><span></span></p>
 <div class="turn"><button type="button" class="step" data-step="-1" aria-label="${c.back}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 <input type="range" min="0" max="1" step="0.005" value="0" aria-label="${c.turn}">
 <button type="button" class="step" data-step="1" aria-label="${c.forward}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <div class="more"><button type="button" class="run" data-run="${c.run}" data-stop="${c.stop}">${c.run}</button>
 <fieldset class="views" hidden><legend>${c.view}</legend>${(['angle', 'front', 'apart'] as const).map((view) => html`<label><input type="radio" name="view" value="${view}"${view === 'angle' ? html` checked` : null}><span>${c[view]}</span></label>`)}</fieldset></div>
-<p class="hint">${c.hint}</p>
 </div>
 <a class="take" href="#parts">${words.take}</a>
 </div>
+<div class="sprue">${frame({ wheel, anchor }, [{ name: wheel.name[language], href: anchorOf('escape-wheel') }, { name: anchor.name[language], href: anchorOf('escapement-pallets') }], words.frame)}</div>
 </section>
 
 <section class="sheet" aria-labelledby="beat"><h2 id="beat">${words.beatHeading}</h2><p class="intro">${words.beatIntro}</p>
