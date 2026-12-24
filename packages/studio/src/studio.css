@@ -13,7 +13,6 @@
   --tint: #e3ebff;
   --touch: #ff5a36;
   --edge: clamp(1.25rem, 4vw, 3.75rem);
-  --out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
   font: 400 1.125rem/1.5 Gabarito, "Trebuchet MS", sans-serif;
   accent-color: var(--plastic);
@@ -67,7 +66,7 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.
 .frame a:focus-visible .cell { stroke: #fff; stroke-width: 1.2; }
 /* A part's number is an outline at rest and solid while the part acts. */
 .tag rect { fill: transparent; stroke: var(--plastic); stroke-width: 1.2; }
-.tag text { fill: var(--plastic); font-weight: 800; font-size: 7.4px; }
+.tag text { fill: #fff; font-weight: 800; font-size: 7.4px; }
 .frame .name { fill: #fff; font-size: 5.4px; font-weight: 800; }
 .acts .tag rect { fill: var(--plastic); }
 .acts .tag text { fill: var(--deep); }
@@ -92,7 +91,7 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.
 /* Each part's name in the corner nearest to it, as a kit's drawing has them. */
 .callouts { position: absolute; inset: 0; padding: 0; list-style: none; pointer-events: none; font-weight: 600; line-height: 1.15; }
 .callouts li { position: absolute; max-width: 5.5rem; }
-.callouts b { display: grid; place-items: center; width: 2.1rem; height: 1.8rem; margin-bottom: 0.3rem; border: 2px solid var(--plastic); border-radius: 0.45rem; color: var(--plastic); font-weight: 800; line-height: 1; transition: background 160ms; }
+.callouts b { display: grid; place-items: center; width: 2.1rem; height: 1.8rem; margin-bottom: 0.3rem; border: 2px solid var(--plastic); border-radius: 0.45rem; font-weight: 800; line-height: 1; transition: background 160ms; }
 .callouts .acts b { background: var(--plastic); color: var(--deep); }
 .callouts [data-part="anchor"] { left: 0; top: 0; }
 .callouts [data-part="wheel"] { right: 0; bottom: 0; }
@@ -107,6 +106,8 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.
 .apart [data-part="anchor"] b { margin-left: auto; }
 .apart [data-part="wheel"] { left: 58%; right: auto; text-align: left; }
 .apart [data-part="wheel"] b { margin-left: 0; }
+/* A dark control's own colour is lost on the stage's blue, so the ring is white whatever the control's text is. */
+.stage :focus-visible { outline-color: #fff; }
 .bench { display: grid; gap: 0.75rem; }
 .moment { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.25rem 0.75rem; }
 .moment b { font-size: 1.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; }
@@ -220,6 +221,11 @@ footer { display: grid; gap: 0.5rem; padding: 2.5rem var(--edge) 3rem; backgroun
   .box ul { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 32rem) {
+  /* The frame shrinks with the screen: its numbers and names grow in it, so that they stay readable. */
+  .frame .tag rect, .frame .tag text { transform: scale(1.4); }
+  .frame .name { font-size: 7.2px; }
+  .ruler text { font-size: 6.8px; }
+  .callout text { font-size: 2.2px; }
   .stages { gap: 1.75rem 1rem; }
   .stages h3 { font-size: 1.1875rem; }
   .moment b { font-size: 1.375rem; }

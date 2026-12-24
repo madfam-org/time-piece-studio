@@ -56,7 +56,7 @@ export const tag = (x: number, y: number, number: number): Html =>
 export function frame({ wheel, anchor }: Pair, [first, second]: readonly [Tagged, Tagged], ruler: string): Html {
   const [wx, wy] = [51, 52]
   const [ax, ay] = [141, 20]
-  // A gate runs from the frame to a tooth's tip, or to the lowest point of each pallet.
+  // A gate runs from the frame to a tooth's tip, or to the lowest point of each pallet. The wheel's lowest gate stands clear of its name.
   const tips = points(wheel.outline).filter(([x, y]) => Math.hypot(x, y) > wheel.size[0] / 2 - 0.1)
   const near = (angle: number): [number, number] => {
     const [ux, uy] = [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)]
@@ -67,22 +67,21 @@ export function frame({ wheel, anchor }: Pair, [first, second]: readonly [Tagged
     const [x, y] = points(anchor.outline).filter(([px]) => px * side > 0).reduce((best, at) => (at[1] > best[1] ? at : best))
     return [x + ax, y + ay - 0.4]
   }
-  const [top, bottom, left, right] = [near(-90), near(90), near(180), near(0)]
+  const [top, bottom, left, right] = [near(-90), near(50), near(180), near(0)]
   const [entry, exit] = [lowest(-1), lowest(1)]
   const gates = [
-    `M${mm(top[0])} 2V${mm(top[1])}`, `M${mm(bottom[0])} 102V${mm(bottom[1])}`,
+    `M${mm(top[0])} 2V${mm(top[1])}`, `M${mm(bottom[0])} 110V${mm(bottom[1])}`,
     `M2 ${mm(left[1])}H${mm(left[0])}`, `M99 ${mm(right[1])}H${mm(right[0])}`,
     `M${ax} 2V${ay - 8.6}`, `M${mm(entry[0])} 66V${mm(entry[1])}`, `M${mm(exit[0])} 66V${mm(exit[1])}`,
   ].join('')
-  const [wheelName, anchorName] = [first.name.split(/ (.*)/).slice(0, 2), second.name]
-  const marks = Array.from({ length: 51 }, (_, i) => `M${116 + i} 80v${i % 10 === 0 ? 8 : i % 5 === 0 ? 5.5 : 3.5}`).join('')
+  const marks = Array.from({ length: 51 }, (_, i) => `M${116 + i} 84v${i % 10 === 0 ? 8 : i % 5 === 0 ? 5.5 : 3.5}`).join('')
   // The gates come last, so that a cell that lights up does not hide them.
-  return html`<svg class="frame" viewBox="0 0 184 104" role="group" aria-label="${ruler}">
-<path class="runner" d="M99 2V102M99 66H182"/><rect class="runner" x="2" y="2" width="180" height="100" rx="7"/>
-<a href="${first.href}" data-part="wheel"><rect class="cell" x="4" y="4" width="93" height="96" rx="5"/><use href="#o-wheel" x="${wx}" y="${wy}"/>${tag(14, 13, 1)}${wheelName.map((line, i): Part => html`<text class="name" x="8" y="${89.5 + i * 6}">${line} </text>`)}</a>
-<a href="${second.href}" data-part="anchor"><rect class="cell" x="101" y="4" width="79" height="60" rx="5"/><use href="#o-anchor" x="${ax}" y="${ay}"/>${tag(111, 13, 2)}<text class="name" x="${ax}" y="54" text-anchor="middle">${anchorName}</text></a>
+  return html`<svg class="frame" viewBox="0 0 184 112" role="group" aria-label="${ruler}">
+<path class="runner" d="M99 2V110M99 66H182"/><rect class="runner" x="2" y="2" width="180" height="108" rx="7"/>
+<a href="${first.href}" data-part="wheel"><rect class="cell" x="4" y="4" width="93" height="104" rx="5"/><use href="#o-wheel" x="${wx}" y="${wy}"/>${tag(14, 13, 1)}<text class="name" x="8" y="104">${first.name}</text></a>
+<a href="${second.href}" data-part="anchor"><rect class="cell" x="101" y="4" width="79" height="60" rx="5"/><use href="#o-anchor" x="${ax}" y="${ay}"/>${tag(111, 13, 2)}<text class="name" x="${ax}" y="54" text-anchor="middle">${second.name}</text></a>
 <path class="gate" d="${gates}"/>
-<g class="ruler" aria-hidden="true"><path d="${marks}"/>${[0, 10, 20, 30, 40, 50].map((at): Part => html`<text x="${116 + at}" y="95" text-anchor="middle">${at}</text>`)}<text x="116" y="76">mm</text></g></svg>`
+<g class="ruler" aria-hidden="true"><path d="${marks}"/>${[0, 10, 20, 30, 40, 50].map((at): Part => html`<text x="${116 + at}" y="99" text-anchor="middle">${at}</text>`)}<text x="116" y="80">mm</text></g></svg>`
 }
 
 /** The sheet's drawing: where to drill, and what turns in each hole. The pair stands as it does at one real moment. */

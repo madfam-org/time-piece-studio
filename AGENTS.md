@@ -51,7 +51,8 @@ CI runs all but `serve`, and a secret scan over the whole history.
   Commons' own proof uses, with the commit it came from. Change a law only together with that proof.
 - **The parts' files are built, never edited.** `scripts/build-parts.py` writes `packages/studio/assets/parts` from one
   clean checkout of the Commons, with its commit and the digest of every file. The build refuses a file that differs.
-- **How a page looks is decided** in `packages/studio/.impeccable/surfaces`: read it before you change a pixel.
+- **How a page looks is decided** in [`DESIGN.md`](DESIGN.md), and why in `packages/studio/.impeccable/surfaces`: read both before
+  you change a pixel. `DESIGN.md` also says how to make the next mechanism's page.
 - **A page works with no script and no 3D.** The drawing is on the page; the solid takes its place where it can.
 - **Archetypes only.** Never model, draw or present a particular commercial watch, a logo, a wordmark or a dial
   signature. A maker's name appears only in history, with its source. No manufacturer's photograph or manual.

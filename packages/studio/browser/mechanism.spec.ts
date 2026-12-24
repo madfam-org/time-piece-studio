@@ -38,6 +38,32 @@ test('the frame leads to each part by its number and its name', async ({ page })
   await expect(page.getByRole('link', { name: '2 Áncora' })).toHaveAttribute('href', '#escapement-pallets')
 })
 
+test('the keyboard reaches every control of the stage, and its ring can be seen', async ({ page }) => {
+  await page.goto(ES)
+  await solid(page)
+  await page.getByRole('link', { name: 'English' }).focus()
+  const rings: string[] = []
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab')
+    rings.push(await page.evaluate(() => {
+      const at = document.activeElement
+      const drawn = at?.matches('.views input') ? at.nextElementSibling : at
+      if (!at || !drawn || !at.closest('.stage')) return `outside: ${at?.outerHTML.slice(0, 60)}`
+      const { outlineColor, outlineStyle, outlineWidth } = getComputedStyle(drawn)
+      return `${outlineWidth} ${outlineStyle} ${outlineColor}`
+    }))
+  }
+  expect(rings).toEqual(Array.from({ length: 6 }, () => '3px solid rgb(255, 255, 255)'))
+})
+
+test('every word inside a drawing is large enough to read', async ({ page }) => {
+  await page.goto(ES)
+  const small = await page.locator('svg text').evaluateAll((all) => all
+    .map((text) => ({ text: text.textContent?.trim(), px: Number.parseFloat(getComputedStyle(text).fontSize) * ((text as SVGTextElement).getScreenCTM()?.a ?? 0) }))
+    .filter(({ px }) => px < 12))
+  expect(small).toEqual([])
+})
+
 test('nothing is wider than the screen, and every control is big enough for a finger', async ({ page }) => {
   await page.goto(ES)
   await solid(page)
