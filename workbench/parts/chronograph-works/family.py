@@ -17,6 +17,7 @@ Parts:
   - column_wheel: six columns on a wheel of twelve points, or a cam with three lobes
   - column_jumper: holds it at every step
   - push_lever: the button pushes its end
+  - flyback_slide: one press lifts the clutch and then the hammer, so the hand jumps to zero and sets off again
   - push_pawl: hangs on that lever and pushes one point
 
 Model frame: millimetres, +z toward the viewer, the seconds wheel's axis at the origin and its
@@ -48,6 +49,7 @@ target_part = str(PARAM(lambda: target_part, "chrono_wheel"))
 wheel_dia = float(PARAM(lambda: wheel_dia, 90))
 teeth = int(PARAM(lambda: teeth, 100))
 minutes = int(PARAM(lambda: minutes, 30))
+flyback = int(PARAM(lambda: flyback, 0))
 cam_type = int(PARAM(lambda: cam_type, 0))
 thickness = float(PARAM(lambda: thickness, 3))
 gap = float(PARAM(lambda: gap, 0.6))
@@ -139,6 +141,15 @@ PAWL = 0.7 * R
 PIN = 0.6 * R                                 # from the button lever's post to the pawl's
 
 
+# Flyback: a slide that goes up; each shelf lies under the place its lever takes while the hand runs
+PEG = (1.78 * R, 1.5 * R)                     # on the clutch lever, drawn at zero
+PEG_LOW = swing(PEG, DRIVE, -CLUTCH)
+HAMMER_END = spot(HAMMER, 0.6 * R, -8.0)
+END_LOW = swing(HAMMER_END, HAMMER, -STRIKE)
+FREE = 0.012 * R
+LIFT = PEG[1] - PEG_LOW[1] + 2.0 * FREE       # the slide's way before it meets the hammer
+
+
 def fine_wheel(count, z=0.0):
     r = count * PITCH / (2.0 * math.pi)
     return flat(star_outline(count, r, r - TOOTH), T, z)
@@ -207,6 +218,8 @@ def clutch_lever():
     z = -LEVEL
     body = rod([DRIVE, JOIN, (1.05 * R, 1.6 * R), spot(CLUTCH_TIP, 0.27 * R, 85.0)], z, ARM)
     body = body.union(disc(2.0 * ARM, T, z, *DRIVE)).union(disc(2.0 * ARM, T, z, *JOIN)).union(beak(CLUTCH_TIP, 85.0, z))
+    if flyback:
+        body = body.union(rod([(1.4 * R, 1.55 * R), PEG], z, ARM)).union(disc(ARM, 2.0 * LEVEL + T, z, *PEG))
     return drill(drill(body, HOLE, *DRIVE), post_dia, *JOIN)
 
 
@@ -224,9 +237,9 @@ def reset_hammer():
     aim = -65.0 + STRIKE
     face = cq.Workplane("XY").box(APART + 0.36 * R, 0.13 * R, T, centered=(False, False, False)).translate((-APART - 0.18 * R, LOW + 0.02, z))
     body = face.union(rod([(0.1 * R, LOW + 0.066 * R), HAMMER], z, 1.2 * ARM)).union(disc(2.0 * ARM, T, z, *HAMMER))
-    body = body.union(rod([HAMMER, spot(HAMMER_TIP, 0.27 * R, aim)], z, ARM)).union(beak(HAMMER_TIP, aim, z))
-    end = spot(HAMMER, 0.6 * R, -8.0)
-    body = body.union(rod([HAMMER, end], z, ARM)).union(disc(1.6 * ARM, T, z, *end))
+    if not flyback:
+        body = body.union(rod([HAMMER, spot(HAMMER_TIP, 0.27 * R, aim)], z, ARM)).union(beak(HAMMER_TIP, aim, z))
+    body = body.union(rod([HAMMER, HAMMER_END], z, ARM)).union(disc(1.6 * ARM, T, z, *HAMMER_END))
     return drill(body, HOLE, *HAMMER)
 
 
@@ -241,14 +254,15 @@ def column_wheel():
             foot = foot.union(capsule((0.0, 0.0), (0.66 * R * math.cos(math.radians(a)), 0.66 * R * math.sin(math.radians(a))), 1.1 * ARM, T, low))
     else:
         foot = flat(repeat([polar(FOOT_ROOT, 0.0), SLOPE, polar(FOOT_TIP - 0.015 * R, 32.4)], 12), T, low).rotate((0, 0, 0), (0, 0, 1), TURNED)
-    body = foot.union(disc(2.0 * hub, 3.0 * LEVEL, low + 0.5 * T + G)).union(disc(2.0 * hub, T, LEVEL))
+    rise = low + 0.7 * T
+    body = foot.union(disc(2.0 * hub, LEVEL + T - rise, rise))
     if cam_type:
         for a, z in ((85.0, -LEVEL), (205.0, 0.0), (-35.0, LEVEL)):
             body = body.union(sector(0.8 * hub, RC, a - HALF_COLUMN, a + HALF_COLUMN, T, z))
     else:
         for k in range(6):
             a = 85.0 + 60.0 * k
-            body = body.union(sector(0.8 * hub, RC, a - HALF_COLUMN, a + HALF_COLUMN, 3.0 * LEVEL + 0.5 * T - G, low + 0.5 * T + G))
+            body = body.union(sector(0.8 * hub, RC, a - HALF_COLUMN, a + HALF_COLUMN, LEVEL + T - rise, rise))
     return drill(body, HOLE).translate((SWITCH[0], SWITCH[1], 0))
 
 
@@ -263,6 +277,19 @@ AIM = PUSH_AT + 84.0
 PAWL_TIP = spot(SWITCH, 0.435 * R, PUSH_AT + 2.2)
 PAWL_PIN = spot(PAWL_TIP, PAWL, AIM)
 BUTTON = spot(PAWL_PIN, PIN, 120.0)           # the button lever's post
+
+
+def flyback_slide():
+    """At rest, just under the peg and further under the hammer; two posts guide it up."""
+    z, wide = LEVEL, 0.16 * R
+    left, right = 2.14 * R, 2.14 * R + wide
+    high, low = PEG_LOW[1] - 0.5 * ARM - FREE, END_LOW[1] - 0.8 * ARM - LIFT
+    bar = lambda x0, x1, y0, y1: cq.Workplane("XY").box(x1 - x0, y1 - y0, T, centered=(False, False, False)).translate((x0, y0, z))
+    body = bar(left, right, low - 0.5 * R, high).union(bar(PEG[0] - 0.12 * R, right, high - 0.09 * R, high)).union(bar(END_LOW[0] - 0.12 * R, right, low - 0.09 * R, low))
+    for y in (low + 0.12 * R, high - 0.62 * R):
+        slot = capsule(((left + right) / 2.0, y), ((left + right) / 2.0, y + 0.45 * R), HOLE, T + 2.0, z - 1.0)
+        body = body.cut(slot)
+    return body
 
 
 def push_lever():
@@ -285,5 +312,5 @@ def push_pawl():
     return drill(body, HOLE, *PAWL_PIN)
 
 
-MAKERS = {"chrono_wheel": chrono_wheel, "minute_wheel": minute_wheel, "minute_jumper": minute_jumper, "clutch_wheel": clutch_wheel, "clutch_lever": clutch_lever, "brake_lever": brake_lever, "reset_hammer": reset_hammer, "column_wheel": column_wheel, "column_jumper": column_jumper, "push_lever": push_lever, "push_pawl": push_pawl}
+MAKERS = {"chrono_wheel": chrono_wheel, "minute_wheel": minute_wheel, "minute_jumper": minute_jumper, "clutch_wheel": clutch_wheel, "clutch_lever": clutch_lever, "brake_lever": brake_lever, "reset_hammer": reset_hammer, "column_wheel": column_wheel, "column_jumper": column_jumper, "push_lever": push_lever, "flyback_slide": flyback_slide, "push_pawl": push_pawl}
 result = MAKERS.get(target_part, chrono_wheel)()

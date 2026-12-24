@@ -206,6 +206,23 @@
       }
     },
     {
+      "id": "flyback_slide",
+      "label": {
+        "en": "Flyback slide",
+        "es": "Corredera de retorno"
+      },
+      "scad_file": "main.py",
+      "cq_file": "main.py",
+      "parts": [
+        "flyback_slide"
+      ],
+      "estimate": {
+        "base_time": 10,
+        "per_unit": 2,
+        "per_part": 10
+      }
+    },
+    {
       "id": "push_pawl",
       "label": {
         "en": "Pawl",
@@ -315,12 +332,21 @@
       "color": "#6f8f76"
     },
     {
+      "id": "flyback_slide",
+      "label": {
+        "en": "Flyback slide",
+        "es": "Corredera de retorno"
+      },
+      "render_mode": 10,
+      "color": "#c98f5a"
+    },
+    {
       "id": "push_pawl",
       "label": {
         "en": "Pawl",
         "es": "Trinquete"
       },
-      "render_mode": 10,
+      "render_mode": 11,
       "color": "#a86a4a"
     }
   ],
@@ -378,7 +404,8 @@
       "visible_in_modes": [
         "chrono_wheel",
         "clutch_wheel",
-        "clutch_lever"
+        "clutch_lever",
+        "flyback_slide"
       ]
     },
     {
@@ -401,6 +428,27 @@
         "chrono_wheel",
         "minute_wheel",
         "minute_jumper",
+        "reset_hammer"
+      ]
+    },
+    {
+      "id": "flyback",
+      "type": "slider",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "group": "size",
+      "label": {
+        "en": "Flyback",
+        "es": "Retorno al vuelo"
+      },
+      "tooltip": {
+        "en": "1 leaves the columns out of the hammer's way and gives the clutch lever a pin for the slide",
+        "es": "1 quita los pilares del camino del martillo y le pone a la palanca del embrague un perno para la corredera"
+      },
+      "visible_in_modes": [
+        "clutch_lever",
         "reset_hammer"
       ]
     },
@@ -505,6 +553,7 @@
         "reset_hammer",
         "column_wheel",
         "push_lever",
+        "flyback_slide",
         "push_pawl"
       ]
     }
@@ -519,6 +568,17 @@
       },
       "values": {
         "cam_type": 1
+      }
+    },
+    {
+      "id": "flyback",
+      "mode": "flyback_slide",
+      "label": {
+        "en": "Flyback",
+        "es": "Retorno al vuelo"
+      },
+      "values": {
+        "flyback": 1
       }
     },
     {

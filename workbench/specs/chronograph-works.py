@@ -15,6 +15,7 @@ reset_hammer | Hammer | Martillo | #c0504d | One flat face for each heart | Una 
 column_wheel | Column wheel or cam | Rueda de pilares o leva | #4d5b6b | Six columns on a wheel of twelve points, or a cam with three lobes | Seis pilares sobre una rueda de doce puntas, o una leva con tres lóbulos
 column_jumper | Column wheel jumper | Muelle de la rueda de pilares | #9aa7b5 | Holds it at every step | La sujeta en cada paso
 push_lever | Button lever | Palanca del botón | #6f8f76 | The button pushes its end | El botón empuja su punta
+flyback_slide | Flyback slide | Corredera de retorno | #c98f5a | One press lifts the clutch and then the hammer, so the hand jumps to zero and sets off again | Una sola presión levanta el embrague y luego el martillo, así la aguja salta a cero y vuelve a salir
 push_pawl | Pawl | Trinquete | #a86a4a | Hangs on that lever and pushes one point | Cuelga de esa palanca y empuja una punta
 """
 PARAMS = """
@@ -22,6 +23,7 @@ PARAMS = """
 wheel_dia | 90 | 70..200/1 | Seconds wheel | Rueda de los segundos | Its outside; everything else follows it | Su diámetro exterior; lo demás lo sigue
 teeth | 100# | 90..160/1 | Teeth | Dientes | Of the seconds wheel | De la rueda de los segundos
 minutes | 30# | 24..36/6 | Minutes | Minutos | Points of the star | Puntas de la estrella
+flyback | 0# | 0..1/1 | Flyback | Retorno al vuelo | 1 leaves the columns out of the hammer's way and gives the clutch lever a pin for the slide | 1 quita los pilares del camino del martillo y le pone a la palanca del embrague un perno para la corredera
 cam_type | 0# | 0..1/1 | Switch | Mando | 0 column wheel, 1 cam | 0 rueda de pilares, 1 leva
 #make | Making | Fabricación
 thickness | 3 | 1.6..8/0.1 | Thickness | Espesor | Of wheels and levers | De ruedas y palancas
@@ -36,6 +38,7 @@ RULES = """
 """
 PRESETS = """
 cam | column_wheel | With a cam | Con leva | cam_type=1
+flyback | flyback_slide | Flyback | Retorno al vuelo | flyback=1
 bench | chrono_wheel | Workbench size | Tamaño de banco | wheel_dia=160, teeth=120, thickness=5, gap=1, post_dia=5, play=0.3
 """
 IFACES = """
@@ -49,7 +52,7 @@ FRAME = ("millimetres, +z toward the viewer, the seconds wheel's axis at the ori
 FIT = ("""
 Print the clutch wheel twice. The first one goes on the movement and never stops, and the clutch lever swings about its post, so the second one never leaves it.
 
-**Start.** The button turns the switch by one step. A column pushes the hammer off the hearts and the brake off the wheel, and the clutch lever drops into the gap between two columns: its wheel comes into mesh and the hand sets off.
+**Start.** The button turns the switch by one step. A column comes under the hammer, another pushes the brake off the wheel, and the clutch lever drops into the gap between two columns: its wheel comes into mesh and the hand sets off.
 
 **Stop.** One more step. A column lifts the clutch, and the brake drops into a gap.
 
@@ -57,11 +60,13 @@ Print the clutch wheel twice. The first one goes on the movement and never stops
 
 **Columns or cam.** Both give the levers the same orders. The column wheel always turns the same way, and is harder to make. The cam goes to and fro, one ear for each direction. Set the switch to see either.
 
-**The springs.** Clutch, brake and hammer each need a light spring that pulls them toward the switch. A rubber band will do.
+**Flyback.** Set it, and the second button works while the hand is running. It pushes the slide: the upper shelf lifts the clutch lever by its pin, and only then does the lower shelf reach the hammer. Let go and the hand is off again from zero.
+
+**The springs.** Clutch and brake each need a light spring that pulls them toward the switch, and the hammer needs one that keeps it off the hearts until the button presses it. Rubber bands will do.
 """, """
 Imprime dos veces la rueda del embrague. La primera va en el movimiento y nunca se detiene, y la palanca del embrague gira en su mismo poste, así que la segunda nunca la suelta.
 
-**Arrancar.** El botón gira el mando un paso. Un pilar aparta el martillo de los corazones y el freno de la rueda, y la palanca del embrague cae en el hueco entre dos pilares: su rueda engrana y la aguja sale.
+**Arrancar.** El botón gira el mando un paso. Un pilar se pone bajo el martillo, otro aparta el freno de la rueda, y la palanca del embrague cae en el hueco entre dos pilares: su rueda engrana y la aguja sale.
 
 **Detener.** Un paso más. Un pilar levanta el embrague, y el freno cae en un hueco.
 
@@ -69,7 +74,9 @@ Imprime dos veces la rueda del embrague. La primera va en el movimiento y nunca 
 
 **Pilares o leva.** Los dos dan las mismas órdenes a las palancas. La rueda de pilares gira siempre en el mismo sentido y es más difícil de hacer. La leva va y viene, con una oreja para cada sentido. Cambia el mando para ver una u otra.
 
-**Los resortes.** El embrague, el freno y el martillo necesitan cada uno un resorte suave que los jale hacia el mando. Sirve una liga.
+**Retorno al vuelo.** Actívalo, y el segundo botón funciona mientras la aguja corre. Empuja la corredera: el estante de arriba levanta por su perno la palanca del embrague, y sólo después el estante de abajo alcanza al martillo. Al soltar, la aguja ya va otra vez desde cero.
+
+**Los resortes.** El embrague y el freno necesitan cada uno un resorte suave que los jale hacia el mando, y el martillo uno que lo aparte de los corazones hasta que el botón lo aprieta. Sirven unas ligas.
 """)
 CODE = '''
 R = wheel_dia / 2.0
@@ -155,6 +162,15 @@ PAWL = 0.7 * R
 PIN = 0.6 * R                                 # from the button lever's post to the pawl's
 
 
+# Flyback: a slide that goes up; each shelf lies under the place its lever takes while the hand runs
+PEG = (1.78 * R, 1.5 * R)                     # on the clutch lever, drawn at zero
+PEG_LOW = swing(PEG, DRIVE, -CLUTCH)
+HAMMER_END = spot(HAMMER, 0.6 * R, -8.0)
+END_LOW = swing(HAMMER_END, HAMMER, -STRIKE)
+FREE = 0.012 * R
+LIFT = PEG[1] - PEG_LOW[1] + 2.0 * FREE       # the slide's way before it meets the hammer
+
+
 def fine_wheel(count, z=0.0):
     r = count * PITCH / (2.0 * math.pi)
     return flat(star_outline(count, r, r - TOOTH), T, z)
@@ -223,6 +239,8 @@ def clutch_lever():
     z = -LEVEL
     body = rod([DRIVE, JOIN, (1.05 * R, 1.6 * R), spot(CLUTCH_TIP, 0.27 * R, 85.0)], z, ARM)
     body = body.union(disc(2.0 * ARM, T, z, *DRIVE)).union(disc(2.0 * ARM, T, z, *JOIN)).union(beak(CLUTCH_TIP, 85.0, z))
+    if flyback:
+        body = body.union(rod([(1.4 * R, 1.55 * R), PEG], z, ARM)).union(disc(ARM, 2.0 * LEVEL + T, z, *PEG))
     return drill(drill(body, HOLE, *DRIVE), post_dia, *JOIN)
 
 
@@ -240,9 +258,9 @@ def reset_hammer():
     aim = -65.0 + STRIKE
     face = cq.Workplane("XY").box(APART + 0.36 * R, 0.13 * R, T, centered=(False, False, False)).translate((-APART - 0.18 * R, LOW + 0.02, z))
     body = face.union(rod([(0.1 * R, LOW + 0.066 * R), HAMMER], z, 1.2 * ARM)).union(disc(2.0 * ARM, T, z, *HAMMER))
-    body = body.union(rod([HAMMER, spot(HAMMER_TIP, 0.27 * R, aim)], z, ARM)).union(beak(HAMMER_TIP, aim, z))
-    end = spot(HAMMER, 0.6 * R, -8.0)
-    body = body.union(rod([HAMMER, end], z, ARM)).union(disc(1.6 * ARM, T, z, *end))
+    if not flyback:
+        body = body.union(rod([HAMMER, spot(HAMMER_TIP, 0.27 * R, aim)], z, ARM)).union(beak(HAMMER_TIP, aim, z))
+    body = body.union(rod([HAMMER, HAMMER_END], z, ARM)).union(disc(1.6 * ARM, T, z, *HAMMER_END))
     return drill(body, HOLE, *HAMMER)
 
 
@@ -257,14 +275,15 @@ def column_wheel():
             foot = foot.union(capsule((0.0, 0.0), (0.66 * R * math.cos(math.radians(a)), 0.66 * R * math.sin(math.radians(a))), 1.1 * ARM, T, low))
     else:
         foot = flat(repeat([polar(FOOT_ROOT, 0.0), SLOPE, polar(FOOT_TIP - 0.015 * R, 32.4)], 12), T, low).rotate((0, 0, 0), (0, 0, 1), TURNED)
-    body = foot.union(disc(2.0 * hub, 3.0 * LEVEL, low + 0.5 * T + G)).union(disc(2.0 * hub, T, LEVEL))
+    rise = low + 0.7 * T
+    body = foot.union(disc(2.0 * hub, LEVEL + T - rise, rise))
     if cam_type:
         for a, z in ((85.0, -LEVEL), (205.0, 0.0), (-35.0, LEVEL)):
             body = body.union(sector(0.8 * hub, RC, a - HALF_COLUMN, a + HALF_COLUMN, T, z))
     else:
         for k in range(6):
             a = 85.0 + 60.0 * k
-            body = body.union(sector(0.8 * hub, RC, a - HALF_COLUMN, a + HALF_COLUMN, 3.0 * LEVEL + 0.5 * T - G, low + 0.5 * T + G))
+            body = body.union(sector(0.8 * hub, RC, a - HALF_COLUMN, a + HALF_COLUMN, LEVEL + T - rise, rise))
     return drill(body, HOLE).translate((SWITCH[0], SWITCH[1], 0))
 
 
@@ -279,6 +298,19 @@ AIM = PUSH_AT + 84.0
 PAWL_TIP = spot(SWITCH, 0.435 * R, PUSH_AT + 2.2)
 PAWL_PIN = spot(PAWL_TIP, PAWL, AIM)
 BUTTON = spot(PAWL_PIN, PIN, 120.0)           # the button lever's post
+
+
+def flyback_slide():
+    """At rest, just under the peg and further under the hammer; two posts guide it up."""
+    z, wide = LEVEL, 0.16 * R
+    left, right = 2.14 * R, 2.14 * R + wide
+    high, low = PEG_LOW[1] - 0.5 * ARM - FREE, END_LOW[1] - 0.8 * ARM - LIFT
+    bar = lambda x0, x1, y0, y1: cq.Workplane("XY").box(x1 - x0, y1 - y0, T, centered=(False, False, False)).translate((x0, y0, z))
+    body = bar(left, right, low - 0.5 * R, high).union(bar(PEG[0] - 0.12 * R, right, high - 0.09 * R, high)).union(bar(END_LOW[0] - 0.12 * R, right, low - 0.09 * R, low))
+    for y in (low + 0.12 * R, high - 0.62 * R):
+        slot = capsule(((left + right) / 2.0, y), ((left + right) / 2.0, y + 0.45 * R), HOLE, T + 2.0, z - 1.0)
+        body = body.cut(slot)
+    return body
 
 
 def push_lever():

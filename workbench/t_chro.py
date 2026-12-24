@@ -5,7 +5,7 @@ rot=lambda g,a,o=(0,0): affinity.rotate(g,a,origin=o)
 area=lambda a,b: a.intersection(b).area
 def at_level(s,z): return unary_union([p for p,a,b in s.l if a<z<b])
 def test(v={},draw=None):
-    f=parts(S,v); N=[m for m in ('chrono_wheel','minute_wheel','minute_jumper','clutch_lever','brake_lever','reset_hammer','column_wheel','column_jumper','push_lever','push_pawl')]
+    f=parts(S,v); N=[m for m in ('chrono_wheel','minute_wheel','minute_jumper','clutch_lever','brake_lever','reset_hammer','column_wheel','column_jumper','push_lever','push_pawl')]+(['flyback_slide'] if v.get('flyback') else [])
     at={n:f[n]() for n in N}; T,LV=f['T'],f['LEVEL']; bad=[]
     if f['cam_type']: at.pop('push_pawl')   # cam: no pawl
     drive=f['clutch_wheel'](); D,J=f['DRIVE'],f['JOIN']; n=f['SMALL']; te=f['teeth']; R=f['R']
@@ -40,8 +40,10 @@ def test(v={},draw=None):
     e={k:(path[k][0],path[k][30],path[k][60]) for k in path}
     w=[('clutch_lever',1,0,1),('brake_lever',0,1,0),('reset_hammer',0,1,0)]
     for k,*u in w:
+        if k=='reset_hammer' and f['flyback']: continue
         for x,q in zip(u,e[k]):
             if abs(q-x*top[k])>.6: bad.append(('orders',k,[round(i,2) for i in e[k]],round(top[k],2)))
+    if f['flyback']: lev.pop('reset_hammer'); e.pop('reset_hammer'); 
     # running: everything in place
     run=dict(at); run['column_wheel']=at['column_wheel'].translate((-C[0],-C[1],0)).at(C[0],C[1],-30)
     sp=lambda s,o,a: s.translate((-o[0],-o[1],0)).at(o[0],o[1],a)
@@ -67,8 +69,23 @@ def test(v={},draw=None):
             c2=ch.at(0,0,q*x/24)
             if area(at_level(c2,T/2),at_level(join,T/2))<1e-3: run['chrono_wheel']=c2; break
         run['join']=join
+    if f['flyback']: run['reset_hammer']=sp(at['reset_hammer'],f['HAMMER'],-f['STRIKE'])
     bad+=[('run',)+c for c in clashes(run)]
     if draw: show(run,SCR+draw+'1.png',1300)
+    if f['flyback']:
+        run['reset_hammer']=sp(at['reset_hammer'],f['HAMMER'],-f['STRIKE']); bad+=[('fly',)+c for c in clashes(run)]
+        zz=LV+T/2; sl=at_level(at['flyback_slide'],zz); cl=at_level(at['clutch_lever'],zz); hm=at_level(at['reset_hammer'],zz); ca=-f['CLUTCH']; ha=-f['STRIKE']; met=None; y=0.0; top_=1.02*(f['LIFT']+f['HAMMER_END'][1]-f['END_LOW'][1]+.06*R)
+        while y<top_ and ha<-.05:
+            s_=affinity.translate(sl,0,y)
+            while area(s_,rot(cl,ca,D))>1e-3: ca+=.05
+            while area(s_,rot(hm,ha,f['HAMMER']))>1e-3: ha+=.05
+            if ha>-f['STRIKE']+.01 and met is None: met=math.hypot(*f['swing'](J,D,ca))-R-f['RK']
+            ly=y; y+=.004*R
+        if ha<-.1: bad.append(('flyback short',round(ha,2)))
+        if met is None or met<0: bad.append(('still in mesh',met))
+        end=dict(run,flyback_slide=at['flyback_slide'].translate((0,ly,0)),clutch_lever=sp(at['clutch_lever'],D,ca),reset_hammer=at['reset_hammer'])
+        jj=f['swing'](J,D,ca); end['join']=base.at(jj[0],jj[1],phase(jj,[drive])[1]); bad+=[('flown',)+c for c in clashes({k:q for k,q in end.items() if k!='chrono_wheel'})]
+        if draw: show(end,SCR+draw+'3.png',1300); print('slide goes',round(y/R,3),'R; clutch',round(ca,1))
     # minutes: one turn of the finger moves the star one point
     zz=2*LV+T/2; star=at_level(at['minute_wheel'],zz); fin=at_level(ch,zz).buffer(0); nose=at_level(at['minute_jumper'],zz); M=f['MINUTE']; st=360/f['minutes']
     s=0.0; blade=nose
@@ -140,7 +157,7 @@ def story(v={}):
     for l in [i*.5 for i in range(60)]:
         while True:
             w=rot(foot,s,C); q=next((an+.2*i for i in range(9) if area(w,place(l,an+.2*i))<1e-3),None)
-            if q is not None: an=q; break
+            if q is not None: an=q+.05; break
             s-=.2
         while area(rot(foot,s,C),place(l,an-.2))<1e-3 and an>-25: an-=.2
         push.append((l,an,s))
@@ -154,6 +171,7 @@ def story(v={}):
         for i in range(8):
             l,an,s=push[round(i*(len(push)-1)/7)]; s-=15.0*part
             f_=follow(s)
+            if part: f_['reset_hammer']=about(H,-f['STRIKE'])
             if part: k=f_['clutch_lever'][3]+f['CLUTCH']; o=f['swing'](K,D,k); here=dict(join=(*o,0,phase(base,o,put(base,D,dv),360/n,kk)),chrono_wheel=about((0,0),cc))
             else: k=f_['clutch_lever'][3]; o=f['swing'](J,D,k); here=dict(join=(*o,0,phase(base,o,put(base,D,0),360/n,jk)),chrono_wheel=about((0,0),cc if k<-.9*f['CLUTCH'] else 0))
             out.append(dict(f_,column_wheel=about(C,s),drive=(*D,0,dv),minute_wheel=home,**here,**pawls(l,an)))
@@ -173,7 +191,7 @@ def story(v={}):
         out.append(dict(off,reset_hammer=about(H,-d),brake_lever=about(f['BRAKE'],-2.0),column_wheel=about(C,-60),drive=(*D,0,dv),join=(*J,0,phase(base,J,put(base,D,dv),360/n)),chrono_wheel=about((0,0),a),minute_wheel=about(M,b),**pawls(0,0)))
     return out
 if __name__=='__main__':
-    print(test({},'c')); print(test(dict(cam_type=1),'d')); print(test(dict(wheel_dia=160,teeth=120,thickness=5,gap=1,post_dia=5,play=.3))); n=0
+    print(test({},'c')); print(test(dict(cam_type=1),'d')); print(test(dict(flyback=1),'f')); print(test(dict(wheel_dia=160,teeth=120,thickness=5,gap=1,post_dia=5,play=.3))); n=0
     if len(sys.argv)>1:
         for v in samples(S,int(sys.argv[1]),int(sys.argv[2])):
             b=test(v)
