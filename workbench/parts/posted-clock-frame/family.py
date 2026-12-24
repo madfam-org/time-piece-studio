@@ -56,7 +56,7 @@ spread = float(PARAM(lambda: spread, 40))
 bell_high = float(PARAM(lambda: bell_high, 62))
 play = float(PARAM(lambda: play, 0.3))
 
-# inline-parts: clock_wheels clock_bars clock_cases
+# inline-parts: clock_teeth clock_wheels clock_bars clock_cases
 
 # Everything is built standing, with z up and the front toward -y, and turned at the end.
 X, Y, H = wide / 2.0, deep / 2.0, high / 2.0
