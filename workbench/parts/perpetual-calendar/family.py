@@ -212,7 +212,8 @@ def edge_of(leap):
     out = []
     for k, radius in enumerate(radii):
         middle = beak_angle(0) + 7.5 * k
-        out += [spot(radius, middle + d) for d in (-3.75, -1.25, 1.25, 3.75)]
+        ends = (-3.75, -1.25, 1.25) if radius == radii[(k + 1) % 48] else (-3.75, -1.25, 1.25, 3.75)      # two equal months share a corner
+        out += [spot(radius, middle + d) for d in ends]
     body = flat(out, thickness, Z[2]).union(flat(star_points(48, MONTH_TIP, MONTH_ROOT), thickness, Z[1]).rotate((0, 0, 0), (0, 0, 1), 180.0 + 3.75))
     body = body.union(disc(3.0 * bore, Z[2] - Z[1], Z[1]))
     return drill(body, bore).translate((MONTH[0], MONTH[1], 0))
