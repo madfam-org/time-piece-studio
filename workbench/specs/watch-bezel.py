@@ -108,7 +108,7 @@ def nose(at):
     """A tooth of the spring, drawn in the gap that begins (or, both ways, lies) at angle `at`."""
     mid = BLADE_IN + blade / 2.0
     if one_way:
-        way = [(ROOT - play, 0.95), (ROOT - 1.2 * play, 0.84), (TIP - 1.2 * play, -0.12), (mid, -1.4), (mid, -0.6), (mid, 0.2), (mid, 0.95)]
+        way = [(ROOT - play, 0.95), (ROOT - 1.2 * play, 0.84), (TIP - 1.2 * play, 0.0), (mid, -1.4), (mid, -0.6), (mid, 0.2), (mid, 0.95)]
     else:
         way = [(ROOT - 1.4 * play, 0.0), (TIP - play, -0.42), (mid, -0.85), (mid, 0.0), (mid, 0.85), (TIP - play, 0.42)]
     return flat([polar(r, at + u * STEP) for r, u in way], spring_high)
@@ -138,12 +138,14 @@ def engrave(body, marks, words, edge, sense, size):
     """Cut marks (clock angle, length) from `edge` toward `sense`, and words (clock angle, text) behind them."""
     z, deep, wide = height - engraving, engraving + 1.0, max(0.5, 0.012 * R)
     long = 0.26 * insert_width
+    tools = None
     for clock, part in marks:
-        body = body.cut(capsule(dial_point(edge + sense * 0.8 * wide, clock), dial_point(edge + sense * part * long, clock), wide, deep, z))
+        mark = capsule(dial_point(edge + sense * 0.8 * wide, clock), dial_point(edge + sense * part * long, clock), wide, deep, z)
+        tools = mark if tools is None else tools.add(mark)
     for clock, text in words:
         x, y = dial_point(edge + sense * (long + 0.75 * size + 0.4), clock)
-        body = cut_all(body, cq.Workplane("XY").text(text, size, deep, font=DIAL_FONT, kind="bold", combine=False).rotate((0, 0, 0), (0, 0, 1), -clock).translate((x, y, z)))
-    return body
+        tools.add(cq.Workplane("XY").text(text, size, deep, font=DIAL_FONT, kind="bold", combine=False).rotate((0, 0, 0), (0, 0, 1), -clock).translate((x, y, z)))
+    return body.cut(tools)
 
 
 RING = (BORE + 0.2, SEAT - 0.5 * play)
