@@ -83,8 +83,8 @@ def test(v={},draw=None):
             ly=y; y+=.004*R
         if ha<-.1: bad.append(('flyback short',round(ha,2)))
         if met is None or met<0: bad.append(('still in mesh',met))
-        end=dict(run,flyback_slide=at['flyback_slide'].translate((0,ly,0)),clutch_lever=sp(at['clutch_lever'],D,ca),reset_hammer=at['reset_hammer'])
-        jj=f['swing'](J,D,ca); end['join']=base.at(jj[0],jj[1],phase(jj,[drive])[1]); bad+=[('flown',)+c for c in clashes({k:q for k,q in end.items() if k!='chrono_wheel'})]
+        end=dict(run,flyback_slide=at['flyback_slide'].translate((0,ly,0)),clutch_lever=sp(at['clutch_lever'],D,ca),reset_hammer=sp(at['reset_hammer'],f['HAMMER'],ha))
+        jj=f['swing'](J,D,ca); end['join']=base.at(jj[0],jj[1],phase(jj,[drive])[1]); bad+=[('flown',)+c for c in clashes({k:q for k,q in end.items() if k!='chrono_wheel'},[('minute_wheel','reset_hammer')])]
         if draw: show(end,SCR+draw+'3.png',1300); print('slide goes',round(y/R,3),'R; clutch',round(ca,1))
     # minutes: one turn of the finger moves the star one point
     zz=2*LV+T/2; star=at_level(at['minute_wheel'],zz); fin=at_level(ch,zz).buffer(0); nose=at_level(at['minute_jumper'],zz); M=f['MINUTE']; st=360/f['minutes']

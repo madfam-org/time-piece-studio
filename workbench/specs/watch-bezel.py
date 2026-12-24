@@ -138,12 +138,14 @@ def engrave(body, marks, words, edge, sense, size):
     """Cut marks (clock angle, length) from `edge` toward `sense`, and words (clock angle, text) behind them."""
     z, deep, wide = height - engraving, engraving + 1.0, max(0.5, 0.012 * R)
     long = 0.26 * insert_width
+    tools = None
     for clock, part in marks:
-        body = body.cut(capsule(dial_point(edge + sense * 0.8 * wide, clock), dial_point(edge + sense * part * long, clock), wide, deep, z))
+        mark = capsule(dial_point(edge + sense * 0.8 * wide, clock), dial_point(edge + sense * part * long, clock), wide, deep, z)
+        tools = mark if tools is None else tools.add(mark)
     for clock, text in words:
         x, y = dial_point(edge + sense * (long + 0.75 * size + 0.4), clock)
-        body = cut_all(body, cq.Workplane("XY").text(text, size, deep, font=DIAL_FONT, kind="bold", combine=False).rotate((0, 0, 0), (0, 0, 1), -clock).translate((x, y, z)))
-    return body
+        tools.add(cq.Workplane("XY").text(text, size, deep, font=DIAL_FONT, kind="bold", combine=False).rotate((0, 0, 0), (0, 0, 1), -clock).translate((x, y, z)))
+    return body.cut(tools)
 
 
 RING = (BORE + 0.2, SEAT - 0.5 * play)
