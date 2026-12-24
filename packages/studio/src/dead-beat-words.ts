@@ -16,7 +16,6 @@ export interface MechanismWords {
   readonly title: string
   readonly description: string
   readonly lead: string
-  readonly otherLanguage: string
   readonly still: string
   readonly frame: string
   readonly contact: string
@@ -41,8 +40,6 @@ export interface MechanismWords {
   readonly historyHeading: string
   readonly nextHeading: string
   readonly nextIntro: (covered: number, all: number) => string
-  readonly source: string
-  readonly licence: string
 }
 
 export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => MechanismWords>> = {
@@ -50,7 +47,6 @@ export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => Mechanis
     title: 'Áncora de reposo',
     description: 'El escape de los relojes de péndulo de precisión: gíralo a mano, entiende sus dos piezas y llévate sus archivos.',
     lead: 'La parte del reloj de péndulo que deja avanzar la rueda un diente a la vez. Gírala aquí y luego hazla.',
-    otherLanguage: 'English',
     still: 'Una rueda con dientes en punta y, encima, un áncora de dos brazos. Un diente descansa en la paleta izquierda.',
     frame: 'Las dos piezas en su marco, a la misma escala',
     contact: 'punto de contacto',
@@ -92,14 +88,11 @@ export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => Mechanis
     historyHeading: 'De dónde viene',
     nextHeading: 'Lo que falta en la caja',
     nextIntro: (covered, all) => `De ${all} mecanismos en la lista, ${covered === 1 ? 'uno tiene' : `${covered} tienen`} su página. Éstos son los siguientes.`,
-    source: 'Las piezas, en los comunes',
-    licence: 'Las piezas llevan la licencia CERN-OHL-W-2.0: puedes hacerlas, cambiarlas y compartirlas.',
   }),
   en: (n) => ({
     title: 'Dead-beat anchor',
     description: 'The escapement of precision pendulum clocks: turn it by hand, understand its two parts and take their files.',
     lead: 'The part of a pendulum clock that lets its wheel advance one tooth at a time. Turn it here, then make it.',
-    otherLanguage: 'Español',
     still: 'A wheel with pointed teeth and, above it, an anchor with two arms. A tooth rests on the left pallet.',
     frame: 'Both parts in their frame, at the same scale',
     contact: 'point of contact',
@@ -141,8 +134,6 @@ export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => Mechanis
     historyHeading: 'Where it comes from',
     nextHeading: 'Still missing from the box',
     nextIntro: (covered, all) => `Of the ${all} mechanisms on the list, ${covered === 1 ? 'one has' : `${covered} have`} a page. These come next.`,
-    source: 'The parts, in the commons',
-    licence: 'The parts carry the CERN-OHL-W-2.0 licence: you can make them, change them and share them.',
   }),
 }
 

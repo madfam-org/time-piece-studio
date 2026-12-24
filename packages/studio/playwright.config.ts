@@ -13,7 +13,7 @@ export default defineConfig({
   reporter: [['list']],
   outputDir: 'dist/browser',
   use: { baseURL: 'http://127.0.0.1:4186' },
-  webServer: { command: 'node build/serve.ts dist/site 4186', url: 'http://127.0.0.1:4186/es/mecanismos/ancora-de-reposo/', reuseExistingServer: false },
+  webServer: { command: 'node build/serve.ts dist/site 4186', url: 'http://127.0.0.1:4186/es/', reuseExistingServer: false },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },

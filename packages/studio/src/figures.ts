@@ -95,3 +95,7 @@ ${cross(0)}${cross(-d)}
 <text x="56" y="${mm(-d / 2 + 1.5)}">${words.distance}</text><text class="note" x="56" y="7">${words.holes}</text>
 <path class="leader" d="M-38 -63L-24 -44M-35 47L-25 26"/>${tag(-38, -68, 2)}<text x="-29" y="-65.8">${names[1]}</text>${tag(-38, 52, 1)}<text x="-29" y="54.2">${names[0]}</text></svg>`
 }
+
+/** The slider's track, with the two short stretches in which a tooth pushes. */
+export const pushes = (law: DeadBeat): Html[] => law.spans.filter(({ stage }) => stage.endsWith('impulse'))
+  .map(({ from, to }) => html`<rect x="${from.toFixed(4)}" width="${(to - from).toFixed(4)}" height="1"/>`)
