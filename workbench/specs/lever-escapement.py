@@ -26,6 +26,7 @@ balance_lift | 52° | 38..60/1 | Balance lift | Levante del volante | Angle of t
 #lever | Lever and roller | Áncora y platillo
 stone_length | 14 | 8..28/0.5 | Pallet length | Largo de las paletas | From the push face back into the lever | De la cara de impulso hacia el áncora
 fork_length | 56 | 36..120/1 | Fork length | Largo de la horquilla | From the lever's arbor to the pin as it enters | Del eje del áncora a la elipse cuando entra
+bend | 0° | -90..90/5 | Bend | Quiebre | Angle between pallets and fork: 0 for a straight lever, 90 for one set square | Ángulo entre las paletas y la horquilla: 0 para un áncora recta, 90 para una en escuadra
 arm_width | 6 | 3..14/0.5 | Arm width | Ancho de los brazos | Of the two arms that carry the pallets | De los dos brazos que llevan las paletas
 pin_dia | 4 | 2..8/0.2 | Impulse pin | Elipse | Diameter of the pin before its flat is cut | Diámetro de la elipse antes de cortarle la cara plana
 play | 0.4 | 0.2..0.8/0.05 | Clearance | Holgura | Between parts that must pass without touching | Entre piezas que deben pasar sin tocarse
@@ -66,8 +67,8 @@ impulse_pin | Impulse pin | Elipse | boss | pin_dia, fork_length, balance_lift
 arbor_bore | Arbor bore | Barreno del eje | socket | bore
 """
 PARTS = "clock_teeth clock_levers"
-FRAME = ("millimetres, +z toward the viewer, every part on its own arbor: the wheel's origin is on its axis on the lower face, the lever's on the pallet arbor on the lower face with the fork toward +y, the roller's on the balance staff at the level of the lever's lower face with the pin toward -y. The wheel turns clockwise seen from +z.",
-         "milímetros, +z hacia quien mira, cada pieza sobre su propio eje: el origen de la rueda está en su eje, en la cara inferior; el del áncora, en su eje, en la cara inferior, con la horquilla hacia +y; el del platillo, en el eje del volante, a la altura de la cara inferior del áncora, con la elipse hacia -y. La rueda gira en el sentido del reloj vista desde +z.")
+FRAME = ("millimetres, +z toward the viewer, every part on its own arbor: the wheel's origin is on its axis on the lower face, the lever's on the pallet arbor on the lower face with the fork toward +y, or turned from it by `bend`, the roller's on the balance staff at the level of the lever's lower face with the pin toward -y. The wheel turns clockwise seen from +z.",
+         "milímetros, +z hacia quien mira, cada pieza sobre su propio eje: el origen de la rueda está en su eje, en la cara inferior; el del áncora, en su eje, en la cara inferior, con la horquilla hacia +y, o girada `bend` desde ahí; el del platillo, en el eje del volante, a la altura de la cara inferior del áncora, con la elipse hacia -y. La rueda gira en el sentido del reloj vista desde +z.")
 FIT = ("""
 With the wheel at the origin, the lever's arbor stands on +y at `D = (outer_dia / 2) / cos(half)`, where `half = 2.5 * 180 / teeth` degrees is half the angle the pallets embrace. The staff stands further along +y, at `D + fork_length * (cos(swing / 2) + sin(swing / 2) / tan(balance_lift / 2))`.
 
@@ -155,7 +156,7 @@ def arms():
 
 
 def lever():
-    body = disc(hub_dia, thickness).union(lever_fork(FORK, 0.0))
+    body = disc(hub_dia, thickness).union(lever_fork(FORK, 0.0).rotate((0, 0, 0), (0, 0, 1), bend))
     for slab, (hub, elbow, hold) in zip(stones(), arms()):
         body = body.union(capsule(hub, elbow, arm_width, thickness)).union(capsule(elbow, hold, arm_width, thickness))
         body = body.union(flat(slab, thickness))

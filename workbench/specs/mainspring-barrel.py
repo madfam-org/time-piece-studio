@@ -25,6 +25,8 @@ air | 0.4 | 0.2..1.2/0.1 | Air between turns | Aire entre vueltas | So that the 
 #arbor | Arbor | Árbol
 core_dia | 14 | 6..40/0.5 | Core | Núcleo | The ribbon winds on it: at least a third of the drum in most watches | La cinta se enrolla en él: al menos un tercio del tambor en casi todos los relojes
 journal_dia | 7 | 3..20/0.5 | Journals | Muñones | Where the drum turns on the arbor | Donde el tambor gira sobre el árbol
+journal_low | 3 | 1..80/0.5 | Below the drum | Bajo el tambor | How far the lower journal stands out | Cuánto sale el muñón de abajo
+journal_high | 3 | 1..80/0.5 | Above the drum | Sobre el tambor | How far the upper journal stands out, before the square | Cuánto sale el muñón de arriba, antes del cuadrado
 square | 4.5 | 2..14/0.1 | Winding square | Cuadrado de cuerda | Across its flats | Entre caras
 """
 RULES = """
@@ -107,11 +109,10 @@ def cover():
 
 
 def core():
-    reach = 1.5 * wall
-    body = arbor([(journal_dia, wall + reach + 0.2), (core_dia, INSIDE - 0.4), (journal_dia, wall + reach + 0.2)], -reach)
+    body = arbor([(journal_dia, wall + journal_low + 0.2), (core_dia, INSIDE - 0.4), (journal_dia, wall + journal_high + 0.2)], -journal_low)
     # The hook stands behind the ribbon's inner end.
     hook = cq.Workplane("XY").box(CORE - 0.25 * journal_dia, 1.6, 0.4 * INSIDE, centered=(False, False, True)).translate((0.25 * journal_dia + 0.35 + 0.8 * ribbon, -1.9, height / 2.0))
     body = body.union(hook.intersect(disc(2.0 * (NEAR + 0.3 * ribbon), height)))
-    return body.union(cq.Workplane("XY").rect(square, square).extrude(2.0 * square + 0.5).translate((0, 0, height + reach - 0.5)))
+    return body.union(cq.Workplane("XY").rect(square, square).extrude(2.0 * square + 0.5).translate((0, 0, height + journal_high - 0.5)))
 '''
 NOTIME = False

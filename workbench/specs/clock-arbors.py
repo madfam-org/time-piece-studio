@@ -113,7 +113,7 @@ def minute_post():
 
 
 def ratchet_wheel():
-    body = flat([turn(p, STEP / 2.0) for p in WHEEL], thickness).union(disc(1.7 * square + 2.0, 1.2 * thickness))
+    body = flat(turn(WHEEL, STEP / 2.0), thickness).union(disc(1.7 * square + 2.0, 1.2 * thickness))
     side = square + 0.5 * play
     return body.cut(cq.Workplane("XY").rect(side, side).extrude(2.0 * thickness))
 
