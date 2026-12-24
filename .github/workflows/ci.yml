@@ -12,7 +12,6 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
   push:
     branches: [main]
 
@@ -46,6 +45,29 @@ jobs:
         run: pnpm typecheck
       - name: Tests (node:test in each package)
         run: pnpm test
+
+  browser:
+    name: Pages in a browser (accessibility, turning, 3D, no script)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install (frozen lockfile, no package scripts)
+        run: |
+          set -euo pipefail
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build the site
+        run: pnpm --filter @time-piece-studio/studio build
+      - name: Chromium, with the system packages it needs
+        run: pnpm --filter @time-piece-studio/studio exec playwright install --with-deps chromium
+      - name: Checks, at a desktop's size and a phone's
+        run: pnpm --filter @time-piece-studio/studio test:browser
 
   secrets:
     name: Secret scan (full history)

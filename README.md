@@ -2,7 +2,7 @@
 
 Every kind of watch and clock, and how each one works, in 3D. In Spanish and English.
 
-**Early work. Nothing is deployed.** The shapes come from the
+**Early work. Nothing is deployed.** The first mechanism with a page is the dead-beat anchor. The shapes come from the
 [hyperobjects commons](https://github.com/madfam-org/solid-hyperobjects), where each part of a mechanism is an open
 model of its own.
 

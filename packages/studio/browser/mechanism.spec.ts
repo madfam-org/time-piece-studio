@@ -1,0 +1,163 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { DEAD_BEAT_WORDS } from '../src/dead-beat-words.ts'
+import { LANGUAGES } from '../src/language.ts'
+import { DEAD_BEAT_ADDRESS } from '../src/mechanism-page.ts'
+
+const ES = DEAD_BEAT_ADDRESS.es
+const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
+const nothing = Object.fromEntries(['teeth', 'wheelThickness', 'anchorThickness', 'bore', 'centreDistance', 'leastSwing', 'secondsPerTurn'].map((k) => [k, ''])) as Parameters<typeof DEAD_BEAT_WORDS.es>[0]
+const words = DEAD_BEAT_WORDS.es(nothing)
+const moment = (page: Page) => page.locator('.moment b')
+const count = (page: Page) => page.locator('.turn input').evaluate((range) => Number((range as HTMLInputElement).value))
+const solid = (page: Page) => expect(page.locator('.stage')).toHaveAttribute('data-view', 'solid')
+
+for (const language of LANGUAGES) {
+  test(`${language}: it is accessible, asks nothing of another host, and its console is clean`, async ({ page, baseURL }) => {
+    const said: string[] = []
+    const asked: string[] = []
+    page.on('console', (message) => { if (['error', 'warning'].includes(message.type()) && !/GPU stall|GL Driver Message/.test(message.text())) said.push(message.text()) })
+    page.on('pageerror', (error) => said.push(String(error)))
+    page.on('request', (request) => asked.push(request.url()))
+    await page.goto(DEAD_BEAT_ADDRESS[language])
+    await solid(page)
+    const { violations, passes } = await new AxeBuilder({ page }).withTags(RULES).analyze()
+    expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(' ')}`)).toEqual([])
+    expect(passes.length).toBeGreaterThan(15)
+    expect(said).toEqual([])
+    expect(asked.length).toBeGreaterThan(5)
+    expect(asked.filter((url) => !url.startsWith(baseURL ?? ''))).toEqual([])
+    expect(await page.context().cookies()).toEqual([])
+  })
+}
+
+test('nothing is wider than the screen, and every control is big enough for a finger', async ({ page }) => {
+  await page.goto(ES)
+  await solid(page)
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `at ${width}`).toBeLessThanOrEqual(width)
+  }
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (const control of await page.locator('button:visible, .take, .views label, .turn input, .files a').all()) {
+    const box = await control.boundingBox()
+    expect(Math.min(box?.width ?? 0, box?.height ?? 0), await control.evaluate((it) => it.outerHTML.slice(0, 90))).toBeGreaterThanOrEqual(43.9)
+  }
+})
+
+test('the mechanism is on the first screen', async ({ page }) => {
+  await page.goto(ES)
+  await solid(page)
+  const view = await page.locator('.view').boundingBox()
+  const { height } = page.viewportSize() ?? { height: 0 }
+  expect((view?.y ?? 1e9) + (view?.height ?? 0)).toBeLessThanOrEqual(height)
+})
+
+test('it stands still until it is turned; the steps name the four moments and light the part that acts', async ({ page }) => {
+  await page.goto(ES)
+  await solid(page)
+  await expect(moment(page)).toHaveText(words.stages['entry-rest'].name)
+  const before = await count(page)
+  await page.waitForTimeout(600)
+  expect(await count(page)).toBe(before)
+  const next = page.getByRole('button', { name: words.controls.forward })
+  for (const [stage, part] of [['entry-impulse', 'wheel'], ['exit-rest', 'anchor'], ['exit-impulse', 'wheel'], ['entry-rest', 'anchor']] as const) {
+    await next.click()
+    await expect(moment(page)).toHaveText(words.stages[stage].name)
+    await expect(page.locator('.frame .acts')).toHaveAttribute('data-part', part)
+  }
+  await page.getByRole('button', { name: words.controls.back }).click()
+  await expect(moment(page)).toHaveText(words.stages['exit-impulse'].name)
+})
+
+test('it turns by dragging, by the keyboard, and by itself until it is stopped', async ({ page }) => {
+  await page.goto(ES)
+  await solid(page)
+  const box = await page.locator('.view').boundingBox()
+  if (box === null) throw new Error('no view')
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  const start = await count(page)
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 105, y, { steps: 5 })
+  await page.mouse.up()
+  expect(((await count(page)) - start + 1) % 1).toBeCloseTo(0.25, 1)
+
+  const range = page.getByRole('slider', { name: words.controls.turn })
+  await range.focus()
+  const held = await count(page)
+  await page.keyboard.press('ArrowRight')
+  expect(await count(page)).toBeGreaterThan(held)
+  await expect(range).toHaveAttribute('aria-valuetext', /\S/)
+
+  const run = page.locator('.run')
+  await run.click()
+  await expect(run).toHaveText(words.controls.stop)
+  const going = await count(page)
+  await expect.poll(() => count(page)).not.toBe(going)
+  await run.click()
+  await expect(run).toHaveText(words.controls.run)
+  const stopped = await count(page)
+  await page.waitForTimeout(400)
+  expect(await count(page)).toBe(stopped)
+})
+
+test('the picture changes when the mechanism is turned and when the view is changed', async ({ page }) => {
+  await page.goto(ES)
+  await solid(page)
+  const canvas = page.locator('.view canvas')
+  const first = await canvas.screenshot()
+  await page.getByRole('button', { name: words.controls.forward }).click()
+  await page.waitForTimeout(300)
+  const turned = await canvas.screenshot()
+  expect(turned.equals(first)).toBe(false)
+  await page.getByText(words.controls.apart, { exact: true }).click()
+  await page.waitForTimeout(1500)
+  expect((await canvas.screenshot()).equals(turned)).toBe(false)
+})
+
+test('where 3D cannot start, the drawing stays and still turns', async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
+  await page.goto(ES)
+  await expect(page.locator('.stage')).toHaveAttribute('data-view', 'flat')
+  const wheel = page.locator('.flat .wheel')
+  const before = await wheel.getAttribute('transform')
+  await page.getByRole('button', { name: words.controls.forward }).click()
+  await page.getByRole('button', { name: words.controls.forward }).click()
+  expect(await wheel.getAttribute('transform')).not.toBe(before)
+  await expect(page.locator('.views')).toBeHidden()
+})
+
+test('the files come down as they are', async ({ page }) => {
+  await page.goto(ES)
+  for (const kind of ['STEP', '3MF', 'STL']) {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#escape-wheel .files a', { hasText: kind }).click()])
+    expect(file.suggestedFilename()).toBe(`escape-wheel.${kind.toLowerCase()}`)
+    expect(await file.failure()).toBeNull()
+  }
+})
+
+test.describe('with no script', () => {
+  test.use({ javaScriptEnabled: false })
+  test('the drawing, the four moments, the steps and the files are all there, and no dead control', async ({ page }) => {
+    await page.goto(ES)
+    await expect(page.locator('.flat')).toBeVisible()
+    await expect(page.locator('.stages li')).toHaveCount(4)
+    await expect(page.locator('.files a')).toHaveCount(6)
+    await expect(page.locator('.bench')).toBeHidden()
+  })
+})
+
+test.describe('with less motion asked for', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } })
+  test('the views change at once', async ({ page }) => {
+    await page.goto(ES)
+    await solid(page)
+    const canvas = page.locator('.view canvas')
+    await page.getByText(words.controls.front, { exact: true }).click()
+    await page.waitForTimeout(300)
+    const first = await canvas.screenshot()
+    await page.waitForTimeout(500)
+    expect((await canvas.screenshot()).equals(first)).toBe(true)
+  })
+})

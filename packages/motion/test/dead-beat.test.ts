@@ -85,3 +85,27 @@ test('a pendulum that swings too little stops the clock', () => {
   assert.throws(() => deadBeat(PARTS, 1.375), RangeError)
   assert.throws(() => deadBeat(PARTS, Number.NaN), RangeError)
 })
+
+test('the four spans fill a period, and name the stage inside them', () => {
+  const law = deadBeat(PARTS)
+  for (const [i, { stage, from, to }] of law.spans.entries()) {
+    assert.equal(to - (law.spans[i + 1]?.from ?? to), 0)
+    for (const part of [0.01, 0.5, 0.99]) assert.equal(law.at(from + (to - from) * part).stage, stage)
+  }
+  assert.ok(Math.abs(law.spans[3].to - law.spans[0].from - 1) < 1e-12)
+})
+
+test('a resting tooth stays where it is, and the pallet slides under it at one distance from its arbor', () => {
+  const law = deadBeat(PARTS)
+  for (const [entry, side] of [[law.spans[0], -1], [law.spans[2], 1]] as const) {
+    const [x, y] = law.at(entry.from + 0.01).contact
+    assert.equal(Math.sign(x), side)
+    assert.ok(Math.abs(Math.hypot(x, y) - PARTS.outer_dia / 2) < 1e-9)
+    assert.deepEqual(law.at(entry.to - 0.01).contact, [x, y])
+    // The two locking faces are arcs a pallet's width apart, on either side of the tangent from the anchor's arbor.
+    const reach = Math.hypot(x, y - law.centreDistance)
+    assert.ok(Math.abs(reach - 40 - side * -1 * (40 * ((4.5 * Math.PI) / 180)) / 2) < 1e-9)
+  }
+  const [x, y] = law.at((law.spans[1].from + law.spans[1].to) / 2).contact
+  assert.ok(x < 0 && y > 0)
+})
