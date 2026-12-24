@@ -1,0 +1,61 @@
+name: Workbench
+# Builds the clock parts that are being written for the Commons, on this branch only. Nothing here is merged.
+on:
+  push:
+    branches: ["workbench/**"]
+permissions:
+  contents: read
+concurrency:
+  group: workbench-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    outputs:
+      groups: ${{ steps.g.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: g
+        run: |
+          python3 - <<'P' >> "$GITHUB_OUTPUT"
+          import json
+          s = open('workbench/run.txt').read().split()
+          n = min(6, max(1, len(s)))
+          print('groups=' + json.dumps([' '.join(s[i::n]) for i in range(n)]))
+          P
+  parts:
+    needs: scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJson(needs.scope.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: workbench/requirements.txt
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libgl1 libglib2.0-0 libxrender1 xvfb fonts-liberation fontconfig > /dev/null
+          pip install -q -r workbench/requirements.txt
+      - name: The Commons' own check
+        run: |
+          cd workbench/parts; rc=0
+          for s in ${{ matrix.group }}; do y4d-spec check ./$s --render --parity 2>&1 | grep -v "^ *$" | tail -25 || true; test "${PIPESTATUS[0]}" = 0 || rc=1; done
+          exit $rc
+      - name: Every part, at random settings, and together
+        if: always()
+        run: |
+          xvfb-run -a python3 workbench/bench.py sheets ${{ matrix.group }}
+      - if: always()
+        id: n
+        run: echo "n=$(echo '${{ matrix.group }}' | tr ' ' '_' | cut -c1-80)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sheets-${{ steps.n.outputs.n }}
+          path: sheets
+          retention-days: 3
