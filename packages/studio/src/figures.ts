@@ -50,7 +50,7 @@ interface Tagged {
 
 /** A part's number, the same shape wherever the part is shown. */
 export const tag = (x: number, y: number, number: number): Html =>
-  html`<g class="tag" transform="translate(${x} ${y})"><rect x="-6" y="-5" width="12" height="10" rx="2"/><text y="2.9" text-anchor="middle">${number}</text></g>`
+  html`<g class="tag" transform="translate(${x} ${y})"><rect x="-6" y="-5" width="12" height="10" rx="2"/><text y="2.9" text-anchor="middle">${number} </text></g>`
 
 /** The moulded frame: both parts at one scale, held by their gates, and a ruler to measure them with. */
 export function frame({ wheel, anchor }: Pair, [first, second]: readonly [Tagged, Tagged], ruler: string): Html {
@@ -72,14 +72,16 @@ export function frame({ wheel, anchor }: Pair, [first, second]: readonly [Tagged
   const gates = [
     `M${mm(top[0])} 2V${mm(top[1])}`, `M${mm(bottom[0])} 102V${mm(bottom[1])}`,
     `M2 ${mm(left[1])}H${mm(left[0])}`, `M99 ${mm(right[1])}H${mm(right[0])}`,
-    `M${ax} 2V${ay - 6}`, `M${mm(entry[0])} 66V${mm(entry[1])}`, `M${mm(exit[0])} 66V${mm(exit[1])}`,
+    `M${ax} 2V${ay - 8.6}`, `M${mm(entry[0])} 66V${mm(entry[1])}`, `M${mm(exit[0])} 66V${mm(exit[1])}`,
   ].join('')
   const [wheelName, anchorName] = [first.name.split(/ (.*)/).slice(0, 2), second.name]
   const marks = Array.from({ length: 51 }, (_, i) => `M${116 + i} 80v${i % 10 === 0 ? 8 : i % 5 === 0 ? 5.5 : 3.5}`).join('')
+  // The gates come last, so that a cell that lights up does not hide them.
   return html`<svg class="frame" viewBox="0 0 184 104" role="group" aria-label="${ruler}">
-<path class="runner" d="M99 2V102M99 66H182"/><rect class="runner" x="2" y="2" width="180" height="100" rx="7"/><path class="gate" d="${gates}"/>
-<a href="${first.href}" aria-label="1. ${first.name}" data-part="wheel"><rect class="cell" x="4" y="4" width="93" height="96" rx="5"/><use href="#o-wheel" x="${wx}" y="${wy}"/>${tag(14, 13, 1)}${wheelName.map((line, i): Part => html`<text class="name" x="8" y="${89.5 + i * 6}">${line}</text>`)}</a>
-<a href="${second.href}" aria-label="2. ${second.name}" data-part="anchor"><rect class="cell" x="101" y="4" width="79" height="60" rx="5"/><use href="#o-anchor" x="${ax}" y="${ay}"/>${tag(111, 13, 2)}<text class="name" x="${ax}" y="54" text-anchor="middle">${anchorName}</text></a>
+<path class="runner" d="M99 2V102M99 66H182"/><rect class="runner" x="2" y="2" width="180" height="100" rx="7"/>
+<a href="${first.href}" data-part="wheel"><rect class="cell" x="4" y="4" width="93" height="96" rx="5"/><use href="#o-wheel" x="${wx}" y="${wy}"/>${tag(14, 13, 1)}${wheelName.map((line, i): Part => html`<text class="name" x="8" y="${89.5 + i * 6}">${line} </text>`)}</a>
+<a href="${second.href}" data-part="anchor"><rect class="cell" x="101" y="4" width="79" height="60" rx="5"/><use href="#o-anchor" x="${ax}" y="${ay}"/>${tag(111, 13, 2)}<text class="name" x="${ax}" y="54" text-anchor="middle">${anchorName}</text></a>
+<path class="gate" d="${gates}"/>
 <g class="ruler" aria-hidden="true"><path d="${marks}"/>${[0, 10, 20, 30, 40, 50].map((at): Part => html`<text x="${116 + at}" y="95" text-anchor="middle">${at}</text>`)}<text x="116" y="76">mm</text></g></svg>`
 }
 

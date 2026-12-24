@@ -57,7 +57,7 @@ a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.
 .sprue { grid-area: sprue; display: grid; align-items: end; min-height: 0; padding: 1.75rem var(--edge) 2rem; }
 .frame { display: block; width: 100%; max-height: 56svh; }
 .frame .runner, .frame .gate { fill: none; stroke: var(--plastic); stroke-width: 3.4; stroke-linecap: round; }
-.frame .gate { stroke-width: 2; }
+.frame .gate { stroke-width: 2; pointer-events: none; }
 .frame .cell, .tag rect, .tag text { transition: fill 160ms; }
 .wheel, .frame [data-part="wheel"] use { fill: var(--plastic); }
 .anchor, .frame [data-part="anchor"] use, .mould[data-shape="escapement-pallets"] use { fill: #fff; }

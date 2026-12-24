@@ -31,6 +31,13 @@ for (const language of LANGUAGES) {
   })
 }
 
+test('the frame leads to each part by its number and its name', async ({ page }) => {
+  await page.goto(ES)
+  await page.getByRole('link', { name: '1 Rueda de escape' }).click()
+  await expect(page).toHaveURL(/#escape-wheel$/)
+  await expect(page.getByRole('link', { name: '2 Áncora' })).toHaveAttribute('href', '#escapement-pallets')
+})
+
 test('nothing is wider than the screen, and every control is big enough for a finger', async ({ page }) => {
   await page.goto(ES)
   await solid(page)
