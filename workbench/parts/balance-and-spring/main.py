@@ -291,7 +291,7 @@ def hairspring():
 def tall_spring():
     wire = 1.5 * strip
     path = cq.Workplane(obj=cq.Wire.makeHelix(coil_pitch + strip, coils * (coil_pitch + strip), tall_dia / 2.0))
-    body = cq.Workplane("XZ").center(tall_dia / 2.0, 0).circle(wire / 2.0).sweep(path, isFrenet=True)
+    body = cq.Workplane("XZ").center(tall_dia / 2.0, 0).rect(wire, wire).sweep(path, isFrenet=True)
     end = 2.4 * wire
     for z, y in ((0.0, -end + 0.3), (coils * (coil_pitch + strip), -0.3)):
         body = body.union(cq.Workplane("XY").box(end, end, end, centered=(True, False, True)).translate((tall_dia / 2.0, y, z)))

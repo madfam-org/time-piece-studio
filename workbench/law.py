@@ -32,9 +32,15 @@ def poly(points):
     p = Polygon(points); return p if p.is_valid else p.buffer(0)
 
 
+def touching(wheel, stops, a, eps=2e-4):
+    """Do they overlap with the wheel turned by `a`? Lists are levels: each layer of the wheel meets its own stops."""
+    if not isinstance(wheel, (list, tuple)): wheel, stops = [wheel], [stops]
+    return sum(affinity.rotate(w, -a, origin=(0, 0)).intersection(s).area for w, s in zip(wheel, stops)) > eps
+
+
 def advance(wheel, stops, start, step=0.05, back=6.0, far=60.0, eps=2e-4):
     """Largest turn (degrees, clockwise) from about `start` that the wheel reaches before `stops`."""
-    hit = lambda a: affinity.rotate(wheel, -a, origin=(0, 0)).intersection(stops).area > eps
+    hit = lambda a: touching(wheel, stops, a, eps)
     a = start
     if hit(a):
         lo = a
@@ -59,7 +65,7 @@ def cycle(wheel, stops_at, angles, start=0.0, **k):
     out = []; a = None; k = dict(k); back = k.pop("back", 3.0)
     for i in range(24):   # find a place where the wheel is free to begin with
         first = stops_at(angles[0])
-        if affinity.rotate(wheel, -(start + i * 1.3), origin=(0, 0)).intersection(first).area < 2e-4:
+        if not touching(wheel, first, start + i * 1.3):
             a = advance(wheel, first, start + i * 1.3, **k); break
     if a is None: return None
     k["back"] = back
@@ -119,7 +125,7 @@ def follow(wheel, stops_at, steps, **k):
     for i in range(-steps, steps):
         s = stops_at((i % steps) / steps)
         if a is None:
-            a = next(x * 0.7 for x in range(90) if affinity.rotate(wheel, -x * 0.7, origin=(0, 0)).intersection(s).area < 2e-4)
+            a = next(x * 0.7 for x in range(90) if not touching(wheel, s, x * 0.7))
         a = advance(wheel, s, a, **k)
         if a is None: raise ValueError(f"the wheel jams at step {i % steps}")
         out[i % steps] = a

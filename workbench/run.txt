@@ -1,1 +1,1 @@
-balance-and-spring mainspring-barrel weight-drive watch-dial watch-hands
+balance-and-spring weight-drive watch-hands verge-escapement pinwheel-escapement

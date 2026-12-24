@@ -373,17 +373,30 @@ def flag_length():
     return low
 
 
+def gap_points():
+    """What is cut away between two tips: an almost upright face, and a hollow back to the next tip.
+
+    The back is hollow because the flag comes down close behind each tooth it lets go."""
+    height, land = band + tooth_height, min(0.1 * PITCH, 1.2)
+    lean, foot = 0.18 * tooth_height, 0.42 * PITCH
+    back = [(PITCH - (PITCH - foot) * (1.0 - k / 6.0) ** 2.2, band + tooth_height * k / 6.0) for k in range(7)]
+    return [(land, height + 1.0), (land, height), (land + lean, band)] + back + [(PITCH, height + 1.0)]
+
+
+def flag_points(side):
+    """A flag seen along the staff, pointing to +x; its body lies on the `side` of the pushing face, thinned toward the end."""
+    length, blade = flag_length(), min(thickness, 0.5 * staff_dia)
+    return [(0, 0), (length, 0), (length, side * 0.3 * blade), (0.5 * length, side * blade), (0, side * blade)]
+
+
 def crown_wheel():
     floor = disc(wheel_dia, thickness)
     floor = cut_all(floor, crossings(hub_dia / 2.0 + 1.0, wheel_dia / 2.0 - wall - 1.0, 4, 0.28 * hub_dia + 1.5, thickness))
     height = band + tooth_height
     ring = tube(wheel_dia, wheel_dia - 2.0 * wall, height)
-    # Between two tips the wall is cut away in a slope that ends in an upright face.
-    land = min(0.12 * PITCH, 1.2)
-    lean = 0.18 * tooth_height
+    outline = gap_points()
     for k in range(teeth):
-        gap = (cq.Workplane("XZ").polyline([(land, height + 1.0), (land, height), (land + lean, band), (land + lean + 0.12 * PITCH, band),
-                                            (PITCH * 1.0, height), (PITCH * 1.0, height + 1.0)]).close()
+        gap = (cq.Workplane("XZ").polyline(outline).close()
                .extrude(4.0 * wall + 0.3 * wheel_dia).translate((0, wheel_dia / 2.0 + 2.0 * wall + 0.15 * wheel_dia, 0)))
         gap = gap.intersect(cq.Workplane("XY").box(2.0 * PITCH + 4.0, 3.0 * wall + 2.0, 3.0 * height, centered=(True, True, True)).translate((0, RING, 0)))
         ring = ring.cut(gap.rotate((0, 0, 0), (0, 0, 1), 360.0 * k / teeth))
@@ -391,16 +404,14 @@ def crown_wheel():
 
 
 def verge():
-    span, length = 2.0 * RING, flag_length()
+    span = 2.0 * RING
     end = flag_width / 2.0 + 1.5 * staff_dia
     staff = arbor([(0.5 * staff_dia, staff_dia), (staff_dia, span + 2.0 * end)], -end - staff_dia)
     top = span + end
     staff = staff.union(cq.Workplane("XY").rect(SQUARE, SQUARE).extrude(1.5 * thickness + 1.0).translate((0, 0, top - 0.5)))
     staff = staff.union(disc(0.5 * staff_dia, staff_dia, top + 1.5 * thickness))
-    # A flag's pushing face runs through the axis; its body lies behind the face.
-    blade = min(thickness, 0.5 * staff_dia)
-    lower = flat([(0, 0), (length, 0), (length, blade), (0, blade)], flag_width, -flag_width / 2.0)
-    upper = flat([(0, 0), (length, 0), (length, -blade), (0, -blade)], flag_width, span - flag_width / 2.0).rotate((0, 0, 0), (0, 0, 1), -flag_angle)
+    lower = flat(flag_points(1), flag_width, -flag_width / 2.0)
+    upper = flat(flag_points(-1), flag_width, span - flag_width / 2.0).rotate((0, 0, 0), (0, 0, 1), -flag_angle)
     return staff.union(lower).union(upper)
 
 
