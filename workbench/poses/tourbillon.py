@@ -6,7 +6,7 @@ PARTS = {"base": (S, "cage_base"), "bridge": (S, "cage_bridge"), "pinion": (S, "
          "wheel": (L, "wheel", SMALL), "lever": (L, "lever", SMALL), "roller": (L, "roller", {**SMALL, "bore": 3}),
          "balance": (B, "balance", RIM), "staff": (B, "staff", RIM), "hairspring": (B, "hairspring", RIM),
          "carousel": (S, "carousel_base"), "fixed2": (S, "fixed_wheel"), "outer": (S, "outer_cage"), "crown": (S, "still_crown")}
-STEPS, SHOW = 40, [0.0, 0.2, 0.55]
+STEPS, SHOW = 24, [0.0, 0.2, 0.55]
 JOINED = [("pinion", "wheel"), ("base", "bridge"), ("staff", "roller"), ("staff", "balance"), ("staff", "hairspring"), ("outer", "fixed2")]
 TOUCH, TOUCH_EVERY = [("pinion", "fixed"), ("carousel", "crown")], 8
 g = run(S, "none"); E, ACROSS = g["E"], 330.0

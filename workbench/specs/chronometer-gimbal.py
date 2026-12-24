@@ -138,11 +138,12 @@ def box():
     body = block(HALF + box_wall, floor - box_wall, SEAM, CORNER + box_wall).cut(block(HALF, floor, SEAM + 1.0, CORNER))
     for s in (-1.0, 1.0):
         body = body.union(across(BOSS, s * (RING_OUT + gap), s * (HALF + 0.5 * box_wall), "XZ"))
+    body = body.cut(block(HALF + LIP, SEAM - 0.5 * box_wall, SEAM + 1.0, CORNER + LIP))
     body = body.union(disc(2.0 * POST_R, -LEVEL - 0.35 * ring_height - play - floor + 0.5, floor - 0.5, POST, POST))
     body = body.union(disc(1.0 * POST_R, 2.0 * LEVEL + 0.7 * ring_height, -LEVEL - 0.35 * ring_height - play - 0.5, POST, POST))
     for s in (-1.0, 1.0):
         body = body.cut(across(pin_dia, s * RING_OUT, s * (HALF + box_wall + 1.0), "XZ"))
-    return body.cut(block(HALF + LIP, SEAM - 0.5 * box_wall, SEAM + 1.0, CORNER + LIP))
+    return body
 
 
 def box_lid():
@@ -158,8 +159,9 @@ def stay():
     far = POST * math.sqrt(2.0)
     long = far - (RING_IN + 0.15 * ring_width)
     body = capsule((0.0, 0.0), (long - ARM, 0.0), 2.0 * ARM, 2.0 * (LEVEL + thick), -LEVEL - thick)
-    ring = disc(2.0 * (RING_OUT + 2.0 * play), 2.0 * LEVEL, -LEVEL).translate((far, 0, 0))
-    body = body.cut(ring).rotate((0, 0, 0), (0, 0, 1), 225.0).translate((POST, POST, 0))
+    for a in range(0, 61, 10):                         # the slot also lets the ring by while the arm swings in
+        body = body.cut(disc(2.0 * (RING_OUT + 2.0 * play), 2.0 * LEVEL, -LEVEL, far * math.cos(math.radians(a)), -far * math.sin(math.radians(a))))
+    body = body.rotate((0, 0, 0), (0, 0, 1), 225.0).translate((POST, POST, 0))
     return drill(body, POST_R + play, POST, POST)
 '''
 UNDER = ["box"]

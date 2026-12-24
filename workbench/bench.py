@@ -3,7 +3,7 @@
 
 Runs in CI. For each cartridge it prints one line a part and one a pose, and writes <out>/<slug>.png.
 """
-import json, math, random, re, signal, sys, time, traceback, zlib
+import json, math, multiprocessing, random, re, signal, sys, time, traceback, zlib
 from pathlib import Path
 
 import cadquery as cq
@@ -87,13 +87,13 @@ def draw(items, size, view, zoom=1.0, focus=None):
             nm = vtkPolyDataNormals(); nm.SetInputData(pd); nm.SplittingOn(); nm.SetFeatureAngle(25); nm.Update()
             mp = vtkPolyDataMapper(); mp.SetInputConnection(nm.GetOutputPort()); mp.ScalarVisibilityOff()
             a = vtkActor(); a.SetMapper(mp); c = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-            a.GetProperty().SetColor(*c); a.GetProperty().SetAmbient(0.35); a.GetProperty().SetDiffuse(0.75); ren.AddActor(a)
+            a.GetProperty().SetColor(*c); a.GetProperty().SetOpacity(0.35 if c[2] > 0.84 and c[2] - c[0] > 0.12 else 1.0); a.GetProperty().SetAmbient(0.35); a.GetProperty().SetDiffuse(0.75); ren.AddActor(a)
             fe = vtkFeatureEdges(); fe.SetInputData(pd); fe.BoundaryEdgesOff(); fe.SetFeatureAngle(25); fe.NonManifoldEdgesOff()
             em = vtkPolyDataMapper(); em.SetInputConnection(fe.GetOutputPort()); em.ScalarVisibilityOff()
             ea = vtkActor(); ea.SetMapper(em); ea.GetProperty().SetColor(0.12, 0.12, 0.14); ea.GetProperty().SetLineWidth(1.2); ren.AddActor(ea)
     win = vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetMultiSamples(4); win.SetSize(size, size); win.AddRenderer(ren)
     cam = ren.GetActiveCamera(); cam.ParallelProjectionOn()
-    pos, up = {"iso": ((0.55, -0.8, 0.85), (0, 0, 1)), "front": ((0, 0, 1), (0, 1, 0)), "side": ((0, -1, 0), (0, 0, 1)), "back": ((0.55, -0.8, -0.85), (0, 0, 1))}[view]
+    pos, up = {"iso": ((0.55, -0.8, 0.85), (0, 0, 1)), "front": ((0, 0, 1), (0, 1, 0)), "side": ((0, -1, 0), (0, 0, 1)), "back": ((0.55, -0.8, -0.85), (0, 0, 1)), "room": ((0.5, 0.35, 0.9), (0, 1, 0)), "rear": ((-0.5, 0.35, -0.9), (0, 1, 0))}[view]
     cam.SetPosition(*pos); cam.SetFocalPoint(0, 0, 0); cam.SetViewUp(*up); ren.ResetCamera(); cam.Zoom(1.18 * zoom)
     ren.ResetCameraClippingRange(); win.Render()
     g = vtkWindowToImageFilter(); g.SetInput(win); g.ReadFrontBufferOff(); g.Update(); im = g.GetOutput(); w, h, _ = im.GetDimensions()
@@ -157,6 +157,25 @@ def drive(part, place, stops, at, steps, start=0.0, stride=0.8, eps=0.004):
     return out
 
 
+_pose = {}
+
+
+def one_step(i):
+    """What meets, and how near the named pairs come, at step i. A pair that has not moved against each other is not cut twice."""
+    P, parts, steps, seen = _pose["P"], _pose["parts"], _pose["steps"], _pose["seen"]
+    t = i / max(1, steps); where = P["pose"](t); at = {n: moved(parts[n], w) for n, w in where.items()}; names = list(at); worst, nearest = {}, {}
+    for a in range(len(names)):
+        for b in range(a + 1, len(names)):
+            pair = frozenset((names[a], names[b]))
+            if pair in _pose["ok"]: continue
+            rel = (where[names[a]].inverse * where[names[b]]).toTuple(); key = (pair, tuple(round(x, 5) % 360 for x in rel[0] + rel[1]))
+            if key not in seen: seen[key] = common(at[names[a]], at[names[b]])
+            if seen[key] > 0: worst[pair] = (seen[key], t)
+    for a, b in P.get("TOUCH", []):
+        if i % P.get("TOUCH_EVERY", 1) == 0: nearest[a, b] = (gap(at[a], at[b]), t)
+    return worst, nearest
+
+
 def main(out, slugs):
     out = Path(out); out.mkdir(parents=True, exist_ok=True); fails = 0
     for slug in slugs:
@@ -202,21 +221,18 @@ def main(out, slugs):
                 P = {"run": run, "solid": solid, "loc": loc, "math": math, "cq": cq, "drive": drive, "common": common, "moved": moved, "gap": gap}; exec(pf.read_text(), P)
                 parts = {n: solid(*spec) for n, spec in P["PARTS"].items()}; cl = P.get("COLOURS", {})
                 shades = {n: cl.get(n) or (manifest(sp[0])["parts"][[x["id"] for x in manifest(sp[0])["parts"]].index(sp[1])]["color"]) for n, sp in P["PARTS"].items()}
-                ok = set(map(frozenset, P.get("JOINED", []))); steps = P.get("STEPS", 1); worst = {}; nearest = {}
-                for i in range(steps):
-                    t = i / max(1, steps); at = {n: moved(parts[n], w) for n, w in P["pose"](t).items()}; names = list(at)
-                    for a in range(len(names)):
-                        for b in range(a + 1, len(names)):
-                            pair = frozenset((names[a], names[b]))
-                            if pair in ok: continue
-                            v = common(at[names[a]], at[names[b]])
-                            if v > worst.get(pair, (0, 0))[0]: worst[pair] = (v, t)
-                    for a, b in P.get("TOUCH", []):
-                        g = gap(at[a], at[b]) if i % P.get("TOUCH_EVERY", 1) == 0 else 9e9
-                        if g < nearest.get((a, b), (9e9, 0))[0]: nearest[a, b] = (g, t)
-                    if i in [round(steps * q) for q in P.get("SHOW", [0])]:
-                        items = [(at[n], shades[n]) for n in at]
-                        for v in P.get("VIEWS", ["iso", "front"]): tiles.append(label(draw(items, 430, v), f"{slug} together, {v}, t={t:.2f}"))
+                steps = P.get("STEPS", 1); worst = {}; nearest = {}
+                _pose.clear(); _pose.update(P=P, parts=parts, steps=steps, ok=set(map(frozenset, P.get("JOINED", []))), seen={})
+                with multiprocessing.get_context("fork").Pool(min(4, steps)) as pool:        # the steps do not depend on each other
+                    for w, n in pool.imap_unordered(one_step, range(steps)):
+                        for k_, x in w.items():
+                            if x[0] > worst.get(k_, (0, 0))[0]: worst[k_] = x
+                        for k_, x in n.items():
+                            if x[0] < nearest.get(k_, (9e9, 0))[0]: nearest[k_] = x
+                for i in sorted({round(steps * q) for q in P.get("SHOW", [0])}):
+                    if i >= steps: continue
+                    t = i / max(1, steps); items = [(moved(parts[n], w), shades[n]) for n, w in P["pose"](t).items()]
+                    for v in P.get("VIEWS", ["iso", "front"]): tiles.append(label(draw(items, 430, v), f"{slug} together, {v}, t={t:.2f}"))
                 eps = P.get("EPS", 0.05)
                 for pair, (v, t) in sorted(worst.items(), key=lambda x: -x[1][0]):
                     if v > eps: fails += 1; print(f"  FAIL pose {' + '.join(sorted(pair))}: {v:.3f} mm3 in common at t={t:.3f}")

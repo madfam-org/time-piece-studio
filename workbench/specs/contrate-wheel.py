@@ -69,8 +69,8 @@ def tooth():
     big = module * MANY / 2.0
     tip, point = epicycloid(MANY, module, leaves)
     side = [(math.pi * module / 4.0 - backlash / 2.0, -DEEP - 0.4)]
-    for k in range(9):
-        radius, angle = point(tip * k / 8.0)
+    for k in range(7):
+        radius, angle = point(tip * k / 6.0)
         if radius - big > HIGH:
             break
         side.append((big * (math.pi / (2.0 * MANY) - angle) - backlash / 2.0, radius - big))
@@ -79,13 +79,13 @@ def tooth():
 
 
 def contrate_wheel():
-    out = PITCH + face / 2.0
-    blade = cq.Workplane("YZ").polyline(tooth()).close().extrude(face + 1.0).translate((PITCH - face / 2.0 - 0.5, 0, 0))
-    ring = tube(2.0 * out, 2.0 * out - 2.0 * face, HIGH + DEEP + 2.0, -DEEP - 1.0)
+    blade = cq.Workplane("YZ").polyline(tooth()).close().extrude(face).translate((PITCH - face / 2.0, 0, 0))
+    out = math.hypot(PITCH + face / 2.0, module) + 0.3      # the disc reaches just past the corners of the teeth
     body = disc(2.0 * out, thickness, -DEEP - thickness)
-    body = body.cut(crossings(hub_dia / 2.0, out - WIDE, spokes, 0.5 * WIDE + 1.0, thickness + 2.0, -DEEP - thickness - 1.0))
-    body = body.union(around(blade, teeth).intersect(ring)).union(disc(hub_dia, thickness + 0.6 * DEEP, -DEEP - thickness))
-    return drill(body, bore)
+    body = body.cut(crossings(hub_dia / 2.0 - 0.3, out - WIDE, spokes, 0.5 * WIDE + 1.0, thickness + 2.0, -DEEP - thickness - 1.0))
+    body = body.union(disc(hub_dia, thickness + 0.6 * DEEP, -DEEP - thickness))
+    blades = [blade.val().rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 360.0 * k / teeth) for k in range(teeth)]
+    return drill(body.union(blade.newObject(blades)), bore)
 
 
 def cross_pinion():
