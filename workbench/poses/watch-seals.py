@@ -1,7 +1,7 @@
 S, C = "watch-seals", "watch-case"
 DIVE = dict(case_dia=196, below=52, glass=9, seal=3, valve_dia=14, back=7, buttons=1); SET = dict(wall=35)
 CROWN, BUTTON, VALVE = ("case_tube", "screw_crown", "crown_seal", "stem_ring"), ("push_button", "button_ring", "button_spring", "snap_clip"), ("valve_sleeve", "valve_plunger", "valve_seal", "valve_spring", "valve_clip")
-PARTS = {n: (S, n, SET) for n in CROWN + BUTTON + VALVE}; PARTS["case"] = (C, "round_case", DIVE)
+PARTS = {n: (S, n, dict(wall=38) if n in BUTTON else SET) for n in CROWN + BUTTON + VALVE}; PARTS["case"] = (C, "round_case", DIVE)
 JOINED = [("case", "case_tube"), ("case", "valve_sleeve"), ("case", "button_ring"), ("case_tube", "crown_seal"), ("screw_crown", "crown_seal"), ("case_tube", "stem_ring"), ("push_button", "button_ring"),
           ("push_button", "button_spring"), ("case", "button_spring"), ("push_button", "snap_clip"), ("valve_sleeve", "valve_seal"), ("valve_plunger", "valve_seal"), ("valve_sleeve", "valve_spring"), ("valve_spring", "valve_clip"), ("valve_plunger", "valve_clip")]
 STEPS, SHOW = 16, [0.0, 0.5, 0.9]
