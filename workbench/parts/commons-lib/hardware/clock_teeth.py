@@ -115,6 +115,42 @@ def clock_pinion_outline(leaves, module, teeth, samples=6):
     return repeat(leaf, leaves)
 
 
+def lantern_wheel_outline(teeth, module, leaves, trundle, play, samples=7):
+    """A wheel of `teeth` that drives a lantern pinion of `leaves` round pins, `trundle` thick.
+
+    The middle of a pin runs along the epicycloid traced by the pinion's own pitch circle, and
+    the tooth's flank keeps half a pin away from that path. A tooth is as tall as it must be to
+    hand over to the next one, or as tall as its two flanks let it be."""
+    pitch, roller, half_pin = module * teeth / 2.0, module * leaves / 2.0, trundle / 2.0
+    middle = math.pi / teeth                                # from the middle of a space to the middle of a tooth
+    skew = play / (2.0 * pitch)
+
+    def flank(roll):
+        spin = (pitch + roller) / roller * roll
+        x = (pitch + roller) * math.cos(roll) - roller * math.cos(spin)
+        y = (pitch + roller) * math.sin(roll) - roller * math.sin(spin)
+        dx, dy = pitch * math.cos(roll) - x, pitch * math.sin(roll) - y
+        far = math.hypot(dx, dy)
+        if far < 1e-9:
+            dx, dy, far = 0.0, 1.0, 1.0
+        x, y = x + half_pin * dx / far, y + half_pin * dy / far
+        return math.hypot(x, y), math.atan2(y, x) + skew
+
+    low, high = 0.0, 1.25 * 2.0 * math.pi / teeth           # a quarter more than one pitch
+    if flank(high)[1] > 0.94 * middle:
+        for _ in range(50):
+            at = (low + high) / 2.0
+            if flank(at)[1] < 0.94 * middle:
+                low = at
+            else:
+                high = at
+    foot = pitch - half_pin - 0.35 * module
+    first = flank(0.0)
+    side = [(foot, first[1])] + [flank(high * i / samples) for i in range(samples + 1)]
+    tooth = side + [(radius, 2.0 * middle - angle) for radius, angle in reversed(side)]
+    return repeat([(r * math.cos(a), r * math.sin(a)) for r, a in tooth], teeth)
+
+
 def saw_outline(teeth, tip, root, direction=1, land=0.12):
     """A saw-toothed (ratchet) wheel. With `direction` 1 the steep faces look anticlockwise."""
     step = 360.0 / teeth

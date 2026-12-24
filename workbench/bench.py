@@ -128,6 +128,33 @@ def gap(a, b):
     d = BRepExtrema_DistShapeShape(a.val().wrapped, b.val().wrapped); return d.Value()
 
 
+def drive(part, place, stops, at, steps, start=0.0, stride=0.8, eps=0.004):
+    """{step: turn} for a part pushed on (`place(turn)`) as far as solid stops let it, with `stops` posed by `at(t)`.
+
+    One settling period, then one that counts. Solids, not outlines: slow, so only for what a plane cannot show."""
+    lo = lambda q, others: sum(common(moved(part, place(q)), o) for o in others) > eps
+    out, a = {}, start
+    for i in range(-steps, steps):
+        where = at((i % steps) / steps); others = [moved(stops[n], where[n]) for n in stops]
+        if lo(a, others):
+            hit = a
+            for _ in range(40):
+                a -= stride
+                if not lo(a, others): break
+                hit = a
+            else: raise ValueError(f"jammed at step {i % steps}")
+        else:
+            hit = a + stride
+            for _ in range(80):
+                if lo(hit, others): break
+                a, hit = hit, hit + stride
+            else: raise ValueError(f"runs free at step {i % steps}")
+        for _ in range(5):
+            mid = (a + hit) / 2; a, hit = (a, mid) if lo(mid, others) else (mid, hit)
+        out[i % steps] = a
+    return out
+
+
 def main(out, slugs):
     out = Path(out); out.mkdir(parents=True, exist_ok=True); fails = 0
     for slug in slugs:
@@ -170,7 +197,7 @@ def main(out, slugs):
         pf = HERE / f"poses/{slug}.py"
         if pf.exists():
             try:
-                P = {"run": run, "solid": solid, "loc": loc, "math": math, "cq": cq}; exec(pf.read_text(), P)
+                P = {"run": run, "solid": solid, "loc": loc, "math": math, "cq": cq, "drive": drive, "common": common, "moved": moved, "gap": gap}; exec(pf.read_text(), P)
                 parts = {n: solid(*spec) for n, spec in P["PARTS"].items()}; cl = P.get("COLOURS", {})
                 shades = {n: cl.get(n) or (manifest(sp[0])["parts"][[x["id"] for x in manifest(sp[0])["parts"]].index(sp[1])]["color"]) for n, sp in P["PARTS"].items()}
                 ok = set(map(frozenset, P.get("JOINED", []))); steps = P.get("STEPS", 1); worst = {}; nearest = {}

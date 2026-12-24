@@ -36,8 +36,12 @@ def arbor(steps, z=0.0):
     """A stepped shaft from (diameter, length) steps, the first one standing on `z`."""
     outline = [(0.0, z)]
     for diameter, length in steps:
-        outline += [(diameter / 2.0, z), (diameter / 2.0, z + length)]
+        if outline[-1] == (diameter / 2.0, z):      # as thick as the step below: carry on up
+            outline.pop()
+        else:
+            outline.append((diameter / 2.0, z))
         z += length
+        outline.append((diameter / 2.0, z))
     return turned(outline + [(0.0, z)])
 
 
