@@ -82,9 +82,15 @@ def hole_jewel():
 
 
 def cap_jewel():
+    """Flat below, domed above; the crown of the dome is a small flat, where the spring presses."""
     edge = 0.3 * cap_height
+    rise = cap_height - edge
+    ball = (CAP * CAP + rise * rise) / (2.0 * rise)
+    crown = 0.16 * CAP
+    def height(r):
+        return cap_height - ball + math.sqrt(ball * ball - r * r)
     dome = (cq.Workplane("XZ").moveTo(0, 0).lineTo(CAP - 0.3, 0).lineTo(CAP, 0.3 * edge).lineTo(CAP, edge)
-            .threePointArc((0.72 * CAP, edge + 0.72 * (cap_height - edge)), (0, cap_height)).close())
+            .threePointArc((0.6 * CAP, height(0.6 * CAP)), (crown, height(crown))).lineTo(0, height(crown)).close())
     return dome.revolve(360.0, (0, 0, 0), (0, 1, 0))
 
 
@@ -109,7 +115,7 @@ def block():
     body = turned([(hole, floor), (BLOCK, floor), (BLOCK, TOP), (room - 0.55 * wall, TOP), (room - 0.55 * wall, LIP + strip + 0.3), (room, LIP + strip + 0.3),
                    (room, high), (OUT + 0.05, high), (slope(SEAT, 0.05), SEAT), (max(hole, slope(SEAT) - 0.5 * wall), low), (hole, low)])
     for k in range(3):                        # the gaps the spring's ears go down through
-        body = body.cut(sector(room - 2.0 * wall, room, 120.0 * k + 40.0, 120.0 * k + 72.0, TOP, LIP + strip + 0.2))
+        body = body.cut(sector(room - 2.0 * wall, room + 0.15 * wall, 120.0 * k + 40.0, 120.0 * k + 72.0, TOP, LIP + strip + 0.2))
     return body
 
 
