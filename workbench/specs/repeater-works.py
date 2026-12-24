@@ -51,7 +51,7 @@ PARTS = "clock_teeth clock_wheels clock_bars"
 FRAME = ("millimetres, +z toward the viewer, the minute axis at the origin, every part drawn silent: racks and arbor home, hammers just off the gongs. The racks turn round a post to the upper left. The governor lies below by itself.",
          "milímetros, +z hacia quien mira, el eje de los minutos en el origen, cada pieza dibujada en silencio: cremalleras y eje en su sitio, los martillos apenas separados de los timbres. Las cremalleras giran en un poste arriba a la izquierda. El regulador queda abajo, aparte.")
 FIT = ("""
-**Pushing.** The lever turns the arbor back by a quarter turn and winds its spring. Nothing holds the racks any more, and light springs of their own bring each beak down on its snail. The hour rack works with the `hour_snail` of `striking-works` at the same `snail_dia`, on a post of its own.
+**Pushing.** The lever turns the arbor back by a quarter turn and winds its spring. Nothing holds the racks any more, and light springs of their own bring each beak down on its snail. The hour rack works with the `hour_snail` of `striking-works` at the same `snail_dia`, `thickness` and `gap`, on a post of its own and seated a hair lower than the rack's beak, so that its hub stays clear.
 
 **Sounding.** Let go, and the arbor comes back. Its ridge runs in a wide slot in each hub. The slot of the hour rack ends first, so the hours sound first: as many teeth pass the low hammer as steps were missing. The slot of the quarters ends next, then the one of the minutes. At 12:59 that is twelve low notes, three double ones and fourteen high ones.
 
@@ -61,7 +61,7 @@ FIT = ("""
 
 **Left out:** the piece that keeps the minutes right in the last seconds of a quarter, and the one that lets nothing sound unless the lever was pushed all the way.
 """, """
-**Al empujar.** La palanca regresa el eje un cuarto de vuelta y le da cuerda a su resorte. Ya nada detiene las cremalleras, y sus propios resortes suaves bajan cada pico sobre su caracol. La cremallera de las horas trabaja con el `hour_snail` de `striking-works` con el mismo `snail_dia`, en un poste propio.
+**Al empujar.** La palanca regresa el eje un cuarto de vuelta y le da cuerda a su resorte. Ya nada detiene las cremalleras, y sus propios resortes suaves bajan cada pico sobre su caracol. La cremallera de las horas trabaja con el `hour_snail` de `striking-works` con los mismos `snail_dia`, `thickness` y `gap`, en un poste propio y apenas más abajo que el pico, para que su cubo no estorbe.
 
 **Al sonar.** Se suelta, y el eje regresa. Su cresta corre en una ranura ancha en cada cubo. La ranura de las horas termina primero, así que primero suenan las horas: pasan por el martillo grave tantos dientes como escalones faltaban. Luego termina la de los cuartos, y al final la de los minutos. A las 12:59 son doce notas graves, tres dobles y catorce agudas.
 
