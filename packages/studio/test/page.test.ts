@@ -6,7 +6,7 @@ import { KINDS, MECHANISMS, type Mechanism } from '@time-piece-studio/catalogue'
 import { deadBeat } from '@time-piece-studio/motion'
 import { site } from '../build/site.ts'
 import { DEAD_BEAT_HISTORY } from '../src/dead-beat-words.ts'
-import { widths } from '../src/landing-page.ts'
+import { lettersOf, widths } from '../src/landing-page.ts'
 import { LANGUAGES } from '../src/language.ts'
 import { DEAD_BEAT_ADDRESS, partsOfTheLaw } from '../src/mechanism-page.ts'
 import { FILE_KINDS, PACK_FOLDER, partOf, readPack } from '../src/parts.ts'
@@ -119,7 +119,7 @@ for (const language of LANGUAGES) {
       const made = (mechanisms as readonly (keyof typeof MECHANISMS)[]).filter((one) => 'page' in MECHANISMS[one]).length
       if (id !== 'pendulum-clock') assert.ok(mechanisms.length === 0 || box.includes(`<span>${made} ${of} ${mechanisms.length}<`), id)
     }
-    assert.match(text, new RegExp(`<p>1 ${of} 5<`))
+    assert.match(text, new RegExp(`<p>1 ${of} 5 `))
   })
 
   test(`${language}: the landing lists every mechanism once, and only what has a page is a link`, () => {
@@ -134,10 +134,10 @@ for (const language of LANGUAGES) {
 
   test(`${language}: every row of a shelf is full, and no box is too narrow or too wide for the style sheet`, () => {
     for (const worn of [true, false]) {
-      const names = Object.values(KINDS).filter((kind) => kind.worn === worn).map(({ name }) => name[language])
+      const letters = Object.values(KINDS).filter((kind) => kind.worn === worn).map((kind) => lettersOf(kind, language))
       for (const [columns, first] of [[24, 14], [24, 24], [12, 12]] as const) {
-        const taken = widths(names, columns, first)
-        assert.equal(taken.length, names.length)
+        const taken = widths(letters, columns, first)
+        assert.equal(taken.length, letters.length)
         assert.ok(taken.every((width) => width >= 3 && width <= 8), taken.join())
         let room: number = first
         for (const width of taken) {

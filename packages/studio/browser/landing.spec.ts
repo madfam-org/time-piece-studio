@@ -51,8 +51,23 @@ test('the open box stands on the first board, and every box stands on one', asyn
   const rows = [...new Set(feet)]
   expect(rows.length).toBeLessThan(feet.length / 1.5)
   const open = await page.locator('.open').evaluate((box) => Math.round(box.getBoundingClientRect().bottom))
-  if ((page.viewportSize()?.width ?? 0) > 960) expect(Math.abs(open - (rows[0] ?? 0))).toBeLessThanOrEqual(1)
+  if ((page.viewportSize()?.width ?? 0) > 1240) expect(Math.abs(open - (rows[0] ?? 0))).toBeLessThanOrEqual(1)
   else expect(open).toBeLessThan(rows[0] ?? 0)
+})
+
+test('no two boxes of a row overlap, and none leaves the shelf', async ({ page }) => {
+  await page.goto(ES)
+  await page.evaluate(() => document.fonts.ready)
+  for (const width of [320, 390, 737, 961, 1241, 1366, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    const over = await page.locator('.carton, .slot').evaluateAll((all) => {
+      const at = all.map((box) => [box, ...box.children].map((it) => it.getBoundingClientRect())).map((boxes) => ({
+        left: Math.min(...boxes.map(({ left }) => left)), right: Math.max(...boxes.map(({ right }) => right)), foot: Math.round(boxes[0]?.bottom ?? 0),
+      }))
+      return at.filter(({ left, right, foot }, i) => left < 0 || right > innerWidth || (at[i + 1]?.foot === foot && right > (at[i + 1]?.left ?? 0))).length
+    })
+    expect(over, `at ${width}`).toBe(0)
+  }
 })
 
 test('it turns by dragging and by the keyboard, and stands still until then', async ({ page }) => {
@@ -84,7 +99,7 @@ test('the button and the two parts lead to the page of the first mechanism', asy
   await page.goto(ES)
   await page.locator('.open').getByRole('link', { name: words.open }).click()
   await expect(page).toHaveURL(new RegExp(`${DEAD_BEAT_ADDRESS.es}$`))
-  await page.getByRole('link', { name: 'Time Piece Studio, inicio' }).click()
+  await page.getByRole('link', { name: /^Time Piece Studio\s+\(inicio\)$/ }).click()
   await expect(page).toHaveURL(new RegExp(`${ES}$`))
   await page.locator('.use').getByRole('link', { name: '1 Rueda de escape' }).click()
   await expect(page).toHaveURL(new RegExp(`${DEAD_BEAT_ADDRESS.es}#escape-wheel$`))
@@ -103,10 +118,10 @@ test('at every width nothing is wider than the screen, no box loses a word, and 
     await page.goto(`${LANDING_ADDRESS[language]}#hand-wound-watch`)
     await live(page)
     await page.evaluate(() => document.fonts.ready)
-    for (const width of [320, 390, 641, 768, 961, 1100, 1440, 1920]) {
+    for (const width of [320, 390, 737, 768, 961, 1100, 1241, 1366, 1425, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 })
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${language} at ${width}`).toBeLessThanOrEqual(width)
-      const lost = await page.locator('.lid, .base, .slot, .open .take, .open li, .open h2, .inside li').evaluateAll((all) => all.filter((it) => it.scrollWidth > it.clientWidth + 1).map((it) => it.textContent))
+      const lost = await page.locator('.lid, .base, .slot > *, .open .take, .open li, .open h2, .inside li').evaluateAll((all) => all.filter((it) => it.scrollWidth > it.clientWidth + 1).map((it) => it.textContent))
       expect(lost, `${language} at ${width}`).toEqual([])
     }
   }

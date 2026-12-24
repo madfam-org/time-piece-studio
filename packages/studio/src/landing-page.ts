@@ -27,11 +27,11 @@ function addressOf({ page, name }: Mechanism, language: Language): string | null
 }
 
 /**
- * How many of a shelf's columns each box takes: more for a longer name, and enough to fill every row to its end.
+ * How many of a shelf's columns each box takes: more for more letters, and enough to fill every row to its end.
  * The first row can be shorter, where the open box stands on it. The last row keeps what is left over.
  */
-export function widths(names: readonly string[], columns: number, first = columns): number[] {
-  const boxes = names.map(({ length }) => ({ length, width: length <= 14 ? 3 : length <= 24 ? 4 : 5 }))
+export function widths(letters: readonly number[], columns: number, first = columns): number[] {
+  const boxes = letters.map((length) => ({ length, width: length <= 14 ? 3 : length <= 24 ? 4 : 5 }))
   let row: typeof boxes = []
   let room = first
   const fill = (): void => {
@@ -50,6 +50,10 @@ export function widths(names: readonly string[], columns: number, first = column
   if (room <= row.length) fill()
   return boxes.map(({ width }) => width)
 }
+
+/** How much a box has to show, in letters of its name. Five cells, or the words for none, need more than a short name does. */
+export const lettersOf = ({ name, mechanisms }: Kind, language: Language): number =>
+  Math.max(name[language].length, mechanisms.length === 0 || mechanisms.length > 4 ? 15 : 0)
 
 export function landingPage(language: Language, pack: Pack, assets: PageAssets): Html {
   const words = LANDING_WORDS[language]
@@ -77,8 +81,8 @@ export function landingPage(language: Language, pack: Pack, assets: PageAssets):
 
   const shelf = (worn: boolean, firstRow: number): Html => {
     const group = kinds.filter(([, kind]) => kind.worn === worn)
-    const names = group.map(([, { name }]) => name[language])
-    const [desk, table] = [widths(names, 24, firstRow), widths(names, 12)]
+    const letters = group.map(([, kind]) => lettersOf(kind, language))
+    const [desk, table] = [widths(letters, 24, firstRow), widths(letters, 12)]
     return html`<ul class="boxes" role="list">${group.map((kind, i) => box(kind, [desk[i] ?? 4, table[i] ?? 4]))}</ul>`
   }
 
@@ -93,7 +97,7 @@ ${masthead({ language, address: LANDING_ADDRESS })}
 <div class="view">${mechanism(law, law.at(0), first.still)}</div>
 <div class="hand" hidden><p>${words.inside}</p><div class="track"><svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">${pushes(law)}</svg><input type="range" min="0" max="1" step="0.005" value="0" aria-label="${words.turn}"></div></div>
 <ul class="rest">${open.mechanisms.filter((id) => id !== INSIDE_OPEN).map(cell)}</ul>
-<div class="label"><h2>${open.name[language]}</h2><p>${count(open.mechanisms)}</p></div>
+<div class="label"><h2>${open.name[language]}</h2><p>${words.made(made(open.mechanisms), open.mechanisms.length).join(' ')}</p></div>
 <a class="take" href="${firstAddress}">${words.open}</a>
 </div>
 <h2 class="edge">${words.worn}</h2>

@@ -28,5 +28,12 @@ for (const language of LANGUAGES) {
     await page.locator('#box-hand-wound-watch').click()
     await page.waitForTimeout(1200)
     await picture('box')
+    if (project.name !== 'desktop') return
+    for (const width of [1024, 1366]) {
+      await page.setViewportSize({ width, height: 768 })
+      await page.goto(LANDING_ADDRESS[language])
+      await page.evaluate(() => document.fonts.ready)
+      await picture(`first-${width}`)
+    }
   })
 }

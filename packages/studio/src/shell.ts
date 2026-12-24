@@ -35,7 +35,7 @@ export interface Page {
 export function masthead({ language, address }: Pick<Page, 'language' | 'address'>): Html {
   const other = OTHER[language]
   const name = html`<span lang="en">Time Piece Studio</span>`
-  return html`<header>${address === LANDING_ADDRESS ? html`<span class="studio">${name}</span>` : html`<a class="studio" href="${LANDING_ADDRESS[language]}">${name}<span class="said">, ${HOME[language]}</span></a>`}<a href="${address[other.language]}" hreflang="${other.language}" lang="${other.language}">${other.name}</a></header>`
+  return html`<header>${address === LANDING_ADDRESS ? html`<span class="studio">${name}</span>` : html`<a class="studio" href="${LANDING_ADDRESS[language]}">${name}<span class="said"> (${HOME[language]})</span></a>`}<a href="${address[other.language]}" hreflang="${other.language}" lang="${other.language}">${other.name}</a></header>`
 }
 
 /** A whole page round its main part. */
