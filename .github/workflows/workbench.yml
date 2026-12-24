@@ -50,6 +50,9 @@ jobs:
         if: always()
         run: |
           xvfb-run -a python3 workbench/bench.py sheets ${{ matrix.group }}
+      - name: One question
+        if: always()
+        run: test ! -f workbench/probe.py || python3 workbench/probe.py
       - if: always()
         id: n
         run: echo "n=$(echo '${{ matrix.group }}' | tr ' ' '_' | cut -c1-80)" >> "$GITHUB_OUTPUT"
