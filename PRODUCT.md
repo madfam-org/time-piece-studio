@@ -61,12 +61,12 @@ There is no sign-in, no account, no tracking and no sale.
 
 ## Brand Commitments
 
-«Time Piece Studio» is the working title, in both languages. It is not claimed as a mark. No logo, palette or typeface
-is decided.
+«Time Piece Studio» is the working title, in both languages. It is not claimed as a mark. The look is «Model kit»,
+chosen on 2026-12-24: its colours, typeface and rules are in [`DESIGN.md`](DESIGN.md). No logo is decided.
 
 ## Evidence on Hand
 
-- Commons parts, drafted and not merged yet: an escape wheel, its pallets, a pendulum and a segment display.
+- Commons parts: an escape wheel and its anchor are in the library. A pendulum and a segment display are drafted there.
 - A proof that the wheel and the pallets turn together without overlapping, run on named and random dimensions.
 - **Absent, and never to be invented:** a photograph or a report of a part that somebody built (nobody has built one
   yet), a figure of accuracy, a testimonial, a count of visitors, a manufacturer's photograph or manual.

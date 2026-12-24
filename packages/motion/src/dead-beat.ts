@@ -34,6 +34,15 @@ export interface DeadBeatMoment {
   readonly anchor: number
   readonly wheel: number
   readonly stage: DeadBeatStage
+  /** Where the tooth touches the pallet, in millimetres from the arbor of the wheel, y up. */
+  readonly contact: readonly [x: number, y: number]
+}
+
+/** One of the four parts of a period, from one count of periods to another. The first begins before zero. */
+export interface DeadBeatSpan {
+  readonly stage: DeadBeatStage
+  readonly from: number
+  readonly to: number
 }
 
 export interface DeadBeat {
@@ -43,6 +52,8 @@ export interface DeadBeat {
   readonly centreDistance: number
   /** The pendulum must swing further than this to each side, or no tooth is let go and the clock stops. */
   readonly leastSwing: number
+  /** The four stages of one period, in order, with no gap between them. */
+  readonly spans: readonly [DeadBeatSpan, DeadBeatSpan, DeadBeatSpan, DeadBeatSpan]
   /** Both angles at a moment, counted in whole periods of the pendulum from an end of its swing. */
   at(phase: number): DeadBeatMoment
 }
@@ -110,7 +121,7 @@ export function deadBeat(parts: DeadBeatParts, swing = 3): DeadBeat {
   const teethBetween = Math.floor((reach(near) + reach(near)) / pitch)
   const exitRest = reach(near) - teethBetween * pitch
 
-  const within = (phase: number): DeadBeatMoment => {
+  const within = (phase: number): Omit<DeadBeatMoment, 'contact'> => {
     const anchor = swing * Math.cos(2 * Math.PI * phase)
     if (phase <= 0.5) {
       if (anchor > corner) return { anchor, wheel: entryRest, stage: 'entry-rest' }
@@ -124,14 +135,29 @@ export function deadBeat(parts: DeadBeatParts, swing = 3): DeadBeat {
     return { anchor, wheel: entryRest + pitch, stage: 'entry-rest' }
   }
 
+  /** The count at which the anchor passes an angle, on its way down in the first half and on its way back in the second. */
+  const passes = (angle: number): number => Math.acos(angle / swing) / (2 * Math.PI)
+  const [entryLeaves, exitLands] = [passes(corner), passes(corner - impulse)]
+  const [exitLeaves, entryLands] = [1 - passes(-corner), 1 - passes(impulse - corner)]
+
   return {
     pitch,
     centreDistance,
     leastSwing,
+    spans: [
+      { stage: 'entry-rest', from: entryLands - 1, to: entryLeaves },
+      { stage: 'entry-impulse', from: entryLeaves, to: exitLands },
+      { stage: 'exit-rest', from: exitLands, to: exitLeaves },
+      { stage: 'exit-impulse', from: exitLeaves, to: entryLands },
+    ],
     at(phase) {
       const whole = Math.floor(phase)
       const moment = within(phase - whole)
-      return { ...moment, wheel: moment.wheel + whole * pitch }
+      // A tooth's tip points where the wheel's angle says, but for the whole teeth between one pallet and the other.
+      const entry = moment.stage === 'entry-rest' ? entryRest : moment.wheel
+      const tooth = radians(moment.stage.startsWith('entry') ? entry : moment.wheel + teethBetween * pitch)
+      const contact = [radius * Math.sin(tooth), radius * Math.cos(tooth)] as const
+      return { ...moment, contact, wheel: moment.wheel + whole * pitch }
     },
   }
 }

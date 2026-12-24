@@ -7,7 +7,9 @@ License, version 3 only (AGPL-3.0-only). See the LICENSE file for the full text.
 Documentation (the Markdown files) is licensed under the MIT licence.
 
 Shapes taken from the hyperobjects Commons (https://github.com/madfam-org/solid-hyperobjects) keep their own licence,
-CERN-OHL-W-2.0.
+CERN-OHL-W-2.0. That covers every file in packages/studio/assets/parts, built from the commit that parts.json names.
+
+The typeface in packages/studio/assets/fonts is Gabarito, under the SIL Open Font License 1.1 (OFL.txt beside it).
 
 If you modify this program and make it available to users over a network, the AGPL (section 13) requires you to offer
 those users the Corresponding Source of your modified version.

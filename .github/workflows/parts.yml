@@ -1,0 +1,59 @@
+# The parts' files, built again from the Commons commit they name.
+#
+# The files a visitor takes away are committed here. This builds them from the pinned commit with pinned tools and
+# fails unless every byte is the same, so nobody can change one by hand. GitHub-hosted, read-only, no secret.
+
+name: Parts
+
+on:
+  pull_request:
+    paths: ['packages/studio/assets/parts/**', 'scripts/build-parts.*', '.github/workflows/parts.yml']
+
+permissions:
+  contents: read
+
+env:
+  COMMONS_COMMIT: f49ac868a851a0363c4b13a239f8c4dfb74a0448
+  PARTS: escape-wheel escapement-pallets
+
+jobs:
+  parts:
+    name: Parts are what the Commons builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The Commons at its commit
+        run: |
+          set -euo pipefail
+          git init -q "$RUNNER_TEMP/commons"
+          git -C "$RUNNER_TEMP/commons" fetch -q --depth 1 https://github.com/madfam-org/solid-hyperobjects "$COMMONS_COMMIT"
+          git -C "$RUNNER_TEMP/commons" checkout -q --detach FETCH_HEAD
+      - name: The CAD kernel (pinned, checksum-verified)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgl1 libglib2.0-0t64 libxrender1
+          python3.12 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q --require-hashes --only-binary :all: -r scripts/build-parts.txt
+      - name: Build
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          rm -rf packages/studio/assets/parts
+          read -ra parts <<< "$PARTS"
+          "$RUNNER_TEMP/venv/bin/python" scripts/build-parts.py "$RUNNER_TEMP/commons" "${parts[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parts
+          path: packages/studio/assets/parts
+          retention-days: 7
+      - name: The same bytes as the committed files
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all -- packages/studio/assets/parts | tee "$RUNNER_TEMP/changed"
+          test ! -s "$RUNNER_TEMP/changed"
+          test "$(git ls-files packages/studio/assets/parts | wc -l)" -ge 7

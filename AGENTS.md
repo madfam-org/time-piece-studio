@@ -16,7 +16,7 @@ Conventional commits, on a feature branch, never on `main`.
 ## What this is
 
 A public studio that shows every kind of watch and clock and how each one works, in 3D, in Spanish and English.
-Status: **early. There is no page yet and nothing is deployed.** What it is for, and for whom, is
+Status: **early. One mechanism has its page, the dead-beat anchor, and nothing is deployed.** What it is for, and for whom, is
 [`PRODUCT.md`](PRODUCT.md): read it before you write a word or a pixel.
 
 ## Layout
@@ -25,7 +25,8 @@ Status: **early. There is no page yet and nothing is deployed.** What it is for,
 |---|---|
 | `packages/motion` | The laws the mechanisms move by: pure functions of a part's own dimensions. No shapes and no drawing |
 | `packages/catalogue` | The kinds of watch and clock and their mechanisms, in both languages, and which are covered |
-| `scripts` | The tool that writes the reference motion from the Commons |
+| `packages/studio` | The pages: static HTML in both languages, one style sheet, the script that turns the mechanisms, and the parts' files |
+| `scripts` | The tools that take the reference motion and the parts' files from the Commons |
 
 Packages export their TypeScript sources; nothing is published. Node runs them as they are, with no build.
 
@@ -35,9 +36,12 @@ Packages export their TypeScript sources; nothing is published. Node runs them a
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm typecheck
 pnpm test
+pnpm --filter @time-piece-studio/studio build          # writes packages/studio/dist/site
+pnpm --filter @time-piece-studio/studio serve          # that site, on this machine only
+pnpm --filter @time-piece-studio/studio test:browser   # the built site in Chromium, at two sizes
 ```
 
-CI runs those three, and a secret scan over the whole history.
+CI runs all but `serve`, and a secret scan over the whole history.
 
 ## Working rules
 
@@ -45,6 +49,11 @@ CI runs those three, and a secret scan over the whole history.
   [`solid-hyperobjects`](https://github.com/madfam-org/solid-hyperobjects) first, then taken from one pinned commit.
 - **A law of motion is checked against the Commons.** `packages/motion/test/reference` holds the motion that the
   Commons' own proof uses, with the commit it came from. Change a law only together with that proof.
+- **The parts' files are built, never edited.** `scripts/build-parts.py` writes `packages/studio/assets/parts` from one
+  clean checkout of the Commons, with its commit and the digest of every file. The build refuses a file that differs.
+- **How a page looks is decided** in [`DESIGN.md`](DESIGN.md), and why in `packages/studio/.impeccable/surfaces`: read both before
+  you change a pixel. `DESIGN.md` also says how to make the next mechanism's page.
+- **A page works with no script and no 3D.** The drawing is on the page; the solid takes its place where it can.
 - **Archetypes only.** Never model, draw or present a particular commercial watch, a logo, a wordmark or a dial
   signature. A maker's name appears only in history, with its source. No manufacturer's photograph or manual.
 - **Every text exists in Spanish and in English**, in the same change.

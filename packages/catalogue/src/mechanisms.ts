@@ -28,7 +28,7 @@ export interface Mechanism {
 const m = (group: Group, slice: Slice, es: string, en: string): Mechanism => ({ group, slice, name: { es, en } })
 
 export const MECHANISMS = {
-  'dead-beat': m('escapement', 1, 'Áncora de reposo', 'Dead-beat anchor'),
+  'dead-beat': { ...m('escapement', 1, 'Áncora de reposo', 'Dead-beat anchor'), page: 'dead-beat' },
   'swiss-lever': m('escapement', 1, 'Áncora suiza', 'Swiss lever'),
   recoil: m('escapement', 2, 'Áncora de retroceso', 'Recoil anchor'),
   verge: m('escapement', 2, 'Paletas, con foliot o con volante', 'Verge, with foliot or with balance'),
