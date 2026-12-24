@@ -1,1 +1,1 @@
-duplex-escapement
+gravity-escapement

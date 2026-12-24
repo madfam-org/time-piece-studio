@@ -42,7 +42,7 @@ def test(v={},draw=None,A=80,n=120):
     return m
 if __name__=='__main__':
     print(test({},[0,125 if len(sys.argv)<3 else int(sys.argv[2])])); c=Counter()
-    for v in samples('coaxial-escapement',int(sys.argv[1]),3):
+    for v in samples('coaxial-escapement',int(sys.argv[1]),int((sys.argv+[0,0,3])[3]) if len(sys.argv)>3 else 3):
         m=test(v,n=80); c.update(m or ['ok'])
         if m and sum(c.values())-c['ok']<6: print(m,*[f"{k}={v[k]}" for k in ("teeth","outer_dia","drop","swing","lock","roller_dia","balance_lift")])
     print(c)
