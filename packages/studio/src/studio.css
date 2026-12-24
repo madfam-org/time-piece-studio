@@ -325,7 +325,9 @@ footer { display: grid; gap: 0.5rem; padding: 2.5rem var(--edge) 3rem; backgroun
   .shelf { grid-template-columns: repeat(12, 1fr); }
   .shelf .title { grid-area: 1 / 1 / 2 / 7; align-self: start; padding-right: 1.5rem; }
   /* The view gives up height here, so that the first boxes of the next shelf are on the first screen. */
+  .shelf .title h1 { font-size: clamp(3.25rem, 6.4vw, 6rem); }
   .open { grid-area: 1 / 7 / 2 / -1; grid-template-rows: minmax(14rem, 1fr) auto auto; }
+  .open .rest { grid-auto-rows: auto; }
   .title ~ .edge { position: relative; grid-area: 2 / 1 / 3 / -1; }
   /* The open box still stands on a board, now one of its own. */
   .title ~ .edge::before { content: ""; position: absolute; z-index: -1; top: calc(0rem - var(--air) - var(--board)); left: -100vw; right: -100vw; height: var(--board); background: var(--plastic); }
