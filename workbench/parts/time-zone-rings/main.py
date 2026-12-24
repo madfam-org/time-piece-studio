@@ -41,21 +41,21 @@ def PARAM(getter, default):
 
 
 target_part = str(PARAM(lambda: target_part, "city_ring"))
-ring_dia = int(PARAM(lambda: ring_dia, 190))
-word_size = int(PARAM(lambda: word_size, 5))
-word_room = int(PARAM(lambda: word_room, 34))
-hour_size = int(PARAM(lambda: hour_size, 8))
+ring_dia = float(PARAM(lambda: ring_dia, 190))
+word_size = float(PARAM(lambda: word_size, 5))
+word_room = float(PARAM(lambda: word_room, 34))
+hour_size = float(PARAM(lambda: hour_size, 8))
 relief = float(PARAM(lambda: relief, 0.7))
-thickness = int(PARAM(lambda: thickness, 2))
+thickness = float(PARAM(lambda: thickness, 2))
 play = float(PARAM(lambda: play, 0.4))
 module = float(PARAM(lambda: module, 1.2))
 wheel_teeth = int(PARAM(lambda: wheel_teeth, 48))
 leaves = int(PARAM(lambda: leaves, 12))
-star_dia = int(PARAM(lambda: star_dia, 22))
-blade = int(PARAM(lambda: blade, 1))
-pipe_bore = int(PARAM(lambda: pipe_bore, 7))
+star_dia = float(PARAM(lambda: star_dia, 22))
+blade = float(PARAM(lambda: blade, 1))
+pipe_bore = float(PARAM(lambda: pipe_bore, 7))
 pipe_wall = float(PARAM(lambda: pipe_wall, 1.2))
-pipe_length = int(PARAM(lambda: pipe_length, 10))
+pipe_length = float(PARAM(lambda: pipe_length, 10))
 
 # inline-parts: clock_teeth clock_wheels clock_jumps clock_marks
 

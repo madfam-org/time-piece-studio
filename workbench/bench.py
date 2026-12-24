@@ -175,7 +175,7 @@ def main(out, slugs):
                 for p in mine:
                     n = round((p["max"] - p["min"]) / p["step"]); d = round((p["default"] - p["min"]) / p["step"])
                     i = rnd.randint(0, n) if wide else max(0, min(n, d + round(rnd.gauss(0, 0.18) * n)))
-                    x = p["min"] + i * p["step"]; v[p["id"]] = int(round(x)) if isinstance(p["default"], int) else round(x, 4)
+                    x = p["min"] + i * p["step"]; v[p["id"]] = round(x, 4) if p.get("unit") else int(round(x))
                 if all(holds(c["expression"], {**defaults, **v}) for c in m["constraints"]): cases.append((f"random {got}", v)); got += 1
             worst = 0
             for name, v in cases:

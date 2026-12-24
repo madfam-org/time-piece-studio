@@ -38,15 +38,15 @@ def PARAM(getter, default):
 
 target_part = str(PARAM(lambda: target_part, "moon_disc"))
 moon_teeth = int(PARAM(lambda: moon_teeth, 59))
-disc_dia = int(PARAM(lambda: disc_dia, 90))
-moon_dia = int(PARAM(lambda: moon_dia, 26))
+disc_dia = float(PARAM(lambda: disc_dia, 90))
+moon_dia = float(PARAM(lambda: moon_dia, 26))
 stars = int(PARAM(lambda: stars, 9))
 relief = float(PARAM(lambda: relief, 0.8))
-thickness = int(PARAM(lambda: thickness, 2))
-bore = int(PARAM(lambda: bore, 5))
-finger_reach = int(PARAM(lambda: finger_reach, 20))
+thickness = float(PARAM(lambda: thickness, 2))
+bore = float(PARAM(lambda: bore, 5))
+finger_reach = float(PARAM(lambda: finger_reach, 20))
 blade = float(PARAM(lambda: blade, 1.2))
-screw_dia = int(PARAM(lambda: screw_dia, 3))
+screw_dia = float(PARAM(lambda: screw_dia, 3))
 
 # inline-parts: clock_wheels clock_jumps
 

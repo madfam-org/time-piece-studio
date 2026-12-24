@@ -37,17 +37,17 @@ def PARAM(getter, default):
 
 
 target_part = str(PARAM(lambda: target_part, "hour_disc"))
-disc_dia = int(PARAM(lambda: disc_dia, 84))
-figure_size = int(PARAM(lambda: figure_size, 12))
+disc_dia = float(PARAM(lambda: disc_dia, 84))
+figure_size = float(PARAM(lambda: figure_size, 12))
 relief = float(PARAM(lambda: relief, 0.8))
 disc_hours = int(PARAM(lambda: disc_hours, 12))
-star_dia = int(PARAM(lambda: star_dia, 44))
-finger_reach = int(PARAM(lambda: finger_reach, 22))
-thickness = int(PARAM(lambda: thickness, 2))
-bore = int(PARAM(lambda: bore, 5))
-arbor_dia = int(PARAM(lambda: arbor_dia, 6))
+star_dia = float(PARAM(lambda: star_dia, 44))
+finger_reach = float(PARAM(lambda: finger_reach, 22))
+thickness = float(PARAM(lambda: thickness, 2))
+bore = float(PARAM(lambda: bore, 5))
+arbor_dia = float(PARAM(lambda: arbor_dia, 6))
 blade = float(PARAM(lambda: blade, 1.2))
-screw_dia = int(PARAM(lambda: screw_dia, 3))
+screw_dia = float(PARAM(lambda: screw_dia, 3))
 
 # inline-parts: clock_wheels clock_jumps clock_marks
 

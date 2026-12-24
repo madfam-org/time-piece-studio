@@ -132,7 +132,7 @@ def build(slug):
     dest = OUT / slug; (dest / "docs").mkdir(parents=True, exist_ok=True)
     (dest / "project.json").write_text(json.dumps(man, ensure_ascii=False, indent=2) + "\n")
     lic = HERE / "LICENSE.cern"; shutil.copy(lic, dest / "LICENSE")
-    reads = "\n".join(f"{p['id']} = {'int' if isinstance(p['default'], int) else 'float'}(PARAM(lambda: {p['id']}, {p['default']}))" for p in ps)
+    reads = "\n".join(f"{p['id']} = {'float' if p.get('unit') else 'int'}(PARAM(lambda: {p['id']}, {p['default']}))" for p in ps)
     wrap = lambda t: textwrap.fill(" ".join(t.split()), 98)
     table = "\n".join(f"  - {m['id']}: {m['wen'][0].lower() + m['wen'][1:]}" for m in modes)
     parts = s.get("PARTS", "clock_wheels")

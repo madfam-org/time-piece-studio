@@ -97,7 +97,7 @@ def samples(slug, n, seed=1, wide=0.4):
         for p in m["parameters"]:
             k = round((p["max"] - p["min"]) / p["step"]); d = round((p["default"] - p["min"]) / p["step"])
             i = rnd.randint(0, k) if w else max(0, min(k, d + round(rnd.gauss(0, .15) * k)))
-            x = p["min"] + i * p["step"]; v[p["id"]] = int(round(x)) if isinstance(p["default"], int) else round(x, 4)
+            x = p["min"] + i * p["step"]; v[p["id"]] = round(x, 4) if p.get("unit") else int(round(x))
         if ok(v): got += 1; yield v
     print("  accepted", got, "of", tries)
 

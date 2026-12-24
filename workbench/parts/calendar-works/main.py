@@ -44,19 +44,19 @@ def PARAM(getter, default):
 
 
 target_part = str(PARAM(lambda: target_part, "date_ring"))
-ring_dia = int(PARAM(lambda: ring_dia, 120))
-band = int(PARAM(lambda: band, 13))
-figure_size = int(PARAM(lambda: figure_size, 7))
+ring_dia = float(PARAM(lambda: ring_dia, 120))
+band = float(PARAM(lambda: band, 13))
+figure_size = float(PARAM(lambda: figure_size, 7))
 relief = float(PARAM(lambda: relief, 0.6))
-day_disc_dia = int(PARAM(lambda: day_disc_dia, 56))
+day_disc_dia = float(PARAM(lambda: day_disc_dia, 56))
 name_size = float(PARAM(lambda: name_size, 5.5))
 language = int(PARAM(lambda: language, 0))
-thickness = int(PARAM(lambda: thickness, 2))
+thickness = float(PARAM(lambda: thickness, 2))
 gap = float(PARAM(lambda: gap, 0.4))
-bore = int(PARAM(lambda: bore, 5))
-finger_reach = int(PARAM(lambda: finger_reach, 13))
+bore = float(PARAM(lambda: bore, 5))
+finger_reach = float(PARAM(lambda: finger_reach, 13))
 blade = float(PARAM(lambda: blade, 1.2))
-screw_dia = int(PARAM(lambda: screw_dia, 3))
+screw_dia = float(PARAM(lambda: screw_dia, 3))
 
 # inline-parts: clock_wheels clock_jumps clock_marks
 
