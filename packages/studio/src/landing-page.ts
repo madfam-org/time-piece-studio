@@ -55,6 +55,9 @@ export function widths(letters: readonly number[], columns: number, first = colu
 export const lettersOf = ({ name, mechanisms }: Kind, language: Language): number =>
   Math.max(name[language].length, mechanisms.length === 0 || mechanisms.length > 4 ? 15 : 0)
 
+/** How many cells of an open box stand side by side: all of them up to five, and two even rows above that. */
+export const across = (cells: number): number => (cells <= 5 ? cells : Math.ceil(cells / 2))
+
 export function landingPage(language: Language, pack: Pack, assets: PageAssets): Html {
   const words = LANDING_WORDS[language]
   const first = deadBeatWords(language, pack)
@@ -77,7 +80,7 @@ export function landingPage(language: Language, pack: Pack, assets: PageAssets):
     ? html`<li><a class="slot" data-desk="${desk}" data-table="${table}" href="#${id}"><b>${name[language]}</b> <span>${words.pulled}</span></a></li>`
     : html`<li><a class="carton${made(mechanisms) > 0 ? ' made' : ''}" data-desk="${desk}" data-table="${table}" id="box-${id}" href="#${id}"><b class="lid">${name[language]}</b> <span class="base">${mechanisms.length === 0 ? words.none
       : html`<span>${count(mechanisms)}</span><span class="cells" aria-hidden="true">${mechanisms.map((one) => (mechanismOf(one).page === undefined ? html`<i></i>` : html`<i class="made"></i>`))}</span>`}</span></a>
-<div class="inside" id="${id}"><h3>${name[language]}</h3><p>${mechanisms.length === 0 ? words.noneText : words.contents(made(mechanisms), mechanisms.length)}</p><a class="close" href="#box-${id}">${words.close}</a>${mechanisms.length === 0 ? null : html`<ul>${mechanisms.map(cell)}</ul>`}</div></li>`
+<div class="inside" id="${id}"><h3>${name[language]}</h3><p>${mechanisms.length === 0 ? words.noneText : words.contents(made(mechanisms), mechanisms.length)}</p><a class="close" href="#box-${id}">${words.close}</a>${mechanisms.length === 0 ? null : html`<ul data-across="${across(mechanisms.length)}">${mechanisms.map(cell)}</ul>`}</div></li>`
 
   const shelf = (worn: boolean, firstRow: number): Html => {
     const group = kinds.filter(([, kind]) => kind.worn === worn)
@@ -97,8 +100,8 @@ ${masthead({ language, address: LANDING_ADDRESS })}
 <div class="view">${mechanism(law, law.at(0), first.still)}</div>
 <div class="hand" hidden><p>${words.inside}</p><div class="track"><svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">${pushes(law)}</svg><input type="range" min="0" max="1" step="0.005" value="0" aria-label="${words.turn}"></div></div>
 <ul class="rest">${open.mechanisms.filter((id) => id !== INSIDE_OPEN).map(cell)}</ul>
-<div class="label"><h2>${open.name[language]}</h2><p>${words.made(made(open.mechanisms), open.mechanisms.length).join(' ')}</p></div>
-<a class="take" href="${firstAddress}">${words.open}</a>
+<div class="label"><h2>${open.name[language]}</h2><p>${mechanismOf(INSIDE_OPEN).name[language]}, ${words.made(made(open.mechanisms), open.mechanisms.length).join(' ')}</p></div>
+<a class="take" href="${firstAddress}">${words.openShort}</a><a class="how" href="#use">${words.how}</a>
 </div>
 <h2 class="edge">${words.worn}</h2>
 ${shelf(true, 14)}
@@ -116,8 +119,7 @@ ${shelf(false, 24)}</div>
   })}</ul></div>`)}</div></section>
 
 <section class="use" aria-labelledby="use"><div><h2 id="use">${words.useHeading}</h2>
-<ol class="steps">${words.useSteps.map(({ name, text }) => html`<li><b>${name}</b> ${text}</li>`)}</ol></div>
-<div class="sprue">${frame({ wheel, anchor }, [{ name: wheel.name[language], href: `${firstAddress}#escape-wheel` }, { name: anchor.name[language], href: `${firstAddress}#escapement-pallets` }], words.frame)}</div>
-<p class="unbuilt">${first.unbuilt}</p><a class="take" href="${firstAddress}">${words.open}</a></section>
+<ol class="steps">${words.useSteps.map(({ name, text }) => html`<li><b>${name}</b> ${text}</li>`)}</ol><p class="unbuilt">${first.unbuilt}</p></div>
+<div class="sprue">${frame({ wheel, anchor }, [{ name: wheel.name[language], href: `${firstAddress}#escape-wheel` }, { name: anchor.name[language], href: `${firstAddress}#escapement-pallets` }], words.frame)}<a class="take" href="${firstAddress}">${words.open}</a></div></section>
 </main>`)
 }

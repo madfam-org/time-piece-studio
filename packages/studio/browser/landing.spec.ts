@@ -97,7 +97,7 @@ test('it turns by dragging and by the keyboard, and stands still until then', as
 
 test('the button and the two parts lead to the page of the first mechanism', async ({ page }) => {
   await page.goto(ES)
-  await page.locator('.open').getByRole('link', { name: words.open }).click()
+  await page.locator('.open').getByRole('link', { name: words.openShort }).click()
   await expect(page).toHaveURL(new RegExp(`${DEAD_BEAT_ADDRESS.es}$`))
   await page.getByRole('link', { name: /^Time Piece Studio\s+\(inicio\)$/ }).click()
   await expect(page).toHaveURL(new RegExp(`${ES}$`))
@@ -126,13 +126,13 @@ test('at every width nothing is wider than the screen, no box loses a word, and 
     }
   }
   await page.setViewportSize({ width: 360, height: 740 })
-  for (const control of await page.locator('.carton, .slot, .close:visible, .take, .open input, .groups a, .open .made a').all()) {
+  for (const control of await page.locator('.carton, .slot, .close:visible, .take, .how, .open input, .groups a, .open .made a').all()) {
     const box = await control.boundingBox()
     expect(Math.min(box?.width ?? 0, box?.height ?? 0), await control.evaluate((it) => it.outerHTML.slice(0, 90))).toBeGreaterThanOrEqual(43.9)
   }
 })
 
-test('the keyboard goes through the open box and the shelf in the order they are seen, with a white ring', async ({ page }) => {
+test('the keyboard goes through the open box and the shelf in the order they are seen, with a white ring', async ({ page }, { project }) => {
   await page.goto(ES)
   await live(page)
   await page.getByRole('link', { name: 'English' }).focus()
@@ -145,7 +145,7 @@ test('the keyboard goes through the open box and the shelf in the order they are
       return `${at.matches('input') ? 'slider' : at.className} ${outlineWidth} ${outlineStyle} ${outlineColor}`
     }))
   }
-  expect(seen).toEqual(['slider', 'take', 'carton', 'carton'].map((name) => `${name} 3px solid rgb(255, 255, 255)`))
+  expect(seen).toEqual((project.name === 'phone' ? ['slider', 'take', 'how', 'carton'] : ['slider', 'take', 'carton', 'carton']).map((name) => `${name} 3px solid rgb(255, 255, 255)`))
 })
 
 /** Opening a box needs no script, so it is checked with none. */

@@ -3,10 +3,13 @@ import type { Language } from './language.ts'
 export interface LandingWords {
   readonly title: string
   readonly description: string
+  /** It says that one mechanism can be turned. A test fails when that stops being true. */
   readonly lead: string
   /** Of the open box: what is inside, and where its button leads. */
   readonly inside: string
   readonly open: string
+  readonly openShort: string
+  readonly how: string
   readonly turn: string
   readonly worn: string
   readonly standing: string
@@ -30,9 +33,11 @@ export const LANDING_WORDS: Readonly<Record<Language, LandingWords>> = {
   es: {
     title: 'Todos los relojes, por dentro',
     description: 'Todos los tipos de reloj y los mecanismos que llevan dentro. Gira el primero con la mano y llévate los archivos de sus piezas.',
-    lead: 'Cada caja es un tipo de reloj, y cada casilla, un mecanismo que lleva dentro. Las amarillas ya se pueden girar y hacer.',
+    lead: 'Cada caja es un tipo de reloj. Ábrela y mira qué mecanismos lleva dentro. Por ahora se puede girar uno: el de la caja abierta.',
     inside: 'Arrastra la rueda: es lo que marca el tictac.',
     open: 'Abre el áncora de reposo',
+    openShort: 'Abre el áncora',
+    how: 'Cómo se hace',
     turn: 'Un vaivén del péndulo',
     worn: 'De pulsera y de bolsillo',
     standing: 'De pared, de mesa y de torre',
@@ -58,9 +63,11 @@ export const LANDING_WORDS: Readonly<Record<Language, LandingWords>> = {
   en: {
     title: 'Every clock, from the inside',
     description: 'Every kind of watch and clock, and the mechanisms inside. Turn the first one by hand and take the files of its parts.',
-    lead: 'Each box is a kind of watch or clock, and each cell is a mechanism inside it. The yellow ones are ready to turn and to make.',
+    lead: 'Each box is a kind of watch or clock. Open it to see the mechanisms inside. So far you can turn one: the one in the open box.',
     inside: 'Drag the wheel: this is what makes the tick.',
     open: 'Open the dead-beat anchor',
+    openShort: 'Open the anchor',
+    how: 'How to make it',
     turn: 'One swing of the pendulum and back',
     worn: 'For the wrist and the pocket',
     standing: 'For the wall, the table and the tower',

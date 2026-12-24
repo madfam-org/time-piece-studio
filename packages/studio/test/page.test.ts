@@ -6,7 +6,7 @@ import { KINDS, MECHANISMS, type Mechanism } from '@time-piece-studio/catalogue'
 import { deadBeat } from '@time-piece-studio/motion'
 import { site } from '../build/site.ts'
 import { DEAD_BEAT_HISTORY } from '../src/dead-beat-words.ts'
-import { lettersOf, widths } from '../src/landing-page.ts'
+import { across, lettersOf, widths } from '../src/landing-page.ts'
 import { LANGUAGES } from '../src/language.ts'
 import { DEAD_BEAT_ADDRESS, partsOfTheLaw } from '../src/mechanism-page.ts'
 import { FILE_KINDS, PACK_FOLDER, partOf, readPack } from '../src/parts.ts'
@@ -119,7 +119,9 @@ for (const language of LANGUAGES) {
       const made = (mechanisms as readonly (keyof typeof MECHANISMS)[]).filter((one) => 'page' in MECHANISMS[one]).length
       if (id !== 'pendulum-clock') assert.ok(mechanisms.length === 0 || box.includes(`<span>${made} ${of} ${mechanisms.length}<`), id)
     }
-    assert.match(text, new RegExp(`<p>1 ${of} 5 `))
+    assert.match(text, new RegExp(`, 1 ${of} 5 `))
+    // The lead says that one mechanism can be turned: change its words when a second one can.
+    assert.equal(Object.values(MECHANISMS).filter((one) => 'page' in one).length, 1)
   })
 
   test(`${language}: the landing lists every mechanism once, and only what has a page is a link`, () => {
@@ -149,6 +151,12 @@ for (const language of LANGUAGES) {
     }
   })
 }
+
+test('an open box has a full row of cells, or two of the same length', () => {
+  for (const { mechanisms: { length } } of Object.values(KINDS)) {
+    if (length > 0) assert.ok(across(length) <= 5 && length % across(length) === 0, `${length} cells`)
+  }
+})
 
 test('the first script is small, and 3D waits in a file of its own', () => {
   const size = (address: string): number => files.get(address)?.length ?? 0
