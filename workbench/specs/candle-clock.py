@@ -105,8 +105,8 @@ def holder():
     r, c = dish_dia / 2.0, C + play
     lip = 1.6 * ball_dia + wall
     body = turned([(0.0, 0.0), (0.72 * r, 0.0), (0.8 * r, 0.12 * lip), (r - 0.4 * wall, lip), (r, lip + 0.5 * wall), (r - wall, lip + wall), (r - 1.4 * wall, lip), (0.8 * r - 0.9 * wall, 0.12 * lip + wall), (0.72 * r - 0.5 * wall, wall), (c + wall, wall), (c + wall, SEAT + DEEP), (c, SEAT + DEEP), (c, SEAT), (0.0, SEAT)])
-    ring = 0.75 * candle_dia
-    loop = cq.Workplane("XZ").circle(ring / 2.0 + wall).circle(ring / 2.0).extrude(1.6 * wall).translate((r + ring / 2.0 + 0.4 * wall, 0.8 * wall, lip - 0.35 * ring))
+    ring = min(0.75 * candle_dia, 1.2 * lip)
+    loop = cq.Workplane("XZ").circle(ring / 2.0 + wall).circle(ring / 2.0).extrude(1.6 * wall).translate((r + ring / 2.0 + 0.4 * wall, 0.8 * wall, lip + 0.3 * wall))
     return stand(body.union(loop.cut(turned([(0.0, -4.0 * r), (0.0, 4.0 * r), (r - 0.8 * wall, 4.0 * r), (r - 0.8 * wall, lip), (0.8 * r - 0.4 * wall, 0.12 * lip + 0.5 * wall), (0.8 * r - 0.4 * wall, -4.0 * r)]))))
 
 

@@ -364,14 +364,7 @@
         "en": "Thickness",
         "es": "Espesor"
       },
-      "unit": "mm",
-      "visible_in_modes": [
-        "bulb",
-        "neck_plate",
-        "neck_ring",
-        "end_board",
-        "post"
-      ]
+      "unit": "mm"
     },
     {
       "id": "posts",
@@ -456,8 +449,11 @@
       },
       "unit": "mm",
       "visible_in_modes": [
+        "bulb",
         "neck_ring",
-        "end_board"
+        "end_board",
+        "sand_above",
+        "sand_below"
       ]
     }
   ],
