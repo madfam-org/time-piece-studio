@@ -58,6 +58,11 @@ def hinge_low(x, y, radius, z):
     return cq.Workplane("XY").circle(radius).extrude(2.4 * radius).union(cq.Workplane("XY").circle(0.5 * radius).extrude(4.4 * radius)).translate((x, y, z))
 
 
+def hinge_seat(x, y, radius, z, play):
+    """The room to cut out of the wall behind a hinge, so that the moving half turns and lifts off freely."""
+    return cq.Workplane("XY").circle(radius + play).extrude(4.8 * radius).translate((x, y, z + 2.4 * radius))
+
+
 def hinge_high(x, y, radius, z, play):
     """The moving half, drawn over a `hinge_low` that stands at the same place."""
     body = cq.Workplane("XY").circle(radius).extrude(2.4 * radius).cut(cq.Workplane("XY").circle(0.5 * radius + play).extrude(5.0 * radius, both=True))

@@ -82,9 +82,10 @@ def contrate_wheel():
     blade = cq.Workplane("YZ").polyline(tooth()).close().extrude(face).translate((PITCH - face / 2.0, 0, 0))
     out = math.hypot(PITCH + face / 2.0, module) + 0.3      # the disc reaches just past the corners of the teeth
     body = disc(2.0 * out, thickness, -DEEP - thickness)
-    body = body.cut(crossings(hub_dia / 2.0, out - WIDE, spokes, 0.5 * WIDE + 1.0, thickness + 2.0, -DEEP - thickness - 1.0))
+    body = body.cut(crossings(hub_dia / 2.0 - 0.3, out - WIDE, spokes, 0.5 * WIDE + 1.0, thickness + 2.0, -DEEP - thickness - 1.0))
     body = body.union(disc(hub_dia, thickness + 0.6 * DEEP, -DEEP - thickness))
-    return drill(body.union(around(blade, teeth)), bore)
+    blades = [blade.val().rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 360.0 * k / teeth) for k in range(teeth)]
+    return drill(body.union(blade.newObject(blades)), bore)
 
 
 def cross_pinion():

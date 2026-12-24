@@ -208,7 +208,7 @@ def bent_bar(stations):
 # END commons-lib/hardware/clock_bars.py@9227ba66de0b0d23ae75766764c4a4c523984b4a
 
 
-# BEGIN commons-lib/hardware/clock_cases.py@72dc7403401e44429b05bf83a2b53fbdaee8d38e
+# BEGIN commons-lib/hardware/clock_cases.py@82288a7e6e2c8562eb8b33a64ce6ace7c338ca21
 # SPDX-License-Identifier: CERN-OHL-W-2.0
 # SPDX-FileCopyrightText: 2026 madfam-org
 # requires: clock_bars
@@ -269,11 +269,16 @@ def hinge_low(x, y, radius, z):
     return cq.Workplane("XY").circle(radius).extrude(2.4 * radius).union(cq.Workplane("XY").circle(0.5 * radius).extrude(4.4 * radius)).translate((x, y, z))
 
 
+def hinge_seat(x, y, radius, z, play):
+    """The room to cut out of the wall behind a hinge, so that the moving half turns and lifts off freely."""
+    return cq.Workplane("XY").circle(radius + play).extrude(4.8 * radius).translate((x, y, z + 2.4 * radius))
+
+
 def hinge_high(x, y, radius, z, play):
     """The moving half, drawn over a `hinge_low` that stands at the same place."""
     body = cq.Workplane("XY").circle(radius).extrude(2.4 * radius).cut(cq.Workplane("XY").circle(0.5 * radius + play).extrude(5.0 * radius, both=True))
     return body.translate((x, y, z + 2.4 * radius + play))
-# END commons-lib/hardware/clock_cases.py@72dc7403401e44429b05bf83a2b53fbdaee8d38e
+# END commons-lib/hardware/clock_cases.py@82288a7e6e2c8562eb8b33a64ce6ace7c338ca21
 
 # Everything is built standing, with z up and the front toward -y, and turned at the end.
 DW, DH = dial_wide / 2.0, dial_high / 2.0
@@ -293,11 +298,11 @@ def stand(body):
     return body.rotate((0, 0, 0), (1, 0, 0), -90.0)
 
 
-def hinges(face, sense):
-    """Fixed knuckles beside a door: `sense` is -1 at the front, 1 at the back."""
+def hinges(half, face, sense, *more):
+    """Knuckles beside a door, or the room behind them: `sense` is -1 at the front, 1 at the back."""
     out = None
     for z in (-DH + PIN, DH - 6.0 * PIN):
-        one = hinge_low(HW - PIN, face + 0.6 * sense * PIN, PIN, z)
+        one = half(HW - PIN, face + 0.6 * sense * PIN, PIN, z, *more)
         out = one if out is None else out.union(one)
     return out
 
@@ -309,7 +314,9 @@ def body():
     window = slab((-HW - 1.0, HW + 1.0), (0.2 * depth, 0.75 * depth), (-0.55 * DH, 0.35 * DH))
     arch = cq.Workplane("YZ").circle(0.275 * depth).extrude(2.0 * HW + 2.0).translate((-HW - 1.0, 0.475 * depth, 0.35 * DH))
     shell = shell.cut(window).cut(arch)
-    return stand(shell.union(hinges(FACE, -1.0)).union(hinges(REAR, 1.0)))
+    for face, sense in ((FACE, -1.0), (REAR, 1.0)):
+        shell = shell.cut(hinges(hinge_seat, face, sense, play)).union(hinges(hinge_low, face, sense))
+    return stand(shell)
 
 
 def door(face, sense):
@@ -317,8 +324,7 @@ def door(face, sense):
     edge = HW - 2.6 * PIN
     near, far = face + sense * 0.1, face + sense * (0.1 + board)
     y = (min(near, far), max(near, far))
-    high = DH + 0.8 * SIDE
-    out = slab((-edge, edge), y, (-high, high)).cut(slab((-DW, DW), (y[0] - 1.0, y[1] + 1.0), (-DH, DH)))
+    out = slab((-edge, edge), y, (-DH - 0.28 * SIDE, DH + 0.8 * SIDE))     # above the moulding at the foot.cut(slab((-DW, DW), (y[0] - 1.0, y[1] + 1.0), (-DH, DH)))
     rebate = sorted((near - sense, near + sense * (glass + play)))
     out = out.cut(slab((-DW - 0.4 * board, DW + 0.4 * board), tuple(rebate), (-DH - 0.4 * board, DH + 0.4 * board)))
     for z in (-DH + PIN, DH - 6.0 * PIN):
@@ -358,7 +364,7 @@ def top():
     return stand(solid)
 
 
-ARCH = 0.7 * NARROW - 0.9 * bar_dia           # half the handle's width at its pins
+ARCH = 0.7 * NARROW - 1.2 * bar_dia           # half the handle's width at its pins
 AXLE = CROWN + 1.1 * bar_dia                  # height of the pins
 
 
@@ -380,8 +386,8 @@ def handle():
         body = bar if body is None else body.union(bar)
     body = body.rotate((0, 0, 0), (1, 0, 0), 90.0)
     for s in (-1.0, 1.0):
-        pin = cq.Workplane("YZ").circle(0.3 * bar_dia).extrude(0.9 * bar_dia + 0.2)
-        body = body.union(pin.translate((ARCH if s > 0 else -ARCH - 0.9 * bar_dia - 0.2, 0, 0)))
+        pin = cq.Workplane("YZ").circle(0.3 * bar_dia).extrude(1.2 * bar_dia)
+        body = body.union(pin.translate((ARCH if s > 0 else -ARCH - 1.2 * bar_dia, 0, 0)))
     return stand(body.translate((0, MIDDLE, AXLE)))
 
 

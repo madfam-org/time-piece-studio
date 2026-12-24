@@ -464,14 +464,7 @@
         "en": "Between pieces that come apart",
         "es": "Entre piezas que se separan"
       },
-      "unit": "mm",
-      "visible_in_modes": [
-        "front_door",
-        "back_door",
-        "door_glass",
-        "top",
-        "handle_post"
-      ]
+      "unit": "mm"
     }
   ],
   "presets": [
