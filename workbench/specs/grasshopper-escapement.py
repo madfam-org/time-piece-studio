@@ -186,7 +186,7 @@ def rest_foot(side):
 def rest_pin(side):
     """The frame's pin under a rest, along and across the waiting leg."""
     along, across = rest_foot(side)
-    return (0.62 * along, across * 0.62 - side * (0.4 * arm_width + 0.5 * PEG))
+    return (0.62 * along, across * 0.62 - side * (0.4 * arm_width + 0.5 * PEG + 0.06))
 
 
 def rest(side, level, foot_level):
