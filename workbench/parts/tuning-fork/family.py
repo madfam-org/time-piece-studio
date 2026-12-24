@@ -158,11 +158,13 @@ WIDE = max(1.2, 0.05 * index_dia)
 
 
 def index_wheel():
-    body = flat(saw_outline(index_teeth, index_dia / 2.0, index_dia / 2.0 - DEEP, -1), WIDE, STAND)
+    body = flat(saw_outline(index_teeth, index_dia / 2.0, index_dia / 2.0 - DEEP), WIDE, STAND)
     rim, hub = index_dia / 2.0 - DEEP - 0.09 * index_dia, 0.75 * index_bore + 0.05 * index_dia
     if rim > 1.7 * hub:
         body = cut_all(body, crossings(hub, rim, 4, 0.1 * index_dia, WIDE, STAND))
-    return drill(body, index_bore).translate((WHEEL[0], WHEEL[1], 0))
+    # Turned so that a steep face stands just ahead of the finger's jewel.
+    meet = math.degrees(math.atan2(index_dia / 2.0 - 0.3 * DEEP, -0.03 * index_dia)) - 0.03 * PITCH
+    return drill(body, index_bore).rotate((0, 0, 0), (0, 0, 1), meet).translate((WHEEL[0], WHEEL[1], 0))
 
 
 def index_finger():
@@ -170,7 +172,7 @@ def index_finger():
     x0, x1 = HALF + fork_strip / 2.0, WHEEL[0] - 0.03 * index_dia
     y = WHEEL[1] + index_dia / 2.0 + 0.3
     body = slab(x0 + 0.1, x1, y, y + finger, STAND, STAND + WIDE)
-    foot = slab(x0 + 0.1, x0 + 0.1 + 2.0 * finger + 1.0, y - 2.0 * finger - 3.0, y + finger, STAND, STAND + WIDE)
+    foot = slab(x0 + 0.1, x0 + 0.1 + 2.0 * finger + 1.0, y - 2.0 * finger - 3.0, y + finger, -1.0, STAND + WIDE)
     tip = slab(x1 - max(0.8, 0.4 * DEEP), x1, y - 0.5 * DEEP, y + 0.1, STAND, STAND + WIDE)
     return body.union(foot).union(tip)
 
