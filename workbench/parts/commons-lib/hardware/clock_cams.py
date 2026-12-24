@@ -31,13 +31,16 @@ def cam_track(pivot, arm, law, samples, sense=1):
     return out
 
 
-def cam_edge(track, nose):
-    """The edge that a round finger of diameter `nose` touches while its middle runs along `track`."""
+def cam_edge(track, nose, closed=True):
+    """The edge that a round finger of diameter `nose` touches while its middle runs along `track`.
+
+    Set `closed` false for a track that ends somewhere else than it began, as on a snail."""
     n, out = len(track), []
-    area = sum(track[i - 1][0] * track[i][1] - track[i][0] * track[i - 1][1] for i in range(n))
+    area = sum(track[i - 1][0] * track[i][1] - track[i][0] * track[i - 1][1] for i in range(1, n))
     side = 1.0 if area > 0 else -1.0
     for i in range(n):
-        (ax, ay), (bx, by) = track[i - 1], track[(i + 1) % n]
+        ax, ay = track[i - 1] if closed or i else track[0]
+        bx, by = track[(i + 1) % n] if closed or i < n - 1 else track[i]
         dx, dy = bx - ax, by - ay
         far = math.hypot(dx, dy)
         out.append((track[i][0] - side * dy / far * nose / 2.0, track[i][1] + side * dx / far * nose / 2.0))
