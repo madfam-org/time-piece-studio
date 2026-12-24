@@ -11,8 +11,8 @@
     "force_backend": true,
     "difficulty": "advanced",
     "description": {
-      "en": "Cases for clocks that show their time in figures. A rounded box with a window, a row of buttons and a snooze bar on top holds a lit display or a flip clock; a low box with a row of round openings holds glowing tubes. No unit has been built from it and nothing is claimed about how well it keeps time.\n\nOfficial Visualizer and Configurator: Yantra4D",
-      "es": "Cajas para relojes que muestran la hora en cifras. Una caja redondeada con ventana, una fila de botones y una barra para dormir un poco más, para una pantalla luminosa o un reloj de láminas; y una caja baja con una fila de aberturas redondas para tubos luminosos. No se ha construido ninguna unidad con él y no se afirma nada sobre su exactitud.\n\nVisualizador y configurador oficial: Yantra4D"
+      "en": "Cases for clocks that show their time in figures. A rounded box with a window, a row of buttons and a snooze bar on top holds a lit display or a flip clock; a low box with a row of round openings holds glowing tubes. No unit has been built from it.\n\nOfficial Visualizer and Configurator: Yantra4D",
+      "es": "Cajas para relojes que muestran la hora en cifras. Una caja redondeada con ventana, una fila de botones y una barra para dormir un poco más, para una pantalla luminosa o un reloj de láminas; y una caja baja con una fila de aberturas redondas para tubos luminosos. No se ha construido ninguna unidad con él.\n\nVisualizador y configurador oficial: Yantra4D"
     },
     "thumbnail": "/projects/desk-clock-case.webp",
     "tags": [

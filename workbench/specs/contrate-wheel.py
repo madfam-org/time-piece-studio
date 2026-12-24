@@ -56,6 +56,7 @@ FIT = ("""
 
 **Los dientes** son los de una rueda de reloj desenrollados en línea recta. Es una aproximación: la orilla de la rueda se curva, así que conviene que sean cortos, como pide la regla.
 """)
+NOTIME = False
 CODE = '''
 PITCH = module * teeth / 2.0                  # radius to the middle of the teeth
 MANY = 4000                                   # a wheel this large has a straight edge

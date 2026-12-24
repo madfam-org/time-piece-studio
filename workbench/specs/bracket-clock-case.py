@@ -64,6 +64,7 @@ FIT = ("""
 
 **El péndulo** de un reloj de mesa es corto y cuelga detrás de la platina trasera, dentro de la caja. Para llevar el reloj hay que amarrarlo.
 """)
+NOTIME = False
 CODE = '''
 # Everything is built standing, with z up and the front toward -y, and turned at the end.
 DW, DH = dial_wide / 2.0, dial_high / 2.0

@@ -47,8 +47,8 @@ wide = float(PARAM(lambda: wide, 150))
 deep = float(PARAM(lambda: deep, 90))
 board = float(PARAM(lambda: board, 5))
 dial_dia = float(PARAM(lambda: dial_dia, 70))
-door_wide = float(PARAM(lambda: door_wide, 39))
-door_high = float(PARAM(lambda: door_high, 38))
+door_wide = float(PARAM(lambda: door_wide, 52))
+door_high = float(PARAM(lambda: door_high, 52))
 cone_dia = float(PARAM(lambda: cone_dia, 30))
 cone_high = float(PARAM(lambda: cone_high, 84))
 rod = float(PARAM(lambda: rod, 160))
@@ -556,12 +556,14 @@ def roof_board():
     out = W + OVER
     way = [(0.0, RIDGE + 0.05), (0.0, RIDGE + 0.05 + THICK * math.sqrt(1.0 + SLOPE * SLOPE)), (-out, RIDGE + 0.05 + THICK * math.sqrt(1.0 + SLOPE * SLOPE) - out * SLOPE), (-out + THICK * 0.7, RIDGE + 0.05 - (out - THICK * 0.7) * SLOPE)]
     body = upright([(x - 0.05 if x > -0.01 else x, z) for x, z in way], -OVER, deep + 2.0 * OVER)
-    shingle = None
-    length = out * math.sqrt(1.0 + SLOPE * SLOPE)
-    for k in range(1, 5):                               # grooves across the slope
+    shingle, side = None, math.sqrt(1.0 + SLOPE * SLOPE)
+    length = out * side
+    def slope(s, n, k):
+        """`s` up the slope from the lower edge of row k and `n` out of the roof."""
         x = -out * k / 5.0
-        z = RIDGE + 0.05 + THICK * math.sqrt(1.0 + SLOPE * SLOPE) + x * SLOPE
-        one = upright([(x, z - 0.35 * THICK), (x + 0.04 * length, z + 0.6 * THICK), (x - 0.06 * length, z + 0.6 * THICK)], -OVER - 1.0, deep + 2.0 * OVER + 2.0)
+        return (x + (s - SLOPE * n) / side, RIDGE + 0.05 + THICK * side + x * SLOPE + (SLOPE * s + n) / side)
+    for k in range(1, 5):                               # each row of shingles stands proud of the next one down
+        one = upright([slope(0.0, -0.35 * THICK, k), slope(0.0, 0.6 * THICK, k), slope(-0.15 * length, 0.6 * THICK, k)], -OVER - 1.0, deep + 2.0 * OVER + 2.0)
         shingle = one if shingle is None else shingle.add(one)
     return stand(body.cut(shingle))
 

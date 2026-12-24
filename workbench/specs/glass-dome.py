@@ -57,6 +57,7 @@ FIT = ("""
 
 **Para levantarlo.** Toma el fanal con las dos manos, derecho hacia arriba, hasta pasar la punta del reloj, y sólo entonces muévelo a un lado.
 """)
+NOTIME = False
 CODE = '''
 # Everything is built standing, with z up, and turned at the end.
 R = clock_dia / 2.0 + air                     # inner radius of the glass

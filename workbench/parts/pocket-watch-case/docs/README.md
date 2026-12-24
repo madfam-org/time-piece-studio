@@ -2,7 +2,7 @@
 
 A case for a watch carried on a chain: a middle that holds dial and movement, a pendant with its bow and crown, a bezel that snaps on over the glass, and two hinged covers. With the front cover it is a hunter; leave it off and it is open-faced.
 
-**Unmeasured.** No unit has been built from this cartridge. Nothing here is a claim about how well it keeps time.
+**Unmeasured.** No unit has been built from this cartridge. 
 
 | Mode | What it is |
 | --- | --- |
@@ -56,7 +56,7 @@ y4d-spec check ./pocket-watch-case --render --require-openscad --parity --opensc
 
 Una caja para un reloj que se lleva con cadena: un cuerpo que sostiene la carátula y la máquina, un pendiente con su argolla y su corona, un bisel que entra a presión sobre el vidrio y dos tapas con bisagra. Con la tapa delantera es un saboneta; sin ella queda de cara descubierta.
 
-**Sin medir.** No se ha construido ninguna unidad con este cartucho. Nada de lo que se dice aquí es una afirmación sobre su exactitud.
+**Sin medir.** No se ha construido ninguna unidad con este cartucho. 
 
 | Modo | Qué es |
 | --- | --- |

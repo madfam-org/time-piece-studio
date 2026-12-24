@@ -69,6 +69,7 @@ FIT = ("""
 
 **Un reloj de estación.** Atornilla dos tambores a los dos aros del soporte, espalda con espalda. Los dos son relojes secundarios de un `impulse-clock`.
 """)
+NOTIME = False
 CODE = '''
 IN = dial_dia / 2.0 + play                    # inside the drum, round the dial
 LEDGE = 0.95 * dial_dia / 2.0                 # the dial rests on a ring of this bore
