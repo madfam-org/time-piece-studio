@@ -500,6 +500,23 @@
       ]
     },
     {
+      "expression": "((90 / teeth - drop) * outer_dia / roller_dia + 1) * swing / balance_lift + lock >= swing / 2 + 0.5",
+      "message": {
+        "en": "A stone would come down too late to catch its tooth: use less drop, more lock or a smaller roller",
+        "es": "Una piedra bajaría tarde para detener su diente: usa menos caída, más reposo o un platillo más chico"
+      },
+      "severity": "error",
+      "applies_to": [
+        "teeth",
+        "drop",
+        "outer_dia",
+        "roller_dia",
+        "swing",
+        "balance_lift",
+        "lock"
+      ]
+    },
+    {
       "expression": "pin_dia <= 0.055 * outer_dia",
       "message": {
         "en": "The impulse pin is too thick for this roller",

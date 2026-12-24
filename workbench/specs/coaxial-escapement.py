@@ -35,6 +35,7 @@ balance_lift <= 5.6 * swing ;; The lever turns too little for so much lift at th
 balance_lift >= 4 * swing ;; The lever turns too much for so little lift at the balance ;; El áncora gira demasiado para tan poco levante del volante
 lock <= 0.25 * swing ;; The lock leaves no turn for the push ;; El reposo no deja giro para el empuje
 drop <= 45 / teeth - 1.4 ;; Too much drop for this many teeth ;; Demasiada caída para tantos dientes
+((90 / teeth - drop) * outer_dia / roller_dia + 1) * swing / balance_lift + lock >= swing / 2 + 0.5 ;; A stone would come down too late to catch its tooth: use less drop, more lock or a smaller roller ;; Una piedra bajaría tarde para detener su diente: usa menos caída, más reposo o un platillo más chico
 pin_dia <= 0.055 * outer_dia ;; The impulse pin is too thick for this roller ;; La elipse es muy gruesa para este platillo
 pin_dia >= 0.03 * outer_dia ;; The impulse pin is too thin for this lever ;; La elipse es muy delgada para esta áncora
 play <= 0.12 * pin_dia ;; Too much clearance for this pin ;; Demasiada holgura para esta elipse
