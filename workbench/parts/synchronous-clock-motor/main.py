@@ -412,12 +412,12 @@ def claw_plate():
     """Turned in one piece, then cut away between the fingers: wide gaps above, narrow ones below."""
     end = finger + 0.9 * height
     body = turned([(NEAR, 0.0), (EDGE, 0.0), (EDGE, finger), (FAR, finger), (FAR, end), (NEAR, end)])
-    wide, gaps = 0.36 * PITCH, []
+    wide = 0.36 * PITCH
     for k in range(poles // 2):
         a = 2.0 * PITCH * k
-        gaps.append(sector(NEAR - 1.0, FAR + 0.8, a + wide, a + 2.0 * PITCH - wide, height, finger + 0.1))
-        gaps.append(sector(NEAR - 0.8, FAR + 1.0, a + 0.66 * wide, a + 2.0 * PITCH - 0.66 * wide, height, finger + 0.55 * height))
-    return cut_all(body, gaps)
+        body = body.cut(sector(0.6 * NEAR, FAR + 0.8, a + wide, a + 2.0 * PITCH - wide, height, finger + 0.1))
+        body = body.cut(sector(0.7 * NEAR, FAR + 1.0, a + 0.66 * wide, a + 2.0 * PITCH - 0.66 * wide, height, finger + 0.55 * height))
+    return body
 
 
 def coil_bobbin():
