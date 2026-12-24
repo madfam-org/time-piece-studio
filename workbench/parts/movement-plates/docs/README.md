@@ -17,7 +17,7 @@ The frame: millimetres, +z toward the viewer. The watch's parts share one frame:
 
 ## How the parts go together
 
-**Where the holes are.** Two wheels in mesh stand `module * (teeth + leaves) / 2` apart. That gives the four distances of the train; `lever_distance` and `balance_distance` are the two that `lever-escapement` states in its own README. The angles were found by search: they fold the train into the smallest circle round the centre wheel in which no wheel covers another's arbor and the balance swings clear of the barrel.
+**Where the holes are.** Two wheels in mesh stand `module * (teeth + leaves) / 2` apart. That gives the four distances of the train; `lever_distance` and `balance_distance` are the two that `lever-escapement` states in its own README. The angles are found each time: the part folds the train into the smallest circle round the centre wheel in which no wheel covers another's arbor and the balance swings clear of the barrel. Change a wheel and the layout may turn over; it is the same layout for the same numbers.
 
 With eighty teeth driving ten leaves, seventy-five driving ten, and eighty driving eight, the centre turns once an hour, the fourth wheel sixty times and the escape wheel six hundred. A fifteen-tooth escape wheel then lets 18,000 beats an hour pass.
 
@@ -30,14 +30,14 @@ With eighty teeth driving ten leaves, seventy-five driving ten, and eighty drivi
 | Parameter | Default | Range | Meaning |
 | --- | ---: | --- | --- |
 | `module` | 1 | 0.5–3 mm | Module: pitch diameter over teeth |
-| `barrel_teeth` | 80 | 48–120 | First wheel: barrel or great wheel |
-| `centre_leaves` | 10 | 6–16 | Its pinion: on the centre wheel's arbor |
-| `centre_teeth` | 80 | 40–120 | Centre wheel: turns once an hour |
-| `third_leaves` | 10 | 6–16 | Third pinion: driven by the centre wheel |
-| `third_teeth` | 75 | 40–120 | Third wheel: between centre and seconds |
-| `fourth_leaves` | 10 | 6–16 | Fourth pinion: driven by the third wheel |
-| `fourth_teeth` | 80 | 40–120 | Fourth wheel: turns once a minute |
-| `escape_leaves` | 8 | 6–16 | Escape pinion: driven by the fourth wheel |
+| `barrel_teeth` | 80 | 70–96 | First wheel: barrel or great wheel |
+| `centre_leaves` | 10 | 8–14 | Its pinion: on the centre wheel's arbor |
+| `centre_teeth` | 80 | 60–90 | Centre wheel: turns once an hour |
+| `third_leaves` | 10 | 8–14 | Third pinion: driven by the centre wheel |
+| `third_teeth` | 75 | 60–90 | Third wheel: between centre and seconds |
+| `fourth_leaves` | 10 | 8–14 | Fourth pinion: driven by the third wheel |
+| `fourth_teeth` | 80 | 60–90 | Fourth wheel: turns once a minute |
+| `escape_leaves` | 8 | 6–12 | Escape pinion: driven by the fourth wheel |
 | `lever_distance` | 46.2 | 20–100 mm | Escape to lever: from the drawing of the escapement |
 | `balance_distance` | 66 | 30–160 mm | Lever to balance: from the drawing of the escapement |
 | `balance_dia` | 74 | 30–170 mm | Room for the balance: with its screws |
@@ -75,7 +75,7 @@ El marco: milímetros, +z hacia quien mira. Las piezas del reloj de pulso compar
 
 ### Cómo van juntas las piezas
 
-**Dónde van los orificios.** Dos ruedas engranadas quedan a `module * (dientes + hojas del piñón) / 2`. Eso da las cuatro distancias del rodaje; `lever_distance` y `balance_distance` son las dos que `lever-escapement` da en su propio README. Los ángulos salieron de una búsqueda: doblan el rodaje en el círculo más pequeño alrededor de la rueda de centro en el que ninguna rueda tapa el eje de otra y el volante gira sin tocar el barrilete.
+**Dónde van los orificios.** Dos ruedas engranadas quedan a `module * (dientes + hojas del piñón) / 2`. Eso da las cuatro distancias del rodaje; `lever_distance` y `balance_distance` son las dos que `lever-escapement` da en su propio README. Los ángulos se buscan cada vez: la pieza dobla el rodaje en el círculo más pequeño alrededor de la rueda de centro en el que ninguna rueda tapa el eje de otra y el volante gira sin tocar el barrilete. Si cambias una rueda, el acomodo puede voltearse; con los mismos números siempre es el mismo.
 
 Con ochenta dientes que mueven diez, setenta y cinco que mueven diez, y ochenta que mueven ocho, el centro da una vuelta por hora, la rueda cuarta sesenta y la de escape seiscientas. Una rueda de escape de quince dientes deja pasar entonces 18 000 golpes por hora.
 
@@ -86,14 +86,14 @@ Con ochenta dientes que mueven diez, setenta y cinco que mueven diez, y ochenta 
 | Parámetro | Valor | Rango | Significado |
 | --- | ---: | --- | --- |
 | `module` | 1 | 0.5–3 mm | Módulo: diámetro primitivo entre dientes |
-| `barrel_teeth` | 80 | 48–120 | Primera rueda: barrilete o rueda mayor |
-| `centre_leaves` | 10 | 6–16 | Su piñón: en el eje de la rueda de centro |
-| `centre_teeth` | 80 | 40–120 | Rueda de centro: da una vuelta por hora |
-| `third_leaves` | 10 | 6–16 | Piñón tercero: lo mueve la rueda de centro |
-| `third_teeth` | 75 | 40–120 | Rueda tercera: entre el centro y los segundos |
-| `fourth_leaves` | 10 | 6–16 | Piñón cuarto: lo mueve la rueda tercera |
-| `fourth_teeth` | 80 | 40–120 | Rueda cuarta: da una vuelta por minuto |
-| `escape_leaves` | 8 | 6–16 | Piñón de escape: lo mueve la rueda cuarta |
+| `barrel_teeth` | 80 | 70–96 | Primera rueda: barrilete o rueda mayor |
+| `centre_leaves` | 10 | 8–14 | Su piñón: en el eje de la rueda de centro |
+| `centre_teeth` | 80 | 60–90 | Rueda de centro: da una vuelta por hora |
+| `third_leaves` | 10 | 8–14 | Piñón tercero: lo mueve la rueda de centro |
+| `third_teeth` | 75 | 60–90 | Rueda tercera: entre el centro y los segundos |
+| `fourth_leaves` | 10 | 8–14 | Piñón cuarto: lo mueve la rueda tercera |
+| `fourth_teeth` | 80 | 60–90 | Rueda cuarta: da una vuelta por minuto |
+| `escape_leaves` | 8 | 6–12 | Piñón de escape: lo mueve la rueda cuarta |
 | `lever_distance` | 46.2 | 20–100 mm | Escape a áncora: sale del dibujo del escape |
 | `balance_distance` | 66 | 30–160 mm | Áncora a volante: sale del dibujo del escape |
 | `balance_dia` | 74 | 30–170 mm | Lugar del volante: con sus tornillos |

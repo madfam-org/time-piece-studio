@@ -363,24 +363,57 @@ def step_from(point, distance, degrees):
     return (point[0] + distance * math.cos(a), point[1] + distance * math.sin(a))
 
 
-# The watch. The angles fold the train into the smallest circle round the centre wheel in which no wheel
-# covers another's arbor and the balance swings clear of the barrel.
+REACH = {"barrel": module * (0.5 * barrel_teeth + 1.5), "centre": module * (0.5 * centre_teeth + 1.5), "third": module * (0.5 * third_teeth + 1.5),
+         "fourth": module * (0.5 * fourth_teeth + 1.5), "escape": 0.9 * lever_distance, "lever": 0.5 * jewel_dia, "balance": 0.5 * balance_dia}
+ARBOR = 0.5 * pivot_dia + 0.6 * module
+STEPS = [("fourth", "third", D3), ("barrel", "centre", D1), ("escape", "fourth", D4), ("lever", "escape", lever_distance), ("balance", "lever", balance_distance)]
+MESH = [{"barrel", "centre"}, {"centre", "third"}, {"third", "fourth"}, {"fourth", "escape"}, {"escape", "lever"}]
+
+
+def clear(name, spot, placed):
+    """No wheel over another's arbor, and the balance past the barrel."""
+    for other, there in placed.items():
+        apart = math.hypot(spot[0] - there[0], spot[1] - there[1])
+        if {name, other} == {"barrel", "balance"} and apart < REACH[name] + REACH[other]:
+            return False
+        if {name, other} not in MESH and apart < ARBOR + max(REACH[name] if name != "lever" else 0.0, REACH[other] if other != "lever" else 0.0):
+            return False
+    return True
+
+
+def fold(placed, best, turn=12):
+    """The train folded round the centre wheel into the smallest circle: every angle is tried, near ones first."""
+    if len(placed) == 7:
+        return placed, max(math.hypot(*placed[k]) + REACH[k] for k in placed)
+    name, origin, distance = STEPS[len(placed) - 2]
+    spots = [step_from(placed[origin], distance, a) for a in range(0, 360, turn)]
+    kept = None
+    for spot in sorted(spots, key=lambda q: math.hypot(*q)):
+        if math.hypot(*spot) + REACH[name] >= best:
+            break
+        if clear(name, spot, placed):
+            found, size = fold({**placed, name: spot}, best, turn)
+            if found and size < best:
+                kept, best = found, size
+    return kept, best
+
+
+# The watch. The centre wheel's arbor is the origin and the third wheel lies to its right.
 CENTRE = (0.0, 0.0)
-BARREL = step_from(CENTRE, D1, 60.0)
-THIRD = step_from(CENTRE, D2, 358.0)
-FOURTH = step_from(THIRD, D3, 241.0)
-ESCAPE = step_from(FOURTH, D4, 184.0)
-LEVER = step_from(ESCAPE, lever_distance, 207.0)
-BALANCE = step_from(LEVER, balance_distance, 80.0)
+START = {"centre": CENTRE, "third": (D2, 0.0)}
+SPOTS, _ = fold(START, 1e9)
+if SPOTS is None:                       # nothing clears: the plain spiral
+    SPOTS = dict(START)
+    for (wheel, origin, distance), degrees in zip(STEPS, (241.0, 60.0, 184.0, 207.0, 80.0)):
+        SPOTS[wheel] = step_from(SPOTS[origin], distance, degrees)
+BARREL, THIRD, FOURTH, ESCAPE, LEVER, BALANCE = (SPOTS[k] for k in ("barrel", "third", "fourth", "escape", "lever", "balance"))
+AWAY = math.degrees(math.atan2(LEVER[1] - ESCAPE[1], LEVER[0] - ESCAPE[0]))
+LEVER_FEET = [step_from(LEVER, 0.5 * jewel_dia + 1.5 * screw_dia + 4.0, AWAY)]        # clear of the escape wheel
 HOLES = [CENTRE, THIRD, FOURTH]
 JEWELS = [ESCAPE, LEVER, BALANCE]
 WIDE = max(3.0 * screw_dia, 2.4 * pivot_dia + 6.0)
-
-
 MIDDLE = CENTRE
-RADIUS = 1.5 * WIDE + max(math.hypot(*spot) + size for spot, size in (
-    (BARREL, module * (0.5 * barrel_teeth + 1.5)), (THIRD, module * (0.5 * third_teeth + 1.5)), (FOURTH, module * (0.5 * fourth_teeth + 1.5)),
-    (ESCAPE, 0.9 * lever_distance), (BALANCE, balance_dia / 2.0), (LEVER, 0.5 * jewel_dia + 4.0)))
+RADIUS = 1.5 * WIDE + max(max(math.hypot(*SPOTS[k]) + REACH[k] for k in SPOTS), math.hypot(*LEVER_FEET[0]))
 
 
 def outward(point, far):
@@ -441,8 +474,6 @@ def balance_cock():
 
 
 LOW = 0.42 * between                          # the lever's bridge is lower: the balance swings over it
-LEVER_WAY = math.degrees(math.atan2(BALANCE[1] - LEVER[1], BALANCE[0] - LEVER[0])) - 90.0
-LEVER_FEET = [step_from(LEVER, 0.5 * jewel_dia + 1.5 * screw_dia + 0.36 * lever_distance, LEVER_WAY)]
 
 
 def lever_bridge():

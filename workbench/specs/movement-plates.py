@@ -15,14 +15,14 @@ pillar | Pillar | Pilar | #b98f3e | Keeps the two clock plates apart | Separa la
 PARAMS = """
 #train | Going train | Rodaje
 module | 1 | 0.5..3/0.1 | Module | Módulo | Pitch diameter over teeth | Diámetro primitivo entre dientes
-barrel_teeth | 80# | 48..120/1 | First wheel | Primera rueda | Barrel or great wheel | Barrilete o rueda mayor
-centre_leaves | 10# | 6..16/1 | Its pinion | Su piñón | On the centre wheel's arbor | En el eje de la rueda de centro
-centre_teeth | 80# | 40..120/1 | Centre wheel | Rueda de centro | Turns once an hour | Da una vuelta por hora
-third_leaves | 10# | 6..16/1 | Third pinion | Piñón tercero | Driven by the centre wheel | Lo mueve la rueda de centro
-third_teeth | 75# | 40..120/1 | Third wheel | Rueda tercera | Between centre and seconds | Entre el centro y los segundos
-fourth_leaves | 10# | 6..16/1 | Fourth pinion | Piñón cuarto | Driven by the third wheel | Lo mueve la rueda tercera
-fourth_teeth | 80# | 40..120/1 | Fourth wheel | Rueda cuarta | Turns once a minute | Da una vuelta por minuto
-escape_leaves | 8# | 6..16/1 | Escape pinion | Piñón de escape | Driven by the fourth wheel | Lo mueve la rueda cuarta
+barrel_teeth | 80# | 70..96/1 | First wheel | Primera rueda | Barrel or great wheel | Barrilete o rueda mayor
+centre_leaves | 10# | 8..14/1 | Its pinion | Su piñón | On the centre wheel's arbor | En el eje de la rueda de centro
+centre_teeth | 80# | 60..90/1 | Centre wheel | Rueda de centro | Turns once an hour | Da una vuelta por hora
+third_leaves | 10# | 8..14/1 | Third pinion | Piñón tercero | Driven by the centre wheel | Lo mueve la rueda de centro
+third_teeth | 75# | 60..90/1 | Third wheel | Rueda tercera | Between centre and seconds | Entre el centro y los segundos
+fourth_leaves | 10# | 8..14/1 | Fourth pinion | Piñón cuarto | Driven by the third wheel | Lo mueve la rueda tercera
+fourth_teeth | 80# | 60..90/1 | Fourth wheel | Rueda cuarta | Turns once a minute | Da una vuelta por minuto
+escape_leaves | 8# | 6..12/1 | Escape pinion | Piñón de escape | Driven by the fourth wheel | Lo mueve la rueda cuarta
 #escapement | Escapement | Escape
 lever_distance | 46.2 | 20..100/0.1 | Escape to lever | Escape a áncora | From the drawing of the escapement | Sale del dibujo del escape
 balance_distance | 66 | 30..160/0.1 | Lever to balance | Áncora a volante | From the drawing of the escapement | Sale del dibujo del escape
@@ -58,7 +58,7 @@ PARTS = "clock_teeth clock_wheels"
 FRAME = ("millimetres, +z toward the viewer. The watch's parts share one frame: the centre wheel's arbor at the origin, the main plate's upper face on z = 0 and the bridges over it, where they work. The clock's parts share another: the centre arbor at the origin, the first wheel straight below and the train straight up; the plate and the pillar both stand on z = 0.",
          "milímetros, +z hacia quien mira. Las piezas del reloj de pulso comparten un marco: el eje de la rueda de centro en el origen, la cara superior de la platina en z = 0 y los puentes encima, donde trabajan. Las del reloj de péndulo comparten otro: el eje del centro en el origen, la primera rueda derecho abajo y el rodaje derecho arriba; la platina y el pilar descansan en z = 0.")
 FIT = ("""
-**Where the holes are.** Two wheels in mesh stand `module * (teeth + leaves) / 2` apart. That gives the four distances of the train; `lever_distance` and `balance_distance` are the two that `lever-escapement` states in its own README. The angles were found by search: they fold the train into the smallest circle round the centre wheel in which no wheel covers another's arbor and the balance swings clear of the barrel.
+**Where the holes are.** Two wheels in mesh stand `module * (teeth + leaves) / 2` apart. That gives the four distances of the train; `lever_distance` and `balance_distance` are the two that `lever-escapement` states in its own README. The angles are found each time: the part folds the train into the smallest circle round the centre wheel in which no wheel covers another's arbor and the balance swings clear of the barrel. Change a wheel and the layout may turn over; it is the same layout for the same numbers.
 
 With eighty teeth driving ten leaves, seventy-five driving ten, and eighty driving eight, the centre turns once an hour, the fourth wheel sixty times and the escape wheel six hundred. A fifteen-tooth escape wheel then lets 18,000 beats an hour pass.
 
@@ -66,7 +66,7 @@ With eighty teeth driving ten leaves, seventy-five driving ten, and eighty drivi
 
 **The clock.** Use the clock plate twice, the second one turned to face the first, with four pillars at the corners. In a clock the escape wheel stands at the top and the pallets go over it.
 """, """
-**Dónde van los orificios.** Dos ruedas engranadas quedan a `module * (dientes + hojas del piñón) / 2`. Eso da las cuatro distancias del rodaje; `lever_distance` y `balance_distance` son las dos que `lever-escapement` da en su propio README. Los ángulos salieron de una búsqueda: doblan el rodaje en el círculo más pequeño alrededor de la rueda de centro en el que ninguna rueda tapa el eje de otra y el volante gira sin tocar el barrilete.
+**Dónde van los orificios.** Dos ruedas engranadas quedan a `module * (dientes + hojas del piñón) / 2`. Eso da las cuatro distancias del rodaje; `lever_distance` y `balance_distance` son las dos que `lever-escapement` da en su propio README. Los ángulos se buscan cada vez: la pieza dobla el rodaje en el círculo más pequeño alrededor de la rueda de centro en el que ninguna rueda tapa el eje de otra y el volante gira sin tocar el barrilete. Si cambias una rueda, el acomodo puede voltearse; con los mismos números siempre es el mismo.
 
 Con ochenta dientes que mueven diez, setenta y cinco que mueven diez, y ochenta que mueven ocho, el centro da una vuelta por hora, la rueda cuarta sesenta y la de escape seiscientas. Una rueda de escape de quince dientes deja pasar entonces 18 000 golpes por hora.
 
@@ -87,24 +87,57 @@ def step_from(point, distance, degrees):
     return (point[0] + distance * math.cos(a), point[1] + distance * math.sin(a))
 
 
-# The watch. The angles fold the train into the smallest circle round the centre wheel in which no wheel
-# covers another's arbor and the balance swings clear of the barrel.
+REACH = {"barrel": module * (0.5 * barrel_teeth + 1.5), "centre": module * (0.5 * centre_teeth + 1.5), "third": module * (0.5 * third_teeth + 1.5),
+         "fourth": module * (0.5 * fourth_teeth + 1.5), "escape": 0.9 * lever_distance, "lever": 0.5 * jewel_dia, "balance": 0.5 * balance_dia}
+ARBOR = 0.5 * pivot_dia + 0.6 * module
+STEPS = [("fourth", "third", D3), ("barrel", "centre", D1), ("escape", "fourth", D4), ("lever", "escape", lever_distance), ("balance", "lever", balance_distance)]
+MESH = [{"barrel", "centre"}, {"centre", "third"}, {"third", "fourth"}, {"fourth", "escape"}, {"escape", "lever"}]
+
+
+def clear(name, spot, placed):
+    """No wheel over another's arbor, and the balance past the barrel."""
+    for other, there in placed.items():
+        apart = math.hypot(spot[0] - there[0], spot[1] - there[1])
+        if {name, other} == {"barrel", "balance"} and apart < REACH[name] + REACH[other]:
+            return False
+        if {name, other} not in MESH and apart < ARBOR + max(REACH[name] if name != "lever" else 0.0, REACH[other] if other != "lever" else 0.0):
+            return False
+    return True
+
+
+def fold(placed, best, turn=12):
+    """The train folded round the centre wheel into the smallest circle: every angle is tried, near ones first."""
+    if len(placed) == 7:
+        return placed, max(math.hypot(*placed[k]) + REACH[k] for k in placed)
+    name, origin, distance = STEPS[len(placed) - 2]
+    spots = [step_from(placed[origin], distance, a) for a in range(0, 360, turn)]
+    kept = None
+    for spot in sorted(spots, key=lambda q: math.hypot(*q)):
+        if math.hypot(*spot) + REACH[name] >= best:
+            break
+        if clear(name, spot, placed):
+            found, size = fold({**placed, name: spot}, best, turn)
+            if found and size < best:
+                kept, best = found, size
+    return kept, best
+
+
+# The watch. The centre wheel's arbor is the origin and the third wheel lies to its right.
 CENTRE = (0.0, 0.0)
-BARREL = step_from(CENTRE, D1, 60.0)
-THIRD = step_from(CENTRE, D2, 358.0)
-FOURTH = step_from(THIRD, D3, 241.0)
-ESCAPE = step_from(FOURTH, D4, 184.0)
-LEVER = step_from(ESCAPE, lever_distance, 207.0)
-BALANCE = step_from(LEVER, balance_distance, 80.0)
+START = {"centre": CENTRE, "third": (D2, 0.0)}
+SPOTS, _ = fold(START, 1e9)
+if SPOTS is None:                       # nothing clears: the plain spiral
+    SPOTS = dict(START)
+    for (wheel, origin, distance), degrees in zip(STEPS, (241.0, 60.0, 184.0, 207.0, 80.0)):
+        SPOTS[wheel] = step_from(SPOTS[origin], distance, degrees)
+BARREL, THIRD, FOURTH, ESCAPE, LEVER, BALANCE = (SPOTS[k] for k in ("barrel", "third", "fourth", "escape", "lever", "balance"))
+AWAY = math.degrees(math.atan2(LEVER[1] - ESCAPE[1], LEVER[0] - ESCAPE[0]))
+LEVER_FEET = [step_from(LEVER, 0.5 * jewel_dia + 1.5 * screw_dia + 4.0, AWAY)]        # clear of the escape wheel
 HOLES = [CENTRE, THIRD, FOURTH]
 JEWELS = [ESCAPE, LEVER, BALANCE]
 WIDE = max(3.0 * screw_dia, 2.4 * pivot_dia + 6.0)
-
-
 MIDDLE = CENTRE
-RADIUS = 1.5 * WIDE + max(math.hypot(*spot) + size for spot, size in (
-    (BARREL, module * (0.5 * barrel_teeth + 1.5)), (THIRD, module * (0.5 * third_teeth + 1.5)), (FOURTH, module * (0.5 * fourth_teeth + 1.5)),
-    (ESCAPE, 0.9 * lever_distance), (BALANCE, balance_dia / 2.0), (LEVER, 0.5 * jewel_dia + 4.0)))
+RADIUS = 1.5 * WIDE + max(max(math.hypot(*SPOTS[k]) + REACH[k] for k in SPOTS), math.hypot(*LEVER_FEET[0]))
 
 
 def outward(point, far):
@@ -165,8 +198,6 @@ def balance_cock():
 
 
 LOW = 0.42 * between                          # the lever's bridge is lower: the balance swings over it
-LEVER_WAY = math.degrees(math.atan2(BALANCE[1] - LEVER[1], BALANCE[0] - LEVER[0])) - 90.0
-LEVER_FEET = [step_from(LEVER, 0.5 * jewel_dia + 1.5 * screw_dia + 0.36 * lever_distance, LEVER_WAY)]
 
 
 def lever_bridge():

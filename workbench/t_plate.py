@@ -8,7 +8,7 @@ def test(v={},draw=False):
     R={'barrel':m*(.5*f['barrel_teeth']+1),'centre':m*(.5*f['centre_teeth']+1),'third':m*(.5*f['third_teeth']+1),'fourth':m*(.5*f['fourth_teeth']+1),'escape':.87*f['lever_distance'],'balance':f['balance_dia']/2}
     ax=f['pivot_dia']/2+.6*m; d=lambda a,b: math.hypot(A[a][0]-A[b][0],A[a][1]-A[b][1])
     mesh=[('barrel','centre'),('centre','third'),('third','fourth'),('fourth','escape')]
-    bad=[f'{w} over {o}' for w in R for o in A if o!=w and (w,o) not in mesh and (o,w) not in mesh and (w,o)!=('escape','lever') and d(w,o)<R[w]+ax]
+    bad=[f'{w} over {o}' for w in R for o in A if o!=w and (w,o) not in mesh and (o,w) not in mesh and {w,o}!={'escape','lever'} and d(w,o)<R[w]+ax]
     if d('barrel','balance')<R['barrel']+R['balance']: bad.append('balance on barrel')
     F=f['LEVER_FEET'][0]
     for w in ('escape','fourth'):
