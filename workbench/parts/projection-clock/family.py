@@ -59,7 +59,9 @@ STEP = slide_thick + 1.0 + SPACE              # a disc, its hand, and a little a
 SHARP = focal * 2000.0 / (2000.0 - focal)     # from the dial to the lens, for a wall two metres away
 INSIDE = R + play                             # of the house, round the discs
 THREAD = 0.35 * pitch                         # depth of the thread
-TUBE = INSIDE - 1.2                           # outside of the focus tube, over its thread
+TUBE = R + THREAD + 0.3                       # outside of the focus tube, over its thread; the discs pass through the house's nut
+NUT_IN = TUBE - THREAD + play
+OUT = TUBE + play + wall                       # outside of the house
 RIB = 1.2                                     # the ledge that the dial leans on
 LENS_AT = SHARP
 CURVE = (glass - 1.0) * focal                 # radius of the lens's round face
@@ -78,14 +80,13 @@ def screw(radius, high, z, turns, wide):
 
 
 def lamp_house():
-    out = INSIDE + wall + THREAD
-    body = turned([(lamp_dia / 2.0 + play, -DEEP - wall), (out, -DEEP - wall), (out, FRONT + NUT + pitch), (TUBE + play + 0.05, FRONT + NUT + pitch), (TUBE + play + 0.05, FRONT),
+    body = turned([(lamp_dia / 2.0 + play, -DEEP - wall), (OUT, -DEEP - wall), (OUT, FRONT + NUT + pitch), (NUT_IN, FRONT + NUT + pitch), (NUT_IN, FRONT),
                    (INSIDE, FRONT - 1.0), (INSIDE, -slide_thick), (INSIDE - RIB, -slide_thick), (INSIDE - RIB, -DEEP), (lamp_dia / 2.0 + play, -DEEP)])
-    body = body.cut(screw(TUBE + play, 0.5 * pitch + 2.0 * play, FRONT + 0.2 * pitch - pitch, NUT / pitch + 2.2, 2.0 * THREAD + 2.0 * play))
+    body = body.cut(screw(NUT_IN, 0.5 * pitch + 2.0 * play, FRONT + 0.2 * pitch - pitch, NUT / pitch + 2.2, 2.0 * THREAD))
     for a in range(0, 360, 60):                        # to let the heat out
-        body = body.cut(capsule((out - 0.5 * wall - THREAD, 0.0), (out + 2.0, 0.0), 0.2 * R, 0.4 * DEEP, -0.75 * DEEP).rotate((0, 0, 0), (0, 0, 1), a + 30.0))
+        body = body.cut(capsule((NUT_IN - 2.0, 0.0), (OUT + 2.0, 0.0), 0.2 * R, 0.4 * DEEP, -0.75 * DEEP).rotate((0, 0, 0), (0, 0, 1), a + 30.0))
     for s in (-1.0, 1.0):
-        body = body.union(cq.Workplane("YZ").circle(0.16 * R).extrude(wall + 3.0).translate((0 if s > 0 else -wall - 3.0, 0, -0.5 * DEEP)).translate((s * (out - 0.4 * wall), 0, 0)))
+        body = body.union(cq.Workplane("YZ").circle(0.16 * R).extrude(wall + 3.0).translate((0 if s > 0 else -wall - 3.0, 0, -0.5 * DEEP)).translate((s * (OUT - 0.4 * wall), 0, 0)))
     return body
 
 
@@ -131,11 +132,10 @@ def lens():
 
 
 def swivel_foot():
-    out = INSIDE + wall + THREAD
-    middle, down = -0.5 * DEEP, 1.3 * out + 6.0
+    middle, down = -0.5 * DEEP, 1.3 * OUT + 6.0
     arm = max(3.0, 1.2 * wall)
-    at = out + 1.0
-    base = cq.Workplane("XZ").rect(2.0 * (at + arm), 1.5 * out).extrude(arm).translate((0, -down + arm, middle))
+    at = OUT + 1.0
+    base = cq.Workplane("XZ").rect(2.0 * (at + arm), 1.5 * OUT).extrude(arm).translate((0, -down + arm, middle))
     for s in (-1.0, 1.0):
         x = s * (at + arm / 2.0)
         cheek = cq.Workplane("XY").box(arm, down, 0.6 * R, centered=(True, False, True)).translate((x, -down, middle)).union(cq.Workplane("YZ").circle(0.3 * R).extrude(arm).translate((x - arm / 2.0, 0, middle)))

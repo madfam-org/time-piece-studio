@@ -467,7 +467,6 @@
       "unit": "mm",
       "visible_in_modes": [
         "lamp_house",
-        "focus_tube",
         "swivel_foot"
       ]
     }
