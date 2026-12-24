@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: CERN-OHL-W-2.0
 # SPDX-FileCopyrightText: 2026 madfam-org
 # requires:
-"""commons-lib/hardware/clock_bars.py — bars bent in space: a coil spring, a groove round a cone, a gong. Four curves, four ruled faces and two ends.
+"""commons-lib/hardware/clock_bars.py — bars bent in space: a coil spring, a groove round a cone, a gong.
 
-A swept wire gives a worse mesh and often fails on a cone; a bar made from its own edges does neither.
+Four curves, four ruled faces and two ends. A swept wire gives a worse mesh and often fails on a cone; a bar made from its own edges does neither.
 """
+
 import math
 
 import cadquery as cq
