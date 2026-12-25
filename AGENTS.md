@@ -28,6 +28,7 @@ Status: **early, at `tps.madfam.io`, and not to be indexed yet. One mechanism ha
 | `packages/studio` | The pages: static HTML in both languages, one style sheet, the script that turns the mechanisms, and the parts' files |
 | `infra`, `enclii.yaml`, `Dockerfile` | How it is put in place: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 | `scripts` | The tools that take the reference motion and the parts' files from the Commons |
+| `docs/platform-inventory.json` | What the studio can do, each capability with its evidence, for the estate's registry |
 
 Packages export their TypeScript sources; nothing is published. Node runs them as they are, with no build.
 
@@ -59,6 +60,9 @@ CI runs all but `serve`, builds the image and tries it, and scans the whole hist
   signature. A maker's name appears only in history, with its source. No manufacturer's photograph or manual.
 - **Every text exists in Spanish and in English**, in the same change.
 - **Covered means covered.** A mechanism is marked as covered in the change that adds its page, and not before.
+- **The capability inventory says only what is here.** `docs/platform-inventory.json` names a capability once its code is
+  merged, with a link to it at the commit in `source_revision`. It names no host: an entry is a path. It counts the pages,
+  so update it after each new one.
 - **Never invent proof.** No part here has been built by anyone yet. No page says or suggests otherwise.
 - **No accounts, cookies, tracking or outside connection.**
 - **No masks.** No `|| true`, no skipped test, no check that passes when it has read nothing.
