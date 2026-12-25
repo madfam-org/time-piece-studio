@@ -1,5 +1,6 @@
 import type { DeadBeatStage } from '@time-piece-studio/motion'
 import type { Language } from './language.ts'
+import type { HistoryLine, MechanismWords } from './mechanism-words.ts'
 
 /** The numbers the words need, already written for a reader. */
 export interface Figures {
@@ -12,37 +13,9 @@ export interface Figures {
   readonly secondsPerTurn: string
 }
 
-export interface MechanismWords {
-  readonly title: string
-  readonly description: string
-  readonly lead: string
-  readonly still: string
-  readonly frame: string
-  readonly contact: string
-  readonly pallets: { readonly entry: readonly [string, string]; readonly exit: readonly [string, string] }
-  readonly loose: { readonly name: string; readonly text: string }
-  readonly controls: Readonly<Record<'turn' | 'hint' | 'back' | 'forward' | 'run' | 'stop' | 'view' | 'front' | 'angle' | 'apart', string>>
-  readonly take: string
-  readonly beatHeading: string
-  readonly beatIntro: string
-  readonly stages: Readonly<Record<DeadBeatStage, { readonly name: string; readonly text: string }>>
-  readonly buildHeading: string
-  readonly buildSteps: readonly { readonly name: string; readonly text: string }[]
-  readonly buildMissing: string
-  readonly drawing: { readonly label: string; readonly distance: string; readonly holes: string }
-  readonly partsHeading: string
-  readonly unbuilt: string
-  readonly jobs: Readonly<Record<'escape-wheel' | 'escapement-pallets', string>>
-  readonly files: Readonly<Record<'step' | '3mf' | 'stl', string>>
-  readonly filesHeading: string
-  readonly numbersHeading: string
-  readonly change: string
-  readonly historyHeading: string
-  readonly nextHeading: string
-  readonly nextIntro: (covered: number, all: number) => string
-}
+export type DeadBeatWords = MechanismWords<DeadBeatStage, 'wheel' | 'anchor'>
 
-export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => MechanismWords>> = {
+export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => DeadBeatWords>> = {
   es: (n) => ({
     title: 'Áncora de reposo',
     description: 'El escape de los relojes de péndulo de precisión: gíralo a mano, entiende sus dos piezas y llévate sus archivos.',
@@ -74,12 +47,12 @@ export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => Mechanis
       { name: 'Dale fuerza a la rueda.', text: `Con un péndulo que tarda un segundo en cada ida, sus ${n.teeth} dientes dan una vuelta en ${n.secondsPerTurn} segundos.` },
     ],
     buildMissing: 'Aquí no vienen los ejes, la placa, el péndulo ni la pesa.',
-    drawing: { label: `Dibujo del par armado: ${n.centreDistance} entre los dos ejes`, distance: n.centreDistance, holes: `2 ejes de ${n.bore}` },
+    drawing: { label: `Dibujo del par armado: ${n.centreDistance} entre los dos ejes`, holes: `2 ejes de ${n.bore}` },
     partsHeading: 'Las piezas',
     unbuilt: 'Nadie ha hecho todavía estas piezas. Su movimiento está comprobado con cálculo, no en un taller.',
     jobs: {
-      'escape-wheel': 'La última rueda del tren. Recibe la fuerza de la pesa y la entrega, diente por diente. Su cara delantera está rebajada para que sólo toque la punta.',
-      'escapement-pallets': 'Detiene la rueda y la suelta. Sus caras de reposo son arcos alrededor de su propio eje: por eso la rueda no retrocede.',
+      wheel: 'La última rueda del tren. Recibe la fuerza de la pesa y la entrega, diente por diente. Su cara delantera está rebajada para que sólo toque la punta.',
+      anchor: 'Detiene la rueda y la suelta. Sus caras de reposo son arcos alrededor de su propio eje: por eso la rueda no retrocede.',
     },
     files: { step: 'para CAD', '3mf': 'para imprimir en 3D', stl: 'para imprimir en 3D' },
     filesHeading: 'Archivos',
@@ -120,12 +93,12 @@ export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => Mechanis
       { name: 'Give the wheel some force.', text: `With a pendulum that takes one second each way, its ${n.teeth} teeth go round in ${n.secondsPerTurn} seconds.` },
     ],
     buildMissing: 'The arbors, the plate, the pendulum and the weight are not included.',
-    drawing: { label: `Drawing of the pair in place: ${n.centreDistance} between the two arbors`, distance: n.centreDistance, holes: `2 arbors of ${n.bore}` },
+    drawing: { label: `Drawing of the pair in place: ${n.centreDistance} between the two arbors`, holes: `2 arbors of ${n.bore}` },
     partsHeading: 'The parts',
     unbuilt: 'Nobody has made these parts yet. Their motion is proved by calculation, not in a workshop.',
     jobs: {
-      'escape-wheel': 'The last wheel of the train. It takes the force of the weight and hands it on, tooth by tooth. Its leading face is cut back so that only the tip touches.',
-      'escapement-pallets': 'It stops the wheel and lets it go. Its locking faces are arcs about its own arbor, which is why the wheel never turns back.',
+      wheel: 'The last wheel of the train. It takes the force of the weight and hands it on, tooth by tooth. Its leading face is cut back so that only the tip touches.',
+      anchor: 'It stops the wheel and lets it go. Its locking faces are arcs about its own arbor, which is why the wheel never turns back.',
     },
     files: { step: 'for CAD', '3mf': 'for 3D printing', stl: 'for 3D printing' },
     filesHeading: 'Files',
@@ -138,7 +111,7 @@ export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => Mechanis
 }
 
 /** History says who made what, and when, each line with the page it was read on. */
-export const DEAD_BEAT_HISTORY: readonly { readonly es: string; readonly en: string; readonly source: string; readonly name: string }[] = [
+export const DEAD_BEAT_HISTORY: readonly HistoryLine[] = [
   {
     es: 'En el verano de 1676, Thomas Tompion entregó al Observatorio de Greenwich dos relojes con péndulos de unos cuatro metros. Derek Howse los estudió en «The Tompion Clocks at Greenwich and the dead-beat escapement», de 1970 y 1971.',
     en: 'In the summer of 1676, Thomas Tompion delivered two clocks to the observatory at Greenwich, with pendulums about four metres long. Derek Howse studied them in “The Tompion Clocks at Greenwich and the dead-beat escapement”, of 1970 and 1971.',

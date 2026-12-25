@@ -1,101 +1,175 @@
-import type { DeadBeat, DeadBeatMoment } from '@time-piece-studio/motion'
 import { html, type Html, type Part } from './html.ts'
+import { type Model, type Moment, mostContacts, type PartId, type Placed, type Point } from './models.ts'
 import type { BuiltPart } from './parts.ts'
 
 /** Drawings in millimetres, y down, from the outlines of the real parts. */
 
-const mm = (value: number): string => value.toFixed(2)
+export const mm = (value: number): string => value.toFixed(2)
 
-export interface Pair {
-  readonly wheel: BuiltPart
-  readonly anchor: BuiltPart
+/** A mechanism with its built parts, in the order of the model's. The wheel comes first. */
+export interface Kit<Stage extends string = string> {
+  readonly model: Model<Stage>
+  readonly built: readonly BuiltPart[]
 }
 
-/** The two outlines, once for the whole page. Every drawing points here. */
-export const outlines = ({ wheel, anchor }: Pair): Html => html`<svg class="outlines" aria-hidden="true" focusable="false">
-<defs><path id="o-wheel" fill-rule="evenodd" d="${wheel.outline}"/><path id="o-anchor" fill-rule="evenodd" d="${anchor.outline}"/></defs></svg>`
+export const partsOf = ({ model, built }: Kit): (readonly [Placed, BuiltPart])[] => model.parts.map((placed, i) => {
+  const part = built[i]
+  if (part === undefined) throw new Error(`no part was built for the ${placed.id}`)
+  return [placed, part]
+})
 
-/** How far the page turns each outline at a moment. The script in the browser writes the same two values. */
-export const turnOfWheel = ({ wheel }: Pick<DeadBeatMoment, 'wheel'>): string => `rotate(${mm(wheel - 90)})`
-export const turnOfAnchor = ({ anchor }: Pick<DeadBeatMoment, 'anchor'>, law: DeadBeat): string =>
-  `translate(0 ${mm(-law.centreDistance)}) rotate(${mm(-anchor)})`
+/** What one level of a part is to the level where the parts meet, which is as high as the wheel is thick. */
+export const levelOf = ({ from, to }: { readonly from: number; readonly to: number }, thickness: number): 'under' | 'over' | null =>
+  to <= 0 ? 'under' : from >= thickness ? 'over' : null
 
-function pairAt(law: DeadBeat, moment: DeadBeatMoment): Html {
-  const [x, y] = moment.contact
-  return html`<use class="wheel" href="#o-wheel" transform="${turnOfWheel(moment)}"/>
-<use class="anchor" href="#o-anchor" transform="${turnOfAnchor(moment, law)}"/>
-<circle class="contact" cx="${mm(x)}" cy="${mm(-y)}" r="1.6"/>`
+/**
+ * Each part's outline, once for the whole page. Every drawing points here. A part that changes with its height gives one
+ * outline for each level, from the lowest: what is under is faint, and what is over is clear, so that the meeting shows.
+ * What is under has a name of its own as well, because it goes behind every other part and not only behind its own.
+ */
+export function outlines(kit: Kit): Html {
+  const thickness = kit.built[0]?.numbers.find(({ id }) => id === 'thickness')?.value ?? 0
+  return html`<svg class="outlines" aria-hidden="true" focusable="false">
+<defs>${partsOf(kit).map(([{ id }, { outline, levels }]) => levels === undefined
+    ? html`<path id="o-${id}" fill-rule="evenodd" d="${outline}"/>`
+    : html`${(['u', 't'] as const).map((half) => html`<g id="${half}-${id}">${levels.map((level) => {
+      const which = levelOf(level, thickness)
+      return (which === 'under') === (half === 'u') ? html`<path${which && html` class="${which}"`} fill-rule="evenodd" d="${level.outline}"/>` : null
+    })}</g>`)}<g id="o-${id}"><use href="#u-${id}"/><use href="#t-${id}"/></g>`)}</defs></svg>`
+}
+
+/** How far the page moves and turns an outline at a moment. The script in the browser writes the same values. */
+export const poseOf = ({ at: [x, y] }: Placed, turn: number): string =>
+  `${x === 0 && y === 0 ? '' : `translate(${x === 0 ? '0' : mm(x)} ${mm(-y)}) `}rotate(${mm(-turn)})`
+
+/** The parts at one moment, with a dot where they touch. A dot that has no place yet waits, hidden, for the script. */
+function posed(kit: Kit, moment: Moment, dots = moment.contacts.length): Html {
+  const use = (half: 'o' | 'u' | 't', placed: Placed, i: number): Html => html`<use class="${placed.id}" href="#${half}-${placed.id}" transform="${poseOf(placed, moment.turns[i] ?? 0)}"/>
+`
+  const parts = partsOf(kit)
+  return html`${parts.map(([placed, { levels }], i) => (levels === undefined ? null : use('u', placed, i)))}${parts.map(([placed, { levels }], i) => use(levels === undefined ? 'o' : 't', placed, i))}${Array.from({ length: dots }, (_, i) => {
+    const [x, y] = moment.contacts[i] ?? [0, 0]
+    return html`<circle class="contact" cx="${mm(x)}" cy="${mm(-y)}" r="1.6"${moment.contacts[i] === undefined ? html` visibility="hidden"` : null}/>`
+  })}`
 }
 
 /** The whole mechanism, standing still: what the page shows until 3D takes its place, and without it. */
-export const mechanism = (law: DeadBeat, moment: DeadBeatMoment, words: string): Html =>
-  html`<svg class="flat" viewBox="-46 -70 92 114" role="img" aria-label="${words}">${pairAt(law, moment)}</svg>`
+export function mechanism(kit: Kit, moment: Moment, viewBox: string, words: string): Html {
+  return html`<svg class="flat" viewBox="${viewBox}" role="img" aria-label="${words}">${posed(kit, moment, mostContacts(kit.model))}</svg>`
+}
 
-/** One moment, close to where the tooth and the pallet meet, with the pallet named where it is first seen. */
-export const closeUp = (law: DeadBeat, moment: DeadBeatMoment, words: string, pallet: readonly [string, string] | null): Html => {
-  const [left, top] = [moment.contact[0] - 13, -moment.contact[1] - 13]
-  // The clear corner is on the outer side of each pallet: at the left for the entry, at the right for the exit.
-  const side = moment.contact[0] < 0 ? { x: 1.3, anchor: 'start', line: 'M4.6 14.4L11 8.6' } : { x: 24.7, anchor: 'end', line: 'M21.4 14.4L16.6 9.4' }
-  return html`<svg class="close-up" viewBox="${mm(left)} ${mm(top)} 26 26" role="img" aria-label="${words}">${pairAt(law, moment)}${pallet && html`
-<g class="callout" transform="translate(${mm(left)} ${mm(top)})"><path d="${side.line}"/>${pallet.map((word, i): Part => html`<text x="${side.x}" y="${16.4 + i * 2}" text-anchor="${side.anchor}">${word}</text>`)}</g>`}</svg>`
+/** A name in a close-up: a line in the drawing's own 26 by 26 millimetres, and its words on the side they start from. */
+export interface Callout {
+  readonly line: string
+  readonly at: Point
+  readonly anchor: 'start' | 'end'
+  readonly words: readonly string[]
+}
+
+/** One moment, close to where two parts meet, with what is first seen there named. */
+export function closeUp(kit: Kit, moment: Moment, words: string, callout: Callout | null, about: Point | undefined = moment.contacts[0]): Html {
+  const [left, top] = [(about?.[0] ?? 0) - 13, -(about?.[1] ?? 0) - 13]
+  return html`<svg class="close-up" viewBox="${mm(left)} ${mm(top)} 26 26" role="img" aria-label="${words}">${posed(kit, moment)}${callout && html`
+<g class="callout" transform="translate(${mm(left)} ${mm(top)})"><path d="${callout.line}"/>${callout.words.map((word, i): Part => html`<text x="${callout.at[0]}" y="${callout.at[1] + i * 2}" text-anchor="${callout.anchor}">${word}</text>`)}</g>`}</svg>`
 }
 
 const points = (path: string): [number, number][] =>
   [...path.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)])
 
-interface Tagged {
-  readonly name: string
-  readonly href: string
+/** The box round an outline, with some air. */
+export function viewBoxOf({ outline }: BuiltPart, air = 4): string {
+  const at = points(outline)
+  const [xs, ys] = [at.map(([x]) => x), at.map(([, y]) => y)]
+  const [left, top] = [Math.min(...xs), Math.min(...ys)]
+  return `${left - air} ${top - air} ${Math.max(...xs) - left + 2 * air} ${Math.max(...ys) - top + 2 * air}`
+}
+
+/** The tip of a tooth that points most nearly one way. The angle is clockwise from the right, as y goes down. */
+export function tipOf({ outline, size }: BuiltPart, angle: number): Point {
+  const tips = points(outline).filter(([x, y]) => Math.hypot(x, y) > size[0] / 2 - 0.1)
+  const [ux, uy] = [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)]
+  return tips.reduce((best, tip) => (tip[0] * ux + tip[1] * uy > best[0] * ux + best[1] * uy ? tip : best))
+}
+
+/** The lowest or the highest point of an outline on one side of its middle, y down. */
+export const endOf = ({ outline }: BuiltPart, side: -1 | 1, end: 'low' | 'high'): Point =>
+  points(outline).filter(([x]) => x * side > 0).reduce((best, at) => ((end === 'low' ? at[1] > best[1] : at[1] < best[1]) ? at : best))
+
+/** Half the width of a part at a height above its arbor, at the level where the parts meet. */
+export function halfWidthAt({ outline, levels }: BuiltPart, height: number): number {
+  const paths = (levels?.find(({ from }) => from === 0)?.outline ?? outline).split('Z').map(points).filter(({ length }) => length > 2)
+  const found = paths.flatMap((path) => path.flatMap(([x, y], i) => {
+    const [toX, toY] = path[(i + 1) % path.length] ?? [x, y]
+    const along = (-height - y) / (toY - y)
+    return along >= 0 && along < 1 ? [x + along * (toX - x)] : []
+  })).filter((x) => x > 0)
+  if (found.length === 0) throw new Error(`the part does not reach ${height} mm`)
+  return Math.min(...found)
 }
 
 /** A part's number, the same shape wherever the part is shown. */
 export const tag = (x: number, y: number, number: number): Html =>
   html`<g class="tag" transform="translate(${x} ${y})"><rect x="-6" y="-5" width="12" height="10" rx="2"/><text y="2.9" text-anchor="middle">${number} </text></g>`
 
-/** The moulded frame: both parts at one scale, held by their gates, and a ruler to measure them with. */
-export function frame({ wheel, anchor }: Pair, [first, second]: readonly [Tagged, Tagged], ruler: string): Html {
-  const [wx, wy] = [51, 52]
-  const [ax, ay] = [141, 20]
-  // A gate runs from the frame to a tooth's tip, or to the lowest point of each pallet. The wheel's lowest gate stands clear of its name.
-  const tips = points(wheel.outline).filter(([x, y]) => Math.hypot(x, y) > wheel.size[0] / 2 - 0.1)
-  const near = (angle: number): [number, number] => {
-    const [ux, uy] = [Math.cos((angle * Math.PI) / 180), Math.sin((angle * Math.PI) / 180)]
-    const [x, y] = tips.reduce((best, tip) => (tip[0] * ux + tip[1] * uy > best[0] * ux + best[1] * uy ? tip : best))
-    return [x * 0.985 + wx, y * 0.985 + wy]
-  }
-  const lowest = (side: -1 | 1): [number, number] => {
-    const [x, y] = points(anchor.outline).filter(([px]) => px * side > 0).reduce((best, at) => (at[1] > best[1] ? at : best))
-    return [x + ax, y + ay - 0.4]
-  }
-  const [top, bottom, left, right] = [near(-90), near(50), near(180), near(0)]
-  const [entry, exit] = [lowest(-1), lowest(1)]
-  const gates = [
-    `M${mm(top[0])} 2V${mm(top[1])}`, `M${mm(bottom[0])} 110V${mm(bottom[1])}`,
-    `M2 ${mm(left[1])}H${mm(left[0])}`, `M99 ${mm(right[1])}H${mm(right[0])}`,
-    `M${ax} 2V${ay - 8.6}`, `M${mm(entry[0])} 66V${mm(entry[1])}`, `M${mm(exit[0])} 66V${mm(exit[1])}`,
-  ].join('')
-  const marks = Array.from({ length: 51 }, (_, i) => `M${116 + i} 84v${i % 10 === 0 ? 8 : i % 5 === 0 ? 5.5 : 3.5}`).join('')
+export interface Cell {
+  readonly id: PartId
+  /** Left, top, width and height. */
+  readonly box: readonly [number, number, number, number]
+  /** Where the part's arbor hangs, and where its name is written. */
+  readonly at: Point
+  readonly name: Point
+  readonly centred?: boolean
+}
+
+export interface FrameLayout {
+  readonly width: number
+  readonly runner: string
+  readonly cells: readonly Cell[]
+  /** What holds each part, from the frame to a point of its outline. */
+  readonly gates: readonly string[]
+  readonly ruler: number
+}
+
+export interface Tagged {
+  readonly name: string
+  readonly href: string
+}
+
+/** The moulded frame: every part at one scale, held by its gates, and a ruler to measure them with. */
+export function frame({ width, runner, cells, gates, ruler }: FrameLayout, tagged: readonly Tagged[], words: string): Html {
+  const marks = Array.from({ length: 51 }, (_, i) => `M${ruler + i} 84v${i % 10 === 0 ? 8 : i % 5 === 0 ? 5.5 : 3.5}`).join('')
   // The gates come last, so that a cell that lights up does not hide them.
-  return html`<svg class="frame" viewBox="0 0 184 112" role="group" aria-label="${ruler}">
-<path class="runner" d="M99 2V110M99 66H182"/><rect class="runner" x="2" y="2" width="180" height="108" rx="7"/>
-<a href="${first.href}" data-part="wheel"><rect class="cell" x="4" y="4" width="93" height="104" rx="5"/><use href="#o-wheel" x="${wx}" y="${wy}"/>${tag(14, 13, 1)}<text class="name" x="8" y="104">${first.name}</text></a>
-<a href="${second.href}" data-part="anchor"><rect class="cell" x="101" y="4" width="79" height="60" rx="5"/><use href="#o-anchor" x="${ax}" y="${ay}"/>${tag(111, 13, 2)}<text class="name" x="${ax}" y="54" text-anchor="middle">${second.name}</text></a>
-<path class="gate" d="${gates}"/>
-<g class="ruler" aria-hidden="true"><path d="${marks}"/>${[0, 10, 20, 30, 40, 50].map((at): Part => html`<text x="${116 + at}" y="99" text-anchor="middle">${at}</text>`)}<text x="116" y="80">mm</text></g></svg>`
+  return html`<svg class="frame" data-parts="${cells.length}" viewBox="0 0 ${width} 112" role="group" aria-label="${words}">
+<path class="runner" d="${runner}"/><rect class="runner" x="2" y="2" width="${width - 4}" height="108" rx="7"/>
+${cells.map(({ id, box: [x, y, wide, high], at, name, centred }, i) => html`<a href="${tagged[i]?.href ?? ''}" data-part="${id}"><rect class="cell" x="${x}" y="${y}" width="${wide}" height="${high}" rx="5"/><use href="#o-${id}" x="${at[0]}" y="${at[1]}"/>${tag(x + 10, y + 9, i + 1)}<text class="name" x="${name[0]}" y="${name[1]}"${centred ? html` text-anchor="middle"` : null}>${tagged[i]?.name ?? ''}</text></a>
+`)}<path class="gate" d="${gates.join('')}"/>
+<g class="ruler" aria-hidden="true"><path d="${marks}"/>${[0, 10, 20, 30, 40, 50].map((at): Part => html`<text x="${ruler + at}" y="99" text-anchor="middle">${at}</text>`)}<text x="${ruler}" y="80">mm</text></g></svg>`
 }
 
-/** The sheet's drawing: where to drill, and what turns in each hole. The pair stands as it does at one real moment. */
-export function assembly(law: DeadBeat, names: readonly [string, string], words: { readonly label: string; readonly distance: string; readonly holes: string }): Html {
-  const moment = law.at((law.spans[0].from + law.spans[0].to) / 2)
-  const d = law.centreDistance
-  const cross = (y: number): Html => html`<path class="axis" d="M-9 ${mm(y)}H9M0 ${mm(y - 9)}V${mm(y + 9)}"/>`
-  return html`<svg class="assembly" viewBox="-46 -76 143 135" role="img" aria-label="${words.label}">${pairAt(law, moment)}
-${cross(0)}${cross(-d)}
-<path class="extension" d="M10 0H56M10 ${mm(-d)}H56"/><path class="dimension" d="M52 0V${mm(-d)}M52 0l-1.6 -5h3.2zM52 ${mm(-d)}l-1.6 5h3.2z"/>
-<text x="56" y="${mm(-d / 2 + 1.5)}">${words.distance}</text><text class="note" x="56" y="7">${words.holes}</text>
-<path class="leader" d="M-38 -63L-24 -44M-35 47L-25 26"/>${tag(-38, -68, 2)}<text x="-29" y="-65.8">${names[1]}</text>${tag(-38, 52, 1)}<text x="-29" y="54.2">${names[0]}</text></svg>`
+/** What the sheet's drawing says beside the parts. */
+export interface Sheet {
+  readonly viewBox: string
+  readonly label: string
+  /** From one height to another, both in millimetres above the wheel's arbor. */
+  readonly distances: readonly { readonly from: number; readonly to: number; readonly words: string }[]
+  readonly notes: readonly { readonly at: Point; readonly words: string }[]
+  /** One for each part, in order: the line that leads to it, and where its number and its name stand. */
+  readonly names: readonly { readonly line: string; readonly at: Point; readonly name: string }[]
+  /** Pins of the plate that a part comes to rest on. */
+  readonly stops?: readonly { readonly at: Point; readonly radius: number }[]
 }
 
-/** The slider's track, with the two short stretches in which a tooth pushes. */
-export const pushes = (law: DeadBeat): Html[] => law.spans.filter(({ stage }) => stage.endsWith('impulse'))
+/** The sheet's drawing: where to drill, and what turns in each hole. The parts stand as they do at one real moment. */
+export function assembly(kit: Kit, moment: Moment, { viewBox, label, distances, notes, names, stops = [] }: Sheet): Html {
+  const cross = ({ at: [, y] }: Placed): Html => html`<path class="axis" d="M-9 ${mm(-y)}H9M0 ${mm(-y - 9)}V${mm(-y + 9)}"/>`
+  const heights = [...new Set(distances.flatMap(({ from, to }) => [from, to]))]
+  return html`<svg class="assembly" viewBox="${viewBox}" role="img" aria-label="${label}">${stops.map(({ at: [x, y], radius }) => html`<circle class="stop" cx="${mm(x)}" cy="${mm(-y)}" r="${radius}"/>`)}${posed(kit, moment)}
+${kit.model.parts.map(cross)}
+<path class="extension" d="${heights.map((y) => `M10 ${mm(-y)}H56`).join('')}"/>${distances.map(({ from, to, words }) => html`<path class="dimension" d="M52 ${mm(-from)}V${mm(-to)}M52 ${mm(-from)}l-1.6 -5h3.2zM52 ${mm(-to)}l-1.6 5h3.2z"/>
+<text x="56" y="${mm(-(from + to) / 2 + 1.5)}">${words}</text>`)}${notes.map(({ at: [x, y], words }) => html`<text class="note" x="${x}" y="${y}">${words}</text>`)}
+<path class="leader" d="${names.map(({ line }) => line).join('')}"/>${names.map(({ at: [x, y], name }, i) => html`${tag(x, y, i + 1)}<text x="${x + 9}" y="${mm(y + 2.2)}">${name}</text>`)}</svg>`
+}
+
+/** The slider's track, with the short stretches in which a tooth pushes. */
+export const pushes = (model: Model): Html[] => model.spans.filter(({ stage }) => stage.endsWith('impulse'))
   .map(({ from, to }) => html`<rect x="${from.toFixed(4)}" width="${(to - from).toFixed(4)}" height="1"/>`)

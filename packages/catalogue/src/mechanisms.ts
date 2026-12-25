@@ -29,7 +29,7 @@ const m = (group: Group, slice: Slice, es: string, en: string): Mechanism => ({ 
 
 export const MECHANISMS = {
   'dead-beat': { ...m('escapement', 1, 'Áncora de reposo', 'Dead-beat anchor'), page: 'dead-beat' },
-  'swiss-lever': m('escapement', 1, 'Áncora suiza', 'Swiss lever'),
+  'swiss-lever': { ...m('escapement', 1, 'Áncora suiza', 'Swiss lever'), page: 'swiss-lever' },
   recoil: m('escapement', 2, 'Áncora de retroceso', 'Recoil anchor'),
   verge: m('escapement', 2, 'Paletas, con foliot o con volante', 'Verge, with foliot or with balance'),
   cylinder: m('escapement', 3, 'Cilindro', 'Cylinder'),

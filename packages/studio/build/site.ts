@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { landingPage } from '../src/landing-page.ts'
 import { LANGUAGES } from '../src/language.ts'
-import { DEAD_BEAT_ADDRESS, deadBeatPage } from '../src/mechanism-page.ts'
+import { MECHANISM_PAGES } from '../src/pages.ts'
 import { FILE_KINDS, PACK_FOLDER, readPack } from '../src/parts.ts'
 import { LANDING_ADDRESS } from '../src/shell.ts'
 
@@ -51,7 +51,7 @@ export async function site(): Promise<Map<string, Uint8Array | string>> {
   }
   for (const language of LANGUAGES) {
     files.set(`${LANDING_ADDRESS[language]}index.html`, landingPage(language, pack, { style, script: landing, font }).markup)
-    files.set(`${DEAD_BEAT_ADDRESS[language]}index.html`, deadBeatPage(language, pack, { style, script, font }).markup)
+    for (const { address, write } of Object.values(MECHANISM_PAGES)) files.set(`${address[language]}index.html`, write(language, pack, { style, script, font }).markup)
   }
   return files
 }

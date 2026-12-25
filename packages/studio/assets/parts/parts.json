@@ -1,6 +1,6 @@
 {
  "from": "https://github.com/madfam-org/solid-hyperobjects",
- "commit": "f49ac868a851a0363c4b13a239f8c4dfb74a0448",
+ "commit": "cef36b572e67ceee757c83fd26846b5b43c212e8",
  "licence": "CERN-OHL-W-2.0",
  "tolerance": 0.02,
  "parts": {
@@ -358,6 +358,551 @@
     "stl": {
      "bytes": 49084,
      "sha256": "0efad533e072c1281f6fd7108331b32303b7b4d99e5b038ca23cb44a18508922"
+    }
+   }
+  },
+  "lever-escapement-wheel": {
+   "name": {
+    "en": "Escape wheel",
+    "es": "Rueda de escape"
+   },
+   "numbers": [
+    {
+     "id": "teeth",
+     "value": 15,
+     "unit": null,
+     "label": {
+      "en": "Teeth",
+      "es": "Dientes"
+     },
+     "what": {
+      "en": "Fifteen is the usual number in a watch",
+      "es": "Quince es el número usual en un reloj de pulsera"
+     }
+    },
+    {
+     "id": "outer_dia",
+     "value": 80,
+     "unit": "mm",
+     "label": {
+      "en": "Diameter",
+      "es": "Diámetro"
+     },
+     "what": {
+      "en": "Across the locking corners of the teeth",
+      "es": "Entre las esquinas de reposo de los dientes"
+     }
+    },
+    {
+     "id": "tooth_width",
+     "value": 4.0,
+     "unit": "deg",
+     "label": {
+      "en": "Tooth face",
+      "es": "Cara del diente"
+     },
+     "what": {
+      "en": "Angle the end of a tooth takes up on the wheel",
+      "es": "Ángulo que ocupa la punta de un diente en la rueda"
+     }
+    },
+    {
+     "id": "tooth_height",
+     "value": 11,
+     "unit": "mm",
+     "label": {
+      "en": "Tooth height",
+      "es": "Altura del diente"
+     },
+     "what": {
+      "en": "From the rim to the locking corner",
+      "es": "Del aro a la esquina de reposo"
+     }
+    },
+    {
+     "id": "rim_width",
+     "value": 4,
+     "unit": "mm",
+     "label": {
+      "en": "Rim width",
+      "es": "Ancho del aro"
+     },
+     "what": {
+      "en": "Thickness of the ring the teeth stand on",
+      "es": "Espesor del anillo que lleva los dientes"
+     }
+    },
+    {
+     "id": "tooth_lift",
+     "value": 2.25,
+     "unit": "deg",
+     "label": {
+      "en": "Lift on the tooth",
+      "es": "Levante en el diente"
+     },
+     "what": {
+      "en": "Part of the push that the slope of the tooth gives; the pallet gives the rest",
+      "es": "Parte del impulso que da la pendiente del diente; la paleta da el resto"
+     }
+    },
+    {
+     "id": "hub_dia",
+     "value": 8,
+     "unit": "mm",
+     "label": {
+      "en": "Hub diameter",
+      "es": "Diámetro del cubo"
+     },
+     "what": {
+      "en": "Of the wheel and of the lever",
+      "es": "De la rueda y del áncora"
+     }
+    },
+    {
+     "id": "bore",
+     "value": 3,
+     "unit": "mm",
+     "label": {
+      "en": "Bore",
+      "es": "Barreno"
+     },
+     "what": {
+      "en": "Hole for each arbor",
+      "es": "Orificio para cada eje"
+     }
+    },
+    {
+     "id": "thickness",
+     "value": 3,
+     "unit": "mm",
+     "label": {
+      "en": "Thickness",
+      "es": "Espesor"
+     },
+     "what": {
+      "en": "Of the wheel, the lever and the roller table",
+      "es": "De la rueda, del áncora y de la mesa del platillo"
+     }
+    }
+   ],
+   "size": [
+    81.32,
+    81.17,
+    3.02
+   ],
+   "volume": 4696.9,
+   "outline": "M40.00 -0.00L28.60 -4.83L28.92 -2.12L28.99 0.61L28.81 3.33L33.64 9.12L36.37 13.24L38.44 13.99L36.54 16.27L28.09 7.22L27.28 9.83L26.24 12.35L24.96 14.76L27.02 22.02L27.84 26.89L29.43 28.42L26.77 29.73L22.72 18.02L20.93 20.07L18.95 21.95L16.80 23.64L15.73 31.11L14.50 35.89L15.32 37.93L12.36 38.04L13.43 25.70L10.95 26.85L8.38 27.76L5.74 28.43L1.72 34.81L-1.35 38.68L-1.43 40.88L-4.18 39.78L1.81 28.94L-0.91 28.99L-3.63 28.77L-6.32 28.30L-12.59 32.50L-16.97 34.79L-17.93 36.77L-20.00 34.64L-10.12 27.18L-12.62 26.11L-15.02 24.81L-17.29 23.28L-24.72 24.57L-29.65 24.88L-31.34 26.29L-32.36 23.51L-20.30 20.71L-22.15 18.72L-23.81 16.55L-25.26 14.24L-32.58 12.39L-37.21 10.67L-39.32 11.28L-39.13 8.32L-26.97 10.67L-27.85 8.09L-28.49 5.43L-28.87 2.73L-34.80 -1.93L-38.33 -5.39L-40.51 -5.69L-39.13 -8.32L-28.97 -1.22L-28.73 -3.94L-28.23 -6.62L-27.49 -9.25L-31.01 -15.92L-32.83 -20.51L-34.69 -21.68L-32.36 -23.51L-25.97 -12.90L-24.65 -15.28L-23.10 -17.53L-21.35 -19.63L-21.85 -27.15L-21.64 -32.09L-22.87 -33.91L-20.00 -34.64L-18.48 -22.35L-16.30 -23.99L-13.97 -25.41L-11.52 -26.61L-8.92 -33.70L-6.72 -38.12L-7.10 -40.29L-4.18 -39.78L-7.79 -27.93L-5.13 -28.54L-2.43 -28.90L0.30 -29.00L5.56 -34.41L9.36 -37.56L9.90 -39.69L12.36 -38.04L4.24 -28.69L6.92 -28.16L9.54 -27.39L12.07 -26.37L19.07 -29.18L23.83 -30.50L25.18 -32.24L26.77 -29.73L15.55 -24.48L17.78 -22.91L19.85 -21.14L21.75 -19.18L29.29 -18.90L34.18 -18.17L36.12 -19.20L36.54 -16.27L24.16 -16.04L25.56 -13.70L26.73 -11.24L27.67 -8.68L34.44 -5.35L38.61 -2.70L40.81 -2.85ZM-1.80 24.94L-3.34 24.78L-4.87 24.52L-6.38 24.17L-7.87 23.73L-9.32 23.20L-10.74 22.57L-12.12 21.86L-13.45 21.07L-14.74 20.20L-15.96 19.24L-17.12 18.22L-18.22 17.12L-19.24 15.96L-20.20 14.74L-21.07 13.45L-21.86 12.12L-22.57 10.74L-23.20 9.32L-23.73 7.87L-24.17 6.38L-24.52 4.87L-24.78 3.34L-24.94 1.80L-4.66 1.80L-4.44 2.30L-4.17 2.76L-3.60 3.47L-3.20 3.84L-2.76 4.17L-2.30 4.44L-1.80 4.66ZM24.94 1.80L24.78 3.34L24.52 4.87L24.17 6.38L23.73 7.87L23.20 9.32L22.57 10.74L21.86 12.12L21.07 13.45L20.20 14.74L19.24 15.96L18.22 17.12L17.12 18.22L15.96 19.24L14.74 20.20L13.45 21.07L12.12 21.86L10.74 22.57L9.32 23.20L7.87 23.73L6.38 24.17L4.87 24.52L3.34 24.78L1.80 24.94L1.80 4.66L2.30 4.44L2.76 4.17L3.47 3.60L3.84 3.20L4.17 2.76L4.44 2.30L4.66 1.80ZM-24.94 -1.80L-24.78 -3.34L-24.52 -4.87L-24.17 -6.38L-23.73 -7.87L-23.20 -9.32L-22.57 -10.74L-21.86 -12.12L-21.07 -13.45L-20.20 -14.74L-19.24 -15.96L-18.22 -17.12L-17.12 -18.22L-15.96 -19.24L-14.74 -20.20L-13.45 -21.07L-12.12 -21.86L-10.74 -22.57L-9.32 -23.20L-7.87 -23.73L-6.38 -24.17L-4.87 -24.52L-3.34 -24.78L-1.80 -24.94L-1.80 -4.66L-2.30 -4.44L-2.76 -4.17L-3.47 -3.60L-3.84 -3.20L-4.17 -2.76L-4.44 -2.30L-4.66 -1.80ZM1.50 -0.00L1.44 0.40L1.28 0.78L1.02 1.10L0.69 1.33L0.31 1.47L-0.10 1.50L-0.50 1.41L-0.87 1.23L-1.16 0.95L-1.38 0.60L-1.49 0.20L-1.49 -0.20L-1.38 -0.60L-1.16 -0.95L-0.87 -1.23L-0.50 -1.41L-0.10 -1.50L0.31 -1.47L0.69 -1.33L1.02 -1.10L1.28 -0.78L1.44 -0.40ZM1.80 -24.94L3.34 -24.78L4.87 -24.52L6.38 -24.17L7.87 -23.73L9.32 -23.20L10.74 -22.57L12.12 -21.86L13.45 -21.07L14.74 -20.20L15.96 -19.24L17.12 -18.22L18.22 -17.12L19.24 -15.96L20.20 -14.74L21.07 -13.45L21.86 -12.12L22.57 -10.74L23.20 -9.32L23.73 -7.87L24.17 -6.38L24.52 -4.87L24.78 -3.34L24.94 -1.80L4.66 -1.80L4.44 -2.30L4.17 -2.76L3.60 -3.47L3.20 -3.84L2.76 -4.17L2.30 -4.44L1.80 -4.66Z",
+   "files": {
+    "step": {
+     "bytes": 542412,
+     "sha256": "0e1b80a547e53a9121549b58e467d23885f8efe9269eda6cd8def359cd9ed67f"
+    },
+    "3mf": {
+     "bytes": 30511,
+     "sha256": "a6fa1a9a5e7c1e9e07b65a4095f2c89cbceef3f610c4b6e35d476881729bea07"
+    },
+    "stl": {
+     "bytes": 88484,
+     "sha256": "0035150f8581b8cb7f82dea377f4d6039d911d10f5823228e240ecaf525cb921"
+    }
+   }
+  },
+  "lever-escapement-lever": {
+   "name": {
+    "en": "Lever",
+    "es": "Áncora"
+   },
+   "numbers": [
+    {
+     "id": "teeth",
+     "value": 15,
+     "unit": null,
+     "label": {
+      "en": "Teeth",
+      "es": "Dientes"
+     },
+     "what": {
+      "en": "Fifteen is the usual number in a watch",
+      "es": "Quince es el número usual en un reloj de pulsera"
+     }
+    },
+    {
+     "id": "outer_dia",
+     "value": 80,
+     "unit": "mm",
+     "label": {
+      "en": "Diameter",
+      "es": "Diámetro"
+     },
+     "what": {
+      "en": "Across the locking corners of the teeth",
+      "es": "Entre las esquinas de reposo de los dientes"
+     }
+    },
+    {
+     "id": "tooth_width",
+     "value": 4.0,
+     "unit": "deg",
+     "label": {
+      "en": "Tooth face",
+      "es": "Cara del diente"
+     },
+     "what": {
+      "en": "Angle the end of a tooth takes up on the wheel",
+      "es": "Ángulo que ocupa la punta de un diente en la rueda"
+     }
+    },
+    {
+     "id": "swing",
+     "value": 10,
+     "unit": "deg",
+     "label": {
+      "en": "Lever swing",
+      "es": "Giro del áncora"
+     },
+     "what": {
+      "en": "Whole angle the lever turns from one rest to the other",
+      "es": "Ángulo completo que gira el áncora de un reposo al otro"
+     }
+    },
+    {
+     "id": "lock",
+     "value": 1.75,
+     "unit": "deg",
+     "label": {
+      "en": "Lock",
+      "es": "Reposo"
+     },
+     "what": {
+      "en": "Part of that swing in which the wheel is still held",
+      "es": "Parte de ese giro en que la rueda sigue detenida"
+     }
+    },
+    {
+     "id": "tooth_lift",
+     "value": 2.25,
+     "unit": "deg",
+     "label": {
+      "en": "Lift on the tooth",
+      "es": "Levante en el diente"
+     },
+     "what": {
+      "en": "Part of the push that the slope of the tooth gives; the pallet gives the rest",
+      "es": "Parte del impulso que da la pendiente del diente; la paleta da el resto"
+     }
+    },
+    {
+     "id": "drop",
+     "value": 1.5,
+     "unit": "deg",
+     "label": {
+      "en": "Drop",
+      "es": "Caída"
+     },
+     "what": {
+      "en": "Free turn of the wheel between one pallet and the other",
+      "es": "Giro libre de la rueda entre una paleta y la otra"
+     }
+    },
+    {
+     "id": "draw",
+     "value": 13,
+     "unit": "deg",
+     "label": {
+      "en": "Draw",
+      "es": "Tiro"
+     },
+     "what": {
+      "en": "Lean of the locking faces, which pulls the pallets toward the wheel",
+      "es": "Inclinación de las caras de reposo, que jala las paletas hacia la rueda"
+     }
+    },
+    {
+     "id": "balance_lift",
+     "value": 52,
+     "unit": "deg",
+     "label": {
+      "en": "Balance lift",
+      "es": "Levante del volante"
+     },
+     "what": {
+      "en": "Angle of the balance while the pin is in the fork",
+      "es": "Ángulo del volante mientras la elipse está en la horquilla"
+     }
+    },
+    {
+     "id": "stone_length",
+     "value": 14,
+     "unit": "mm",
+     "label": {
+      "en": "Pallet length",
+      "es": "Largo de las paletas"
+     },
+     "what": {
+      "en": "From the push face back into the lever",
+      "es": "De la cara de impulso hacia el áncora"
+     }
+    },
+    {
+     "id": "fork_length",
+     "value": 56,
+     "unit": "mm",
+     "label": {
+      "en": "Fork length",
+      "es": "Largo de la horquilla"
+     },
+     "what": {
+      "en": "From the lever's arbor to the pin as it enters",
+      "es": "Del eje del áncora a la elipse cuando entra"
+     }
+    },
+    {
+     "id": "arm_width",
+     "value": 6,
+     "unit": "mm",
+     "label": {
+      "en": "Arm width",
+      "es": "Ancho de los brazos"
+     },
+     "what": {
+      "en": "Of the two arms that carry the pallets",
+      "es": "De los dos brazos que llevan las paletas"
+     }
+    },
+    {
+     "id": "pin_dia",
+     "value": 4,
+     "unit": "mm",
+     "label": {
+      "en": "Impulse pin",
+      "es": "Elipse"
+     },
+     "what": {
+      "en": "Diameter of the pin before its flat is cut",
+      "es": "Diámetro de la elipse antes de cortarle la cara plana"
+     }
+    },
+    {
+     "id": "play",
+     "value": 0.4,
+     "unit": "mm",
+     "label": {
+      "en": "Clearance",
+      "es": "Holgura"
+     },
+     "what": {
+      "en": "Between parts that must pass without touching",
+      "es": "Entre piezas que deben pasar sin tocarse"
+     }
+    },
+    {
+     "id": "hub_dia",
+     "value": 8,
+     "unit": "mm",
+     "label": {
+      "en": "Hub diameter",
+      "es": "Diámetro del cubo"
+     },
+     "what": {
+      "en": "Of the wheel and of the lever",
+      "es": "De la rueda y del áncora"
+     }
+    },
+    {
+     "id": "bore",
+     "value": 3,
+     "unit": "mm",
+     "label": {
+      "en": "Bore",
+      "es": "Barreno"
+     },
+     "what": {
+      "en": "Hole for each arbor",
+      "es": "Orificio para cada eje"
+     }
+    },
+    {
+     "id": "thickness",
+     "value": 3,
+     "unit": "mm",
+     "label": {
+      "en": "Thickness",
+      "es": "Espesor"
+     },
+     "what": {
+      "en": "Of the wheel, the lever and the roller table",
+      "es": "De la rueda, del áncora y de la mesa del platillo"
+     }
+    }
+   ],
+   "size": [
+    55.98,
+    76.39,
+    4.8
+   ],
+   "volume": 2557.8,
+   "outline": "M-3.40 -45.19L-6.72 -49.17L-6.72 -61.01L-5.52 -61.01L-5.02 -59.93L-4.67 -59.30L-4.28 -58.70L-3.86 -58.12L-3.41 -57.56L-2.92 -57.04L-2.40 -56.54L-2.40 -51.86L-1.20 -51.86L-1.20 -57.75L-0.30 -60.15L0.30 -60.15L1.20 -57.75L1.20 -51.86L2.40 -51.86L2.40 -56.54L2.92 -57.04L3.41 -57.56L3.86 -58.12L4.28 -58.70L4.67 -59.30L5.02 -59.93L5.52 -61.01L6.72 -61.01L6.72 -49.17L3.40 -45.19L3.40 -2.65L12.69 -1.62L27.00 2.73L29.57 -0.37L32.03 4.61L30.53 6.42L30.44 6.85L30.28 7.27L30.07 7.65L29.81 8.01L29.50 8.32L29.26 8.49L28.89 8.72L28.48 8.89L23.08 15.37L20.62 10.39L22.84 7.73L11.42 4.25L2.31 3.27L1.76 3.59L1.36 3.76L0.95 3.88L0.32 3.99L-0.32 3.99L-0.74 3.93L-1.36 3.76L-1.76 3.59L-2.31 3.27L-11.78 4.29L-16.86 4.46L-15.49 10.06L-20.62 10.39L-22.25 3.74L-22.55 3.41L-22.79 3.04L-22.98 2.64L-23.07 2.36L-23.16 1.92L-23.18 1.48L-23.13 1.04L-23.02 0.61L-23.95 -3.20L-18.82 -3.54L-18.32 -1.49L-12.24 -1.69L-3.40 -2.65ZM1.28 -0.78L1.02 -1.10L0.69 -1.33L0.31 -1.47L-0.10 -1.50L-0.50 -1.41L-0.87 -1.23L-1.16 -0.95L-1.38 -0.60L-1.49 -0.20L-1.49 0.20L-1.38 0.60L-1.16 0.95L-0.87 1.23L-0.50 1.41L-0.10 1.50L0.31 1.47L0.69 1.33L1.02 1.10L1.28 0.78L1.44 0.40L1.50 -0.00L1.44 -0.40Z",
+   "levels": [
+    {
+     "from": -1.8,
+     "to": 0.0,
+     "outline": "M-1.20 -57.75L-0.30 -60.15L0.30 -60.15L1.20 -57.75L1.20 -41.11L-1.20 -41.11Z"
+    },
+    {
+     "from": 0.0,
+     "to": 3.0,
+     "outline": "M-3.40 -2.65L-3.40 -45.19L-6.72 -49.17L-6.72 -61.01L-5.52 -61.01L-5.02 -59.93L-4.67 -59.30L-4.28 -58.70L-3.86 -58.12L-3.41 -57.56L-2.92 -57.04L-2.40 -56.54L-2.40 -51.86L2.40 -51.86L2.40 -56.54L2.92 -57.04L3.41 -57.56L3.86 -58.12L4.28 -58.70L4.67 -59.30L5.02 -59.93L5.52 -61.01L6.72 -61.01L6.72 -49.17L3.40 -45.19L3.40 -2.65L12.69 -1.62L27.00 2.73L29.57 -0.37L32.03 4.61L30.53 6.42L30.44 6.85L30.28 7.27L30.07 7.65L29.81 8.01L29.50 8.32L29.26 8.49L28.89 8.72L28.48 8.89L23.08 15.37L20.62 10.39L22.84 7.73L11.42 4.25L2.31 3.27L1.76 3.59L1.36 3.76L0.95 3.88L0.32 3.99L-0.32 3.99L-0.74 3.93L-1.36 3.76L-1.76 3.59L-2.31 3.27L-11.78 4.29L-16.86 4.46L-15.49 10.06L-20.62 10.39L-22.25 3.74L-22.55 3.41L-22.79 3.04L-22.98 2.64L-23.07 2.36L-23.16 1.92L-23.18 1.48L-23.13 1.04L-23.02 0.61L-23.95 -3.20L-18.82 -3.54L-18.32 -1.49L-12.24 -1.69ZM1.44 -0.40L1.28 -0.78L1.02 -1.10L0.69 -1.33L0.31 -1.47L-0.10 -1.50L-0.50 -1.41L-0.87 -1.23L-1.16 -0.95L-1.38 -0.60L-1.49 -0.20L-1.49 0.20L-1.38 0.60L-1.16 0.95L-0.87 1.23L-0.50 1.41L-0.10 1.50L0.31 1.47L0.69 1.33L1.02 1.10L1.28 0.78L1.44 0.40L1.50 -0.00Z"
+    }
+   ],
+   "files": {
+    "step": {
+     "bytes": 185057,
+     "sha256": "385dfe0893a9904be44177ca8a44f7e24283ac07966c45ead3e411db3b1a010f"
+    },
+    "3mf": {
+     "bytes": 16700,
+     "sha256": "6cca3bbb4ef62a4d99c635676a138fbdc4bd6094f4fe46a1104bcd9db55cc1de"
+    },
+    "stl": {
+     "bytes": 52484,
+     "sha256": "da908f1550634236f1fa321245cda95e5ef5ce3e2e7b0c2e1287380e6320cf00"
+    }
+   }
+  },
+  "lever-escapement-roller": {
+   "name": {
+    "en": "Double roller",
+    "es": "Platillo doble"
+   },
+   "numbers": [
+    {
+     "id": "swing",
+     "value": 10,
+     "unit": "deg",
+     "label": {
+      "en": "Lever swing",
+      "es": "Giro del áncora"
+     },
+     "what": {
+      "en": "Whole angle the lever turns from one rest to the other",
+      "es": "Ángulo completo que gira el áncora de un reposo al otro"
+     }
+    },
+    {
+     "id": "balance_lift",
+     "value": 52,
+     "unit": "deg",
+     "label": {
+      "en": "Balance lift",
+      "es": "Levante del volante"
+     },
+     "what": {
+      "en": "Angle of the balance while the pin is in the fork",
+      "es": "Ángulo del volante mientras la elipse está en la horquilla"
+     }
+    },
+    {
+     "id": "fork_length",
+     "value": 56,
+     "unit": "mm",
+     "label": {
+      "en": "Fork length",
+      "es": "Largo de la horquilla"
+     },
+     "what": {
+      "en": "From the lever's arbor to the pin as it enters",
+      "es": "Del eje del áncora a la elipse cuando entra"
+     }
+    },
+    {
+     "id": "pin_dia",
+     "value": 4,
+     "unit": "mm",
+     "label": {
+      "en": "Impulse pin",
+      "es": "Elipse"
+     },
+     "what": {
+      "en": "Diameter of the pin before its flat is cut",
+      "es": "Diámetro de la elipse antes de cortarle la cara plana"
+     }
+    },
+    {
+     "id": "play",
+     "value": 0.4,
+     "unit": "mm",
+     "label": {
+      "en": "Clearance",
+      "es": "Holgura"
+     },
+     "what": {
+      "en": "Between parts that must pass without touching",
+      "es": "Entre piezas que deben pasar sin tocarse"
+     }
+    },
+    {
+     "id": "bore",
+     "value": 3,
+     "unit": "mm",
+     "label": {
+      "en": "Bore",
+      "es": "Barreno"
+     },
+     "what": {
+      "en": "Hole for each arbor",
+      "es": "Orificio para cada eje"
+     }
+    },
+    {
+     "id": "thickness",
+     "value": 3,
+     "unit": "mm",
+     "label": {
+      "en": "Thickness",
+      "es": "Espesor"
+     },
+     "what": {
+      "en": "Of the wheel, the lever and the roller table",
+      "es": "De la rueda, del áncora y de la mesa del platillo"
+     }
+    }
+   ],
+   "size": [
+    29.28,
+    29.27,
+    8.61
+   ],
+   "volume": 2441.7,
+   "outline": "M9.99 10.69L6.73 12.99L2.98 14.33L-1.00 14.60L-4.90 13.79L-8.44 11.96L-11.35 9.24L-13.42 5.83L-14.50 1.99L-14.50 -1.99L-13.42 -5.83L-11.35 -9.24L-8.44 -11.96L-4.90 -13.79L-1.00 -14.60L2.98 -14.33L6.73 -12.99L9.99 -10.69L12.50 -7.60L14.09 -3.95L14.63 -0.00L14.09 3.95L12.50 7.60ZM0.69 -1.33L0.31 -1.47L-0.10 -1.50L-0.50 -1.41L-0.87 -1.23L-1.16 -0.95L-1.38 -0.60L-1.49 -0.20L-1.49 0.20L-1.38 0.60L-1.16 0.95L-0.87 1.23L-0.50 1.41L-0.10 1.50L0.31 1.47L0.69 1.33L1.02 1.10L1.28 0.78L1.44 0.40L1.50 -0.00L1.44 -0.40L1.28 -0.78L1.02 -1.10Z",
+   "levels": [
+    {
+     "from": -2.2,
+     "to": -0.4,
+     "outline": "M-4.50 5.97L-5.78 4.74L-6.73 3.25L-7.30 1.57L-7.47 -0.19L-7.21 -1.95L-6.55 -3.59L-5.52 -5.03L-4.18 -6.19L-2.61 -7.00L-0.89 -7.42L0.89 -7.42L2.61 -7.00L4.18 -6.19L5.52 -5.03L6.55 -3.59L7.21 -1.95L7.47 -0.19L7.30 1.57L6.73 3.25L5.78 4.74L4.50 5.97L2.97 6.86L2.87 6.51L2.74 6.18L2.57 5.86L2.36 5.57L2.11 5.30L1.84 5.07L1.54 4.86L1.22 4.70L0.89 4.57L0.54 4.49L0.18 4.45L-0.18 4.45L-0.54 4.49L-0.89 4.57L-1.22 4.70L-1.54 4.86L-1.84 5.07L-2.11 5.30L-2.36 5.57L-2.57 5.86L-2.74 6.18L-2.87 6.51L-2.97 6.86ZM1.44 -0.40L1.28 -0.78L1.02 -1.10L0.69 -1.33L0.31 -1.47L-0.10 -1.50L-0.50 -1.41L-0.87 -1.23L-1.16 -0.95L-1.38 -0.60L-1.49 -0.20L-1.49 0.20L-1.38 0.60L-1.16 0.95L-0.87 1.23L-0.50 1.41L-0.10 1.50L0.31 1.47L0.69 1.33L1.02 1.10L1.28 0.78L1.44 0.40L1.50 -0.00Z"
+    },
+    {
+     "from": 0.4,
+     "to": 3.4,
+     "outline": "M3.19 1.94L2.55 2.73L1.72 3.31L0.76 3.66L-0.25 3.72L-1.25 3.52L-2.15 3.05L-2.90 2.36L-3.42 1.49L-3.70 0.51L-3.70 -0.51L-3.42 -1.49L-2.90 -2.36L-2.15 -3.05L-1.25 -3.52L-0.25 -3.72L0.76 -3.66L1.72 -3.31L2.55 -2.73L3.19 -1.94L3.59 -1.01L3.73 -0.00L3.59 1.01ZM1.28 -0.78L1.02 -1.10L0.69 -1.33L0.31 -1.47L-0.10 -1.50L-0.50 -1.41L-0.87 -1.23L-1.16 -0.95L-1.38 -0.60L-1.49 -0.20L-1.49 0.20L-1.38 0.60L-1.16 0.95L-0.87 1.23L-0.50 1.41L-0.10 1.50L0.31 1.47L0.69 1.33L1.02 1.10L1.28 0.78L1.44 0.40L1.50 -0.00L1.44 -0.40ZM-1.91 11.73L-1.98 11.42L-2.00 11.09L-1.97 10.77L-1.88 10.45L-1.74 10.16L-1.56 9.89L-1.34 9.65L-1.08 9.45L-0.79 9.30L-0.48 9.19L-0.16 9.14L0.16 9.14L0.48 9.19L0.79 9.30L1.08 9.45L1.34 9.65L1.56 9.89L1.74 10.16L1.88 10.45L1.97 10.77L2.00 11.09L1.98 11.42L1.91 11.73Z"
+    },
+    {
+     "from": 3.4,
+     "to": 6.4,
+     "outline": "M14.09 3.95L12.50 7.60L9.99 10.69L6.73 12.99L2.98 14.33L-1.00 14.60L-4.90 13.79L-8.44 11.96L-11.35 9.24L-13.42 5.83L-14.50 1.99L-14.50 -1.99L-13.42 -5.83L-11.35 -9.24L-8.44 -11.96L-4.90 -13.79L-1.00 -14.60L2.98 -14.33L6.73 -12.99L9.99 -10.69L12.50 -7.60L14.09 -3.95L14.63 -0.00ZM1.44 -0.40L1.28 -0.78L1.02 -1.10L0.69 -1.33L0.31 -1.47L-0.10 -1.50L-0.50 -1.41L-0.87 -1.23L-1.16 -0.95L-1.38 -0.60L-1.49 -0.20L-1.49 0.20L-1.38 0.60L-1.16 0.95L-0.87 1.23L-0.50 1.41L-0.10 1.50L0.31 1.47L0.69 1.33L1.02 1.10L1.28 0.78L1.44 0.40L1.50 -0.00Z"
+    }
+   ],
+   "files": {
+    "step": {
+     "bytes": 35153,
+     "sha256": "6449a9fcca90ee821ed5ba3109091c4c418fd8b8cc20bb6ae076adc8f08ad659"
+    },
+    "3mf": {
+     "bytes": 39604,
+     "sha256": "59480a25d1996b528ef89829117649b4df5e300d6d630630ed4897a6a14057dc"
+    },
+    "stl": {
+     "bytes": 124084,
+     "sha256": "ce8a7c0ad54f60ff2715e25d801279a4b88787d7dc777224d168eb62b81f77f1"
     }
    }
   }

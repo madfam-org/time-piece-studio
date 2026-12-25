@@ -1,14 +1,12 @@
 import { GROUPS, KINDS, MECHANISMS, type Group, type Kind, type Mechanism, type MechanismId } from '@time-piece-studio/catalogue'
-import { deadBeat } from '@time-piece-studio/motion'
-import { frame, mechanism, outlines, pushes } from './figures.ts'
+import { DEAD_BEAT_ADDRESS, deadBeatFrame, deadBeatKit, deadBeatNumbers, deadBeatWords } from './dead-beat.ts'
+import { frame, mechanism, outlines, partsOf, pushes } from './figures.ts'
 import { html, type Html } from './html.ts'
 import { LANDING_WORDS } from './landing-words.ts'
 import type { Language } from './language.ts'
-import { DEAD_BEAT_ADDRESS, deadBeatWords, partsOfTheLaw } from './mechanism-page.ts'
-import { partOf, type Pack } from './parts.ts'
-import { type Address, LANDING_ADDRESS, masthead, type PageAssets, shell } from './shell.ts'
-
-const MECHANISM_ADDRESS: Readonly<Record<string, Address>> = { 'dead-beat': DEAD_BEAT_ADDRESS }
+import { MECHANISM_PAGES } from './pages.ts'
+import type { Pack } from './parts.ts'
+import { LANDING_ADDRESS, masthead, type PageAssets, shell } from './shell.ts'
 
 /** The box that is pulled out and open: the clock whose first mechanism can be turned. */
 const OPEN = 'pendulum-clock'
@@ -21,7 +19,7 @@ const made = (ids: readonly MechanismId[]): number => ids.filter((id) => mechani
 /** Where a mechanism's page is. A catalogue that names a page the studio does not have stops the build. */
 function addressOf({ page, name }: Mechanism, language: Language): string | null {
   if (page === undefined) return null
-  const address = MECHANISM_ADDRESS[page]
+  const address = Object.entries(MECHANISM_PAGES).find(([id]) => id === page)?.[1].address
   if (address === undefined) throw new Error(`${name.en} has no page at ${page}`)
   return address[language]
 }
@@ -61,8 +59,8 @@ export const across = (cells: number): number => (cells <= 5 ? cells : Math.ceil
 export function landingPage(language: Language, pack: Pack, assets: PageAssets): Html {
   const words = LANDING_WORDS[language]
   const first = deadBeatWords(language, pack)
-  const law = deadBeat(partsOfTheLaw(pack))
-  const [wheel, anchor] = [partOf(pack, 'escape-wheel'), partOf(pack, 'escapement-pallets')]
+  const kit = deadBeatKit(pack)
+  const { model } = kit
   const firstAddress = DEAD_BEAT_ADDRESS[language]
   const all = Object.values<Mechanism>(MECHANISMS)
 
@@ -90,15 +88,15 @@ export function landingPage(language: Language, pack: Pack, assets: PageAssets):
   }
 
   const open = KINDS[OPEN]
-  return shell({ language, address: LANDING_ADDRESS, assets, pack, title: `Time Piece Studio | ${words.title}`, description: words.description }, html`${outlines({ wheel, anchor })}
+  return shell({ language, address: LANDING_ADDRESS, assets, pack, title: `Time Piece Studio | ${words.title}`, description: words.description }, html`${outlines(kit)}
 <main>
 <section class="wall">
 ${masthead({ language, address: LANDING_ADDRESS })}
 <div class="shelf">
 <div class="title"><h1>${words.title}</h1><p>${words.lead}</p></div>
-<div class="open" id="${OPEN}" data-numbers="${JSON.stringify(partsOfTheLaw(pack))}" data-moments="${JSON.stringify(Object.fromEntries(law.spans.map(({ stage }) => [stage, first.stages[stage].name])))}">
-<div class="view">${mechanism(law, law.at(0), first.still)}</div>
-<div class="hand" hidden><p>${words.inside}</p><div class="track"><svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">${pushes(law)}</svg><input type="range" min="0" max="1" step="0.005" value="0" aria-label="${words.turn}"></div></div>
+<div class="open" id="${OPEN}" data-numbers="${JSON.stringify(deadBeatNumbers(pack))}" data-moments="${JSON.stringify(Object.fromEntries(model.spans.map(({ stage }) => [stage, first.stages[stage].name])))}">
+<div class="view">${mechanism(kit, model.at(0), '-46 -70 92 114', first.still)}</div>
+<div class="hand" hidden><p>${words.inside}</p><div class="track"><svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">${pushes(model)}</svg><input type="range" min="0" max="1" step="0.005" value="0" aria-label="${words.turn}"></div></div>
 <ul class="rest">${open.mechanisms.filter((id) => id !== INSIDE_OPEN).map(cell)}</ul>
 <div class="label"><h2>${open.name[language]}</h2><p>${mechanismOf(INSIDE_OPEN).name[language]}, ${words.made(made(open.mechanisms), open.mechanisms.length).join(' ')}</p></div>
 <a class="take" href="${firstAddress}">${words.openShort}</a><a class="how" href="#use">${words.how}</a>
@@ -120,6 +118,6 @@ ${shelf(false, 24)}</div>
 
 <section class="use" aria-labelledby="use"><div><h2 id="use">${words.useHeading}</h2>
 <ol class="steps">${words.useSteps.map(({ name, text }) => html`<li><b>${name}</b> ${text}</li>`)}</ol><p class="unbuilt">${first.unbuilt}</p></div>
-<div class="sprue">${frame({ wheel, anchor }, [{ name: wheel.name[language], href: `${firstAddress}#escape-wheel` }, { name: anchor.name[language], href: `${firstAddress}#escapement-pallets` }], words.frame)}<a class="take" href="${firstAddress}">${words.open}</a></div></section>
+<div class="sprue">${frame(deadBeatFrame(kit), partsOf(kit).map(([, { name }], i) => ({ name: name[language], href: `${firstAddress}#${['escape-wheel', 'escapement-pallets'][i]}` })), words.frame)}<a class="take" href="${firstAddress}">${words.open}</a></div></section>
 </main>`)
 }

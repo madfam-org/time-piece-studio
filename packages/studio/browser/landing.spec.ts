@@ -1,10 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { KINDS } from '@time-piece-studio/catalogue'
+import { KINDS, type Mechanism, MECHANISMS } from '@time-piece-studio/catalogue'
 import { LANDING_WORDS } from '../src/landing-words.ts'
 import { LANGUAGES } from '../src/language.ts'
-import { DEAD_BEAT_ADDRESS } from '../src/mechanism-page.ts'
+import { DEAD_BEAT_ADDRESS } from '../src/dead-beat.ts'
 import { LANDING_ADDRESS } from '../src/shell.ts'
+import { SWISS_LEVER_ADDRESS } from '../src/swiss-lever.ts'
 
 const ES = LANDING_ADDRESS.es
 const words = LANDING_WORDS.es
@@ -148,6 +149,13 @@ test('the keyboard goes through the open box and the shelf in the order they are
   expect(seen).toEqual((project.name === 'phone' ? ['slider', 'take', 'how', 'carton'] : ['slider', 'take', 'carton', 'carton']).map((name) => `${name} 3px solid rgb(255, 255, 255)`))
 })
 
+test('a box with a yellow lid leads to a mechanism that can be turned', async ({ page }) => {
+  await page.goto(ES)
+  await page.getByRole('link', { name: KINDS['hand-wound-watch'].name.es }).click()
+  await page.locator('#hand-wound-watch').getByRole('link', { name: MECHANISMS['swiss-lever'].name.es }).click()
+  await expect(page).toHaveURL(new RegExp(`${SWISS_LEVER_ADDRESS.es}$`))
+})
+
 /** Opening a box needs no script, so it is checked with none. */
 for (const javaScriptEnabled of [true, false]) {
   test.describe(javaScriptEnabled ? 'with the script' : 'with no script', () => {
@@ -161,7 +169,7 @@ for (const javaScriptEnabled of [true, false]) {
       await box.click()
       await expect(inside).toBeVisible()
       await expect(inside.getByRole('listitem')).toHaveCount(kind.mechanisms.length)
-      await expect(inside).toContainText(words.contents(0, kind.mechanisms.length))
+      await expect(inside).toContainText(words.contents(kind.mechanisms.filter((id) => (MECHANISMS[id] as Mechanism).page !== undefined).length, kind.mechanisms.length))
       const [row, panel] = [await box.boundingBox(), await inside.boundingBox()]
       expect(panel?.y ?? 0).toBeGreaterThanOrEqual((row?.y ?? 1e9) + (row?.height ?? 0))
       expect((panel?.y ?? 1e9) - (row?.y ?? 0) - (row?.height ?? 0)).toBeLessThan(60)

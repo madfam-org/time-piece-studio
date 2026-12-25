@@ -37,7 +37,7 @@ test('no kind names a mechanism twice', () => {
 })
 
 test('the mechanisms with a page are the ones the studio has, and no kind is complete yet', () => {
-  assert.deepEqual(mechanisms.filter(([, one]) => one.page !== undefined).map(([id]) => id), ['dead-beat'])
+  assert.deepEqual(mechanisms.filter(([, one]) => one.page !== undefined).map(([id]) => id), ['dead-beat', 'swiss-lever'])
   assert.deepEqual(kinds.filter(([, kind]) => isCovered(kind)).map(([id]) => id), [])
 })
 
