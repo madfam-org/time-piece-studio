@@ -2,12 +2,12 @@
 version: 1
 slug: "src-mechanism-page-ts"
 primary_target: "src/mechanism-page.ts"
-related_targets: []
+related_targets: ["src/dead-beat.ts", "src/swiss-lever.ts"]
 ---
 
 # A mechanism's page
 
-**Scope:** one page for each mechanism, in each language. The first is the dead-beat escapement. **Mode:** Experience.
+**Scope:** one page for each mechanism, in each language. The first is the dead-beat escapement and the second the Swiss lever. **Mode:** Experience.
 **Audience:** first students and makers, at a bench, a desk or on a phone; then enthusiasts and the curious. **Job:**
 turn the mechanism, understand what each part does, and leave with its files. **Proof:** the real parts of the Commons,
 moved by the law they were proved with. **Constraints:** readable with no script and no 3D; nothing from another host;
@@ -39,3 +39,12 @@ suggests that somebody has built these parts. **Open decisions:** a mark for the
 - Students and makers come first, and a page is judged by «I want to make one».
 - The page gives the files of its parts. Changes to their numbers are made in Yantra4D.
 - The mechanism leads. It stands still until the visitor turns it, and a button lets it run.
+
+## Decided while the second page was made, 2026-12-24
+
+- The same page and the same contract for every mechanism. What a mechanism adds is its model, its frame and its words.
+- A third part is moulded in mint. It is the only new colour, and only a part has it.
+- The roller's table hides the pin and the fork, where everything happens. It is clear plastic on the page, and the page says so.
+  Looking from behind was tried in thought and dropped: the wheel would turn against the clock and the pallets would change sides
+  from one page to the next.
+- Six moments, not eight: each unlocking has its own, because it is where the balance and the lever meet.

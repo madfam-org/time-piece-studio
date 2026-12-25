@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Named } from '@time-piece-studio/catalogue'
+import { decimal } from './language.ts'
 
 export const FILE_KINDS = ['step', '3mf', 'stl'] as const
 export type FileKind = (typeof FILE_KINDS)[number]
@@ -21,6 +22,8 @@ export interface BuiltPart {
   readonly volume: number
   /** The plan outline as an SVG path, in millimetres, y down, from the part's own origin. */
   readonly outline: string
+  /** The outline at each height, from the lowest, of a part that is not the same all the way up. */
+  readonly levels?: readonly { readonly from: number; readonly to: number; readonly outline: string }[]
   readonly files: Readonly<Record<FileKind, { readonly bytes: number; readonly sha256: string }>>
 }
 
@@ -46,3 +49,14 @@ export function numberOf(part: BuiltPart, id: string): number {
   if (found === undefined) throw new Error(`the part has no ${id}`)
   return found.value
 }
+
+/** Parts that work together must be cut for the same numbers. */
+export function agreed(parts: readonly BuiltPart[], ids: readonly string[]): void {
+  for (const id of ids) {
+    const values = parts.flatMap(({ numbers }) => numbers.filter((number) => number.id === id).map(({ value }) => value))
+    if (values.length < 2 || new Set(values).size !== 1) throw new Error(`the parts do not agree on ${id}`)
+  }
+}
+
+export const withUnit = (value: number, unit: string | null): string =>
+  `${decimal(value)}${unit === 'mm' ? ' mm' : unit === 'deg' ? '°' : ''}`

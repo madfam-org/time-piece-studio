@@ -1,12 +1,14 @@
-import { deadBeat, type DeadBeatParts } from '@time-piece-studio/motion'
+import type { Angle } from '../mechanism-words.ts'
+import { middleOf, type ModelId, MODELS, type PartId } from '../models.ts'
 import { flatView, type View } from './flat.ts'
 import { byHand, one } from './hand.ts'
-import type { Angle, SolidView } from './solid.ts'
-import { acting, nextMoment } from './turn.ts'
+import type { SolidView } from './solid.ts'
+import { nextMoment } from './turn.ts'
 
 const stage = one<HTMLElement>(document, '.stage')
 const place = one<HTMLElement>(stage, '.view')
-const law = deadBeat(JSON.parse(stage.dataset['numbers'] ?? '') as DeadBeatParts)
+const read = (name: string): unknown => JSON.parse(stage.dataset[name] ?? '')
+const model = MODELS[stage.dataset['mechanism'] as ModelId](read('numbers'))
 const seconds = Number(stage.dataset['seconds'])
 const range = one<HTMLInputElement>(stage, 'input[type="range"]')
 const run = one<HTMLButtonElement>(stage, '.run')
@@ -22,15 +24,15 @@ const words = new Map(
   ]),
 )
 
-let view: View = flatView(place, law)
+let view: View = flatView(place, model)
 /** Whole periods since the page opened. It opens in the middle of a rest. */
-let phase = (law.spans[0].from + law.spans[0].to) / 2
+let phase = middleOf(model, 0)
 let running = 0
 let shown = ''
 let apart = false
 
 function show(): void {
-  const moment = law.at(phase)
+  const moment = model.at(phase)
   view.show(moment)
   range.value = String(phase - Math.floor(phase))
   const now = apart ? 'apart' : moment.stage
@@ -41,7 +43,7 @@ function show(): void {
   name.textContent = said?.name ?? ''
   text.textContent = said?.text ?? ''
   range.setAttribute('aria-valuetext', said?.name ?? '')
-  const part = apart ? null : acting(moment.stage)
+  const part = apart ? null : model.acts[moment.stage]
   for (const place of places) place.classList.toggle('acts', place.dataset['part'] === part)
 }
 
@@ -75,7 +77,7 @@ range.addEventListener('input', () => {
 for (const button of stage.querySelectorAll<HTMLButtonElement>('.step')) {
   button.addEventListener('click', () => {
     stop()
-    phase = nextMoment(law, phase, button.dataset['step'] === '1' ? 1 : -1)
+    phase = nextMoment(model.spans, phase, button.dataset['step'] === '1' ? 1 : -1)
     show()
   })
 }
@@ -96,15 +98,15 @@ one<HTMLElement>(stage, '.bench').hidden = false
 stage.classList.add('live')
 show()
 
-/** The solid pair takes the place of the drawing. Where it cannot, the drawing goes on working and nothing is lost. */
+/** The solid parts take the place of the drawing. Where it cannot, the drawing goes on working and nothing is lost. */
 async function solidify(): Promise<void> {
   const { solidView } = await import('./solid.ts')
-  const solid: SolidView = await solidView(place, law, () => calm.matches)
+  const solid: SolidView = await solidView(place, model, read('parts') as string[], read('clear') as Partial<Record<PartId, number>>, () => calm.matches)
   const drawing = one<SVGSVGElement>(place, 'svg')
   solid.canvas.setAttribute('role', 'img')
   solid.canvas.setAttribute('aria-label', drawing.getAttribute('aria-label') ?? '')
   view = solid
-  view.show(law.at(phase))
+  view.show(model.at(phase))
   drawing.replaceWith(solid.canvas)
   views.hidden = false
   views.addEventListener('change', (event) => {

@@ -9,6 +9,7 @@
   --kit: #1f5ae0;
   --deep: #123a9c;
   --plastic: #ffd21f;
+  --mint: #6fe3b4;
   --sheet: #ffffff;
   --tint: #e3ebff;
   --shade: #c9d8fb;
@@ -61,7 +62,11 @@ a.studio:not(:hover) { text-decoration: none; }
 .frame .gate { stroke-width: 2; pointer-events: none; }
 .frame .cell, .tag rect, .tag text { transition: fill 160ms; }
 .wheel, .frame [data-part="wheel"] use { fill: var(--plastic); }
-.anchor, .frame [data-part="anchor"] use, .mould[data-shape="escapement-pallets"] use { fill: #fff; }
+.anchor, .lever, .frame :is([data-part="anchor"], [data-part="lever"]) use, .mould:is([data-shape="anchor"], [data-shape="lever"]) use { fill: #fff; }
+.roller, .frame [data-part="roller"] use, .mould[data-shape="roller"] use { fill: var(--mint); }
+/* A part that changes with its height: faint where it passes under the others, and clear with a rim where it passes over them. */
+.under { opacity: var(--under, 0.6); }
+.over { fill-opacity: var(--over, 0.26); stroke: var(--rim, var(--mint)); stroke-width: 0.5; }
 .frame .cell { fill: transparent; }
 .frame a:hover .cell { fill: rgb(255 255 255 / 0.12); }
 .frame a:focus-visible { outline: none; }
@@ -75,6 +80,8 @@ a.studio:not(:hover) { text-decoration: none; }
 .frame .acts .cell, .frame a.acts:hover .cell { fill: var(--deep); }
 .ruler path { stroke: var(--plastic); stroke-width: 0.5; }
 .ruler text { fill: #fff; font-size: 5.6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* A frame of three is wider, so it is drawn smaller: its words are larger in it. */
+.frame[data-parts="3"] :is(.name, .ruler text) { font-size: 6px; }
 
 .stage {
   grid-area: stage;
@@ -95,7 +102,8 @@ a.studio:not(:hover) { text-decoration: none; }
 .callouts li { position: absolute; max-width: 5.5rem; }
 .callouts b { display: grid; place-items: center; width: 2.1rem; height: 1.8rem; margin-bottom: 0.3rem; border: 2px solid var(--plastic); border-radius: 0.45rem; font-weight: 800; line-height: 1; transition: background 160ms; }
 .callouts .acts b { background: var(--plastic); color: var(--deep); }
-.callouts [data-part="anchor"] { left: 0; top: 0; }
+.callouts :is([data-part="anchor"], [data-part="roller"]) { left: 0; top: 0; }
+.callouts [data-part="lever"] { left: 0; top: 38%; }
 .callouts [data-part="wheel"] { right: 0; bottom: 0; }
 .callouts [data-part="wheel"] b { margin-left: auto; }
 .callouts [data-part="wheel"], .callouts .touch { text-align: right; }
@@ -103,11 +111,16 @@ a.studio:not(:hover) { text-decoration: none; }
 .callouts .touch::before { content: ""; display: block; width: 0.8rem; height: 0.8rem; margin: 0 0 0.35rem auto; border-radius: 50%; background: var(--touch); }
 .callouts .hint { left: 0; bottom: 0; font-weight: 400; }
 .stage:not(.live) .hint, .apart .touch, .apart .hint { display: none; }
-/* Apart, the anchor comes forward to the upper right and the wheel stays at the lower left: each name goes with its part. */
-.apart [data-part="anchor"] { left: auto; right: 0; top: 44%; text-align: right; }
-.apart [data-part="anchor"] b { margin-left: auto; }
+/* Apart, what stands above the wheel comes forward to the upper right and the wheel stays at the lower left: each name goes with its part. */
+.apart :is([data-part="anchor"], [data-part="lever"], [data-part="roller"]) { left: auto; right: 0; text-align: right; }
+.apart :is([data-part="anchor"], [data-part="lever"]) { top: 44%; }
+/* Clear of the language link, which stands over this corner. */
+.apart [data-part="roller"] { top: 2.75rem; }
+.apart :is([data-part="anchor"], [data-part="lever"], [data-part="roller"]) b { margin-left: auto; }
 .apart [data-part="wheel"] { left: 58%; right: auto; text-align: left; }
 .apart [data-part="wheel"] b { margin-left: 0; }
+/* Near, the wheel goes on below the picture: it fades there, so that nobody takes it for a wheel that was cut. */
+.stage:has([value="near"]:checked) canvas { mask-image: linear-gradient(to top, transparent, #000 3rem); }
 /* A dark control's own colour is lost on the stage's blue, so the ring is white whatever the control's text is. */
 .stage :focus-visible, .open :focus-visible { outline-color: #fff; }
 .bench { display: grid; gap: 0.75rem; }
@@ -155,6 +168,7 @@ input[type="range"]::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border:
 .sheet h2, .box h2, .use h2 { font-size: clamp(2.25rem, 4.6vw, 3.75rem); letter-spacing: -0.03em; }
 .intro { max-width: 58ch; margin-top: 1rem; font-size: 1.25rem; line-height: 1.45; }
 .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem 1.5rem; padding: 0; margin-top: 2.5rem; list-style: none; }
+.stages[data-count="6"] { grid-template-columns: repeat(3, 1fr); row-gap: 2.75rem; }
 .close-up { display: block; width: 100%; aspect-ratio: 1; border-radius: 1.125rem; background: var(--kit); }
 .close-up .contact { r: 0.8px; }
 .callout path { fill: none; stroke: #fff; stroke-width: 0.22; }
@@ -168,10 +182,11 @@ input[type="range"]::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border:
 .steps li::before { content: counter(step); position: absolute; left: 0; top: -0.45rem; color: var(--kit); font-size: 2.5rem; font-weight: 800; line-height: 1; }
 .steps b { display: block; font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
 .missing { padding-left: 3rem; font-weight: 600; }
-.assembly { width: 100%; }
-.assembly .wheel, .assembly .anchor { fill: var(--tint); stroke: var(--kit); stroke-width: 0.7; }
+.assembly { --rim: var(--kit); --over: 0.35; --under: 1; width: 100%; }
+.assembly :is(.wheel, .anchor, .lever, .roller) { fill: var(--tint); stroke: var(--kit); stroke-width: 0.7; }
 .assembly .tag rect { fill: var(--sheet); stroke: var(--kit); }
 .assembly .tag text { fill: var(--kit); font-size: 7.4px; }
+.stop { fill: var(--deep); }
 .leader { fill: none; stroke: var(--kit); stroke-width: 0.6; }
 .axis, .extension, .dimension { fill: none; stroke: var(--deep); stroke-width: 0.45; }
 .extension { stroke-dasharray: 2 1.4; }
@@ -205,6 +220,10 @@ dd { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; 
 .box .intro { max-width: 74.5rem; }
 .box ul { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; margin-top: 2.5rem; list-style: none; border: 6px solid var(--plastic); border-radius: 1.25rem; overflow: hidden; }
 .box li { display: grid; align-items: end; min-height: 8rem; padding: 1rem 1.1rem; box-shadow: 0 0 0 3px var(--plastic); font-size: 1.25rem; font-weight: 600; line-height: 1.15; }
+/* The last name takes what is left of its row, so that every cell has a whole border. */
+.box li:last-child:nth-child(4n + 1) { grid-column: span 4; }
+.box li:last-child:nth-child(4n + 2) { grid-column: span 3; }
+.box li:last-child:nth-child(4n + 3) { grid-column: span 2; }
 
 /* The landing: a wall of shelves with a box for each kind of clock, and one box open on the first board. */
 .wall { --board: 0.875rem; --air: 1.5rem; padding-bottom: clamp(3rem, 6vw, 5rem); background: var(--kit); color: #fff; overflow-x: clip; }
@@ -348,10 +367,12 @@ footer { display: grid; gap: 0.5rem; padding: 2.5rem var(--edge) 3rem; backgroun
   .scene { flex: none; height: min(46svh, 26rem); }
   .kit .sprue { padding-top: var(--edge); }
   .frame { max-height: none; }
-  .stages { grid-template-columns: repeat(2, 1fr); }
+  .stages, .stages[data-count="6"] { grid-template-columns: repeat(2, 1fr); }
   .build, .part { grid-template-columns: 1fr; }
   .assembly { max-width: 34rem; }
   .box ul { grid-template-columns: repeat(2, 1fr); }
+  .box li:last-child:nth-child(even) { grid-column: auto; }
+  .box li:last-child:nth-child(odd) { grid-column: span 2; }
   .shelf .title, .open, .title ~ .edge { grid-area: auto / 1 / auto / -1; }
   .open { margin-top: 0; grid-template-rows: min(38svh, 20rem) auto auto; }
   .groups { columns: 2; }
@@ -382,13 +403,16 @@ footer { display: grid; gap: 0.5rem; padding: 2.5rem var(--edge) 3rem; backgroun
   .frame .tag rect, .frame .tag text { transform: scale(1.4); }
   .frame .name { font-size: 7.2px; }
   .ruler text { font-size: 6.8px; }
+  .frame[data-parts="3"] :is(.name, .ruler text) { font-size: 8px; }
+  .frame[data-parts="3"] .ruler text:nth-of-type(even) { display: none; }
   .callout text { font-size: 2.2px; }
   .stages { gap: 1.75rem 1rem; }
   .stages h3 { font-size: 1.1875rem; }
   .moment b { font-size: 1.375rem; }
   .moment p { min-height: 4.5em; }
   .callouts li { max-width: 4.6rem; }
-  .callouts .touch { top: 0; }
+  .callouts .touch { top: 0; max-width: 5.5rem; }
+  .apart [data-part="roller"] { top: 0; }
   .views span { padding: 0 0.4rem; }
   .box li { min-height: 6rem; font-size: 1.0625rem; }
 }

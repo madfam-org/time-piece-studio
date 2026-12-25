@@ -3,7 +3,7 @@ import type { Language } from './language.ts'
 export interface LandingWords {
   readonly title: string
   readonly description: string
-  /** It says that one mechanism can be turned. A test fails when that stops being true. */
+  /** It says what a yellow lid means. The words hold for any number of mechanisms with a page. */
   readonly lead: string
   /** Of the open box: what is inside, and where its button leads. */
   readonly inside: string
@@ -32,8 +32,8 @@ export interface LandingWords {
 export const LANDING_WORDS: Readonly<Record<Language, LandingWords>> = {
   es: {
     title: 'Todos los relojes, por dentro',
-    description: 'Todos los tipos de reloj y los mecanismos que llevan dentro. Gira el primero con la mano y llévate los archivos de sus piezas.',
-    lead: 'Cada caja es un tipo de reloj. Ábrela y mira qué mecanismos lleva dentro. Por ahora se puede girar uno: el de la caja abierta.',
+    description: 'Todos los tipos de reloj y los mecanismos que llevan dentro. Gira los que ya están hechos y llévate los archivos de sus piezas.',
+    lead: 'Cada caja es un tipo de reloj. Ábrela y mira qué mecanismos lleva dentro. Las de tapa amarilla ya tienen uno que puedes girar.',
     inside: 'Arrastra la rueda: es lo que marca el tictac.',
     open: 'Abre el áncora de reposo',
     openShort: 'Abre el áncora',
@@ -62,8 +62,8 @@ export const LANDING_WORDS: Readonly<Record<Language, LandingWords>> = {
   },
   en: {
     title: 'Every clock, from the inside',
-    description: 'Every kind of watch and clock, and the mechanisms inside. Turn the first one by hand and take the files of its parts.',
-    lead: 'Each box is a kind of watch or clock. Open it to see the mechanisms inside. So far you can turn one: the one in the open box.',
+    description: 'Every kind of watch and clock, and the mechanisms inside. Turn the ones that are ready and take the files of their parts.',
+    lead: 'Each box is a kind of watch or clock. Open it to see the mechanisms inside. A yellow lid means you can already turn one of them.',
     inside: 'Drag the wheel: this is what makes the tick.',
     open: 'Open the dead-beat anchor',
     openShort: 'Open the anchor',
