@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import { KINDS, MECHANISMS, type Mechanism } from '@time-piece-studio/catalogue'
 import { deadBeat } from '@time-piece-studio/motion'
 import { site } from '../build/site.ts'
+import { createSiteServer, NAMED_BY_ITS_BYTES } from '../server/server.ts'
 import { DEAD_BEAT_HISTORY } from '../src/dead-beat-words.ts'
 import { across, lettersOf, widths } from '../src/landing-page.ts'
 import { LANGUAGES } from '../src/language.ts'
@@ -167,4 +168,9 @@ test('the first script is small, and 3D waits in a file of its own', () => {
   const scripts = [...files.keys()].filter((address) => address.endsWith('.js'))
   assert.ok(scripts.some((address) => size(address) > 200_000))
   assert.ok(scripts.some((address) => String(Buffer.from(files.get(address) as Uint8Array)).includes('Three.js Authors')))
+})
+
+test('the server knows every file of the site, and which of them never change', () => {
+  assert.doesNotThrow(() => createSiteServer(new Map([...files].map(([address, data]) => [address, Buffer.from(data)])), null))
+  for (const address of files.keys()) assert.equal(NAMED_BY_ITS_BYTES.test(address), /\.(?:css|js|woff2)$/.test(address), address)
 })

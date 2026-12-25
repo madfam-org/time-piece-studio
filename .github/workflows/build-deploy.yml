@@ -1,0 +1,47 @@
+name: Build & Deploy
+# Builds the image, signs it and writes its digest in infra/k8s/production/kustomization.yaml on `main`. Once the platform
+# knows this repository, that is what puts a version in place. So it runs only when a person asks for it, from `main`,
+# and never by itself: packages/studio/test/deployment.test.ts fails if another trigger appears here.
+#
+# The work is done by the platform's shared workflow, at one exact commit of its `main`. To change it, first read what
+# changed in that file between the two commits. It builds on GitHub's machines, like everything else here.
+on:
+  workflow_dispatch:
+concurrency:
+  group: time-piece-studio-production
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  ready:
+    name: From main, and its CI passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != refs/heads/main ]; then echo "::error::only main is built, and this is $GITHUB_REF"; exit 1; fi
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&branch=main&event=push&status=success" --jq .total_count)
+          if [ "$passed" -lt 1 ]; then echo "::error::CI has not passed on main at $GITHUB_SHA"; exit 1; fi
+  build-publish:
+    needs: ready
+    uses: madfam-org/enclii/.github/workflows/build-publish.yml@9aca7f980961cb177a838a9ed0f5417b1445e469 # enclii main, 2026-11-18
+    with:
+      image_prefix: ghcr.io/madfam-org
+      kustomization_path: infra/k8s/production
+      build_runner: ubuntu-24.04
+      services: |
+        [{"name":"time-piece-studio", "dockerfile":"Dockerfile", "build_args":"REVISION=${{ github.sha }}"}]
+    # Only these, by name. None of them goes into the image.
+    secrets:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+    # To write the digest on main, to keep the image, and to sign it.
+    permissions:
+      contents: write
+      packages: write
+      id-token: write

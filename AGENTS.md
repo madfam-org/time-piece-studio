@@ -26,6 +26,7 @@ Status: **early. One mechanism has its page, the dead-beat anchor, and nothing i
 | `packages/motion` | The laws the mechanisms move by: pure functions of a part's own dimensions. No shapes and no drawing |
 | `packages/catalogue` | The kinds of watch and clock and their mechanisms, in both languages, and which are covered |
 | `packages/studio` | The pages: static HTML in both languages, one style sheet, the script that turns the mechanisms, and the parts' files |
+| `infra`, `enclii.yaml`, `Dockerfile` | How it is put in place: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 | `scripts` | The tools that take the reference motion and the parts' files from the Commons |
 
 Packages export their TypeScript sources; nothing is published. Node runs them as they are, with no build.
@@ -37,11 +38,11 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm typecheck
 pnpm test
 pnpm --filter @time-piece-studio/studio build          # writes packages/studio/dist/site
-pnpm --filter @time-piece-studio/studio serve          # that site, on this machine only
+pnpm --filter @time-piece-studio/studio serve          # that site, on this machine only, with the server it has in place
 pnpm --filter @time-piece-studio/studio test:browser   # the built site in Chromium, at two sizes
 ```
 
-CI runs all but `serve`, and a secret scan over the whole history.
+CI runs all but `serve`, builds the image and tries it, and scans the whole history for secrets.
 
 ## Working rules
 
@@ -61,6 +62,8 @@ CI runs all but `serve`, and a secret scan over the whole history.
 - **Never invent proof.** No part here has been built by anyone yet. No page says or suggests otherwise.
 - **No accounts, cookies, tracking or outside connection.**
 - **No masks.** No `|| true`, no skipped test, no check that passes when it has read nothing.
+- **A merge can publish.** The platform follows `main`: a line under `domains` in `enclii.yaml` makes an address. Each
+  address, and each build of an image, waits for the owner's word.
 - **Naming, visibility, licence, hosts and prices are the owner's decisions.** Prepare them; never take them.
 
 ## Never in this repository
