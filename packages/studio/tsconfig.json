@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"] },
-  "include": ["src/**/*.ts", "build/**/*.ts", "test/**/*.ts", "browser/**/*.ts", "playwright.config.ts"]
+  "include": ["src/**/*.ts", "build/**/*.ts", "server/**/*.ts", "test/**/*.ts", "browser/**/*.ts", "playwright.config.ts"]
 }

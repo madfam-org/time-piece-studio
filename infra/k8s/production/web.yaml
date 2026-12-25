@@ -1,0 +1,78 @@
+# The studio: one small server with the files of the site in memory. It writes nothing and reaches nothing.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: time-piece-studio
+  labels:
+    app: time-piece-studio
+    app.kubernetes.io/name: time-piece-studio
+    app.kubernetes.io/part-of: madfam-platform
+    enclii.dev/service: time-piece-studio
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  # The new one answers before the old one stops.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: time-piece-studio
+  template:
+    metadata:
+      labels:
+        app: time-piece-studio
+        app.kubernetes.io/name: time-piece-studio
+        app.kubernetes.io/part-of: madfam-platform
+        enclii.dev/service: time-piece-studio
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile: { type: RuntimeDefault }
+      imagePullSecrets:
+        - name: ghcr-credentials
+      containers:
+        - name: time-piece-studio
+          # Not this tag: kustomization.yaml puts the exact digest.
+          image: ghcr.io/madfam-org/time-piece-studio:latest
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities: { drop: [ALL] }
+          ports:
+            - { name: http, containerPort: 8080 }
+          lifecycle:
+            preStop: { exec: { command: [sleep, "5"] } }
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            timeoutSeconds: 3
+          resources:
+            requests: { cpu: 10m, memory: 64Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: time-piece-studio
+  labels:
+    app: time-piece-studio
+    app.kubernetes.io/name: time-piece-studio
+    app.kubernetes.io/part-of: madfam-platform
+spec:
+  selector:
+    app.kubernetes.io/name: time-piece-studio
+  ports:
+    - { name: http, port: 80, targetPort: http }

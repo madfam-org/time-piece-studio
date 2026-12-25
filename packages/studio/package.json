@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test \"test/*.test.ts\"",
     "build": "node build/site.ts dist/site",
-    "serve": "node build/serve.ts dist/site",
+    "serve": "node server/main.ts",
     "test:browser": "playwright test"
   },
   "dependencies": {

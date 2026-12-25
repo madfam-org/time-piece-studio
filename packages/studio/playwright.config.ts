@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-/** The checks in a browser, on the built site with the headers it will be sent with. */
+/** The checks in a browser, on the built site and with the server that sends it in place. */
 export default defineConfig({
   testDir: 'browser',
   testMatch: '*.spec.ts',
@@ -13,7 +13,7 @@ export default defineConfig({
   reporter: [['list']],
   outputDir: 'dist/browser',
   use: { baseURL: 'http://127.0.0.1:4186' },
-  webServer: { command: 'node build/serve.ts dist/site 4186', url: 'http://127.0.0.1:4186/es/', reuseExistingServer: false },
+  webServer: { command: 'node server/main.ts', url: 'http://127.0.0.1:4186/es/', reuseExistingServer: false },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },

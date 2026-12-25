@@ -81,6 +81,37 @@ jobs:
             packages/studio/dist/browser
           retention-days: 7
 
+  image:
+    name: The image, tried as it will run
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build it, and keep it nowhere
+        run: docker build --build-arg REVISION="$GITHUB_SHA" -t studio .
+      - name: It answers with a disk it cannot write, no rights and little memory
+        run: |
+          set -euo pipefail
+          docker run -d --name studio --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m -p 127.0.0.1:8080:8080 studio
+          at=http://127.0.0.1:8080
+          curl -fsS --retry 20 --retry-delay 1 --retry-all-errors "$at/health" | tee /dev/stderr | grep -qF "\"$GITHUB_SHA\""
+          test "$(docker exec studio id -u)" = 1001
+          test "$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "$at/")" = "302 $at/es/"
+          for page in /es/ /en/; do
+            curl -fsS --compressed "$at$page" > page.html
+            grep -q '<h1' page.html
+            # Every address of ours that the landing names is served.
+            grep -oE '(href|src)="/[^"#]*' page.html | cut -d'"' -f2 | sort -u > named
+            test "$(wc -l < named)" -gt 4
+            while read -r address; do curl -fsS -o /dev/null "$at$address"; echo "200 $address"; done < named
+          done
+          docker stats --no-stream --format '{{.MemUsage}}' studio
+          docker stop studio
+          docker logs studio
+          test "$(docker inspect -f '{{.State.ExitCode}} {{.State.OOMKilled}}' studio)" = '0 false'
+
   secrets:
     name: Secret scan (full history)
     runs-on: ubuntu-latest

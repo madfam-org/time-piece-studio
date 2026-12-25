@@ -1,0 +1,50 @@
+# What the platform needs to know. A merge builds nothing: `autoDeploy` is false, and an image is built only when a person
+# asks for it (.github/workflows/build-deploy.yml). With `domains`, the platform makes an address as soon as it reads
+# it in `main`, so those lines wait for the owner's word (docs/DEPLOYMENT.md). packages/studio/test/deployment.test.ts holds this.
+apiVersion: enclii.dev/v1
+kind: Project
+metadata:
+  name: time-piece-studio
+spec:
+  promotion:
+    pattern: manual
+    min_soak_minutes: 15
+    require_smoke_pass: true
+  # Not on the public status page while the site asks not to be indexed.
+  status: { enabled: false }
+---
+# Only files, and nothing behind them: no database, no sign-in, no secret and no outside connection.
+apiVersion: enclii.dev/v1
+kind: Service
+metadata:
+  name: time-piece-studio
+  project: time-piece-studio
+  description: Time Piece Studio, the landing and the pages of the mechanisms. Only files
+spec:
+  build:
+    type: dockerfile
+    dockerfile: Dockerfile
+    context: .
+    source:
+      git:
+        repository: https://github.com/madfam-org/time-piece-studio
+        branch: main
+        autoDeploy: false
+  runtime:
+    port: 8080
+    replicas: 1
+    resources:
+      requests: { cpu: "10m", memory: "64Mi" }
+      limits: { cpu: "200m", memory: "128Mi" }
+    healthCheck: /health
+    healthCheckTimeoutSeconds: 3
+  network:
+    services:
+      - name: time-piece-studio
+        label: app.kubernetes.io/name
+        port: 8080
+        ingress: [cloudflare-tunnel]
+        egress: []
+  dependencies:
+    - platform: enclii
+      reason: build, deploy and address

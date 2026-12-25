@@ -1,0 +1,11 @@
+# The platform makes the namespace, the rules of the network (from `network` in enclii.yaml) and the address. None of them is here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: time-piece-studio
+resources:
+- web.yaml
+# The build writes the digest here. Until the first one, it is a digest that no image has, so nothing can run.
+images:
+- digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  name: ghcr.io/madfam-org/time-piece-studio
+  newName: ghcr.io/madfam-org/time-piece-studio
