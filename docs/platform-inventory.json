@@ -13,7 +13,7 @@
       "job": "Ver los tipos de reloj, qué mecanismos lleva cada uno y cuáles ya tienen página, en español o en inglés. Hoy hay 41 tipos y 71 mecanismos en la lista, y uno tiene página.",
       "audience": "public",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/catalogue/src/index.ts",
+      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/catalogue/src/mechanisms.ts",
       "surfaces": [
         {
           "kind": "browser",
@@ -29,7 +29,7 @@
     {
       "id": "turn-a-mechanism",
       "label": "Girar un mecanismo a mano",
-      "job": "Mover un mecanismo a mano, paso a paso o dejarlo andar, en 3D o en dibujo, y leer qué pieza actúa en cada momento. Hoy se puede con uno, el áncora de reposo.",
+      "job": "Mover un mecanismo a mano, paso a paso o dejarlo andar, en 3D, o en dibujo donde el 3D no se puede, y leer qué pieza actúa en cada momento. Hoy se puede con uno, el áncora de reposo.",
       "audience": "public",
       "lifecycle": "implemented",
       "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/studio/src/client/main.ts",
@@ -112,7 +112,7 @@
       "surfaces": [
         {
           "kind": "cli",
-          "entry": "python3 scripts/build-parts.py",
+          "entry": "python3 scripts/build-parts.py <commons checkout> <part>…",
           "action": "run",
           "access": "local_client",
           "observed": "source_reviewed",
