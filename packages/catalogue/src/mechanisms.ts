@@ -21,7 +21,7 @@ export interface Mechanism {
   readonly group: Group
   readonly name: Named
   readonly slice: Slice
-  /** The name of its page in the studio. Set in the change that adds the page, and not before. */
+  /** The name of its page in the studio, which can be the page of more than one. Set in the change that adds the page, and not before. */
   readonly page?: string
 }
 
@@ -60,8 +60,9 @@ export const MECHANISMS = {
   'constant-force': m('power', 4, 'Fuerza constante', 'Remontoire and constant force'),
   'air-powered': m('power', 4, 'Cambios de temperatura o de presión del aire', 'Changes of air temperature or pressure'),
 
-  'going-train': m('train', 1, 'Rodaje', 'Going train'),
-  'motion-work': m('train', 1, 'Minutería', 'Motion work'),
+  'going-train': { ...m('train', 1, 'Rodaje', 'Going train'), page: 'going-train' },
+  // It turns in front of the going train, on the same page.
+  'motion-work': { ...m('train', 1, 'Minutería', 'Motion work'), page: 'going-train' },
   'hand-setting': m('train', 2, 'Puesta en hora', 'Hand setting'),
   'stop-seconds': m('train', 2, 'Parada del segundero', 'Stop-seconds'),
 
