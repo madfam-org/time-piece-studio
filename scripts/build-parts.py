@@ -13,6 +13,7 @@ refuses files that differ from the ones it builds.
 """
 import hashlib
 import json
+import math
 import re
 import runpy
 import subprocess
@@ -28,11 +29,20 @@ OUT = Path(__file__).resolve().parents[1] / "packages/studio/assets/parts"
 TOLERANCE, ANGULAR = 0.02, 0.1  # mm and radians: finer than a printer lays down
 
 
+def steps(edge):
+    """How many points draw an edge. An arc is never more than 0.015 mm from its chords, so that a circle looks like one."""
+    if edge.geomType() == "LINE":
+        return 2
+    if edge.geomType() != "CIRCLE":
+        return 24
+    return max(24, 1 + math.ceil(edge.Length() / edge.radius() / (2 * math.acos(1 - 0.015 / edge.radius()))))
+
+
 def ring(wire):
     """A closed wire of a flat face as the points of a polygon."""
     lines = []
     for edge in wire.Edges():
-        n = 2 if edge.geomType() == "LINE" else 24
+        n = steps(edge)
         points = (edge.positionAt(i / (n - 1)) for i in range(n))
         lines.append(LineString([(round(p.x, 6), round(p.y, 6)) for p in points]))
     return max(polygonize(unary_union(lines)), key=lambda polygon: polygon.area)

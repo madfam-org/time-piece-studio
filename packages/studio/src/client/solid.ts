@@ -55,7 +55,7 @@ function lid(id: PartId, height: number): BufferGeometry {
   const shapes = loops.flatMap((loop, i) => {
     if ((around[i]?.length ?? 0) % 2 === 1) return []
     const shape = new Shape(loop)
-    shape.holes = loops.filter((_, j) => around[j]?.includes(loop) && around[j].length === (around[i]?.length ?? 0) + 1).map((hole) => new Path(hole))
+    shape.holes.push(...loops.filter((_, j) => around[j]?.includes(loop) && around[j].length === (around[i]?.length ?? 0) + 1).map((hole) => new Path(hole)))
     return [shape]
   })
   return new ShapeGeometry(shapes).translate(0, 0, height)

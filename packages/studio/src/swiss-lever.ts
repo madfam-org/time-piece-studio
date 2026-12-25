@@ -73,7 +73,7 @@ export function swissLeverWords(language: Language, pack: Pack): SwissLeverWords
 
 function swissLeverFrame({ built: [wheel, lever, roller] }: Kit): FrameLayout {
   if (wheel === undefined || lever === undefined || roller === undefined) throw new Error('the three are not whole')
-  const [wx, wy, lx, ly, rx, ry] = [51, 52, 126, 75, 194, 30]
+  const [wx, wy, lx, ly, rx, ry] = [51, 52, 130, 75, 204, 30]
   const near = (angle: number): readonly [number, number] => {
     const [x, y] = tipOf(wheel, angle)
     return [x * 0.985 + wx, y * 0.985 + wy]
@@ -81,13 +81,13 @@ function swissLeverFrame({ built: [wheel, lever, roller] }: Kit): FrameLayout {
   const [top, bottom, left, right] = [near(-90), near(50), near(180), near(0)]
   const half = roller.size[0] / 2 - 0.4
   return {
-    width: 229,
-    runner: 'M99 2V110M161 2V110M161 66H227',
-    ruler: 169,
+    width: 235,
+    runner: 'M99 2V110M167 2V110M167 66H233',
+    ruler: 175,
     cells: [
       { id: 'wheel', box: [4, 4, 93, 104], at: [wx, wy], name: [8, 104] },
-      { id: 'lever', box: [101, 4, 58, 104], at: [lx, ly], name: [130, 104], centred: true },
-      { id: 'roller', box: [163, 4, 62, 60], at: [rx, ry], name: [rx, 58], centred: true },
+      { id: 'lever', box: [101, 4, 64, 104], at: [lx, ly], name: [lx + 4, 104], centred: true },
+      { id: 'roller', box: [169, 4, 62, 60], at: [rx, ry], name: [200, 58], centred: true },
     ],
     gates: [
       `M${mm(top[0])} 2V${mm(top[1])}`, `M${mm(bottom[0])} 110V${mm(bottom[1])}`,
@@ -95,7 +95,7 @@ function swissLeverFrame({ built: [wheel, lever, roller] }: Kit): FrameLayout {
       // The lever hangs from its two horns and stands on its two pallets.
       ...([-1, 1] as const).map((side) => endOf(lever, side, 'high')).map(([x, y]) => `M${mm(x + lx)} 2V${mm(y + ly + 0.4)}`),
       ...([-1, 1] as const).map((side) => endOf(lever, side, 'low')).map(([x, y]) => `M${mm(x + lx)} 110V${mm(y + ly - 0.4)}`),
-      `M${rx} 2V${mm(ry - half)}`, `M161 ${ry}H${mm(rx - half)}`, `M227 ${ry}H${mm(rx + half)}`,
+      `M${rx} 2V${mm(ry - half)}`, `M167 ${ry}H${mm(rx - half)}`, `M233 ${ry}H${mm(rx + half)}`,
     ],
   }
 }
