@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Build the files of the parts a page shows, from one clean checkout of the Commons.
 
-    python3 scripts/build-parts.py <commons checkout> escape-wheel escapement-pallets
+    python3 scripts/build-parts.py <commons checkout> escape-wheel lever-escapement:roller
 
-Writes `packages/studio/assets/parts/<slug>/<slug>.step`, `.3mf` and `.stl`, each at the numbers its manifest gives by
-default, and `packages/studio/assets/parts/parts.json`: the commit, and for each part its numbers, its size, its
-outline as an SVG path (for the drawings, y down) and the digest of every file. Nothing here draws a shape: the
+A part is named by its cartridge, or by its cartridge and one of its modes. Writes
+`packages/studio/assets/parts/<id>/<id>.step`, `.3mf` and `.stl`, each at the numbers its manifest gives by default, and
+`packages/studio/assets/parts/parts.json`: the commit, and for each part its numbers, its size, its outline as an SVG
+path (for the drawings, y down) and the digest of every file. A part that is not the same at every height also gives
+the outline of each of its levels, from the lowest. Nothing here draws a shape: the
 Commons' own `main.py` does. Needs what `scripts/build-parts.txt` pins; the parts workflow runs it on every change and
 refuses files that differ from the ones it builds.
 """
@@ -36,14 +38,48 @@ def ring(wire):
     return max(polygonize(unary_union(lines)), key=lambda polygon: polygon.area)
 
 
+def written(points):
+    """A ring of points as a piece of an SVG path."""
+    return "M" + "L".join(f"{x:.2f} {-y:.2f}" for x, y in points[:-1]) + "Z"
+
+
 def outline(solid):
     """The plan outline of the lower face, holes included, as an SVG path."""
     path = []
     for face in solid.faces("<Z").vals():
         for wire in (face.outerWire(), *face.innerWires()):
-            points = list(ring(wire).simplify(0.02).exterior.coords)[:-1]
-            path.append("M" + "L".join(f"{x:.2f} {-y:.2f}" for x, y in points) + "Z")
+            path.append(written(list(ring(wire).simplify(0.02).exterior.coords)))
     return "".join(path)
+
+
+def drawn(shape):
+    """A flat shape, holes included, as an SVG path."""
+    path = []
+    for polygon in sorted(getattr(shape, "geoms", [shape]), key=lambda polygon: polygon.bounds):
+        polygon = polygon.simplify(0.02)
+        path += [written(list(line.coords)) for line in (polygon.exterior, *polygon.interiors)]
+    return "".join(path)
+
+
+def levels(solid):
+    """What a plane shows between each height where the part changes and the next: [(from, to, shape)], lowest first.
+
+    A level that lies inside both the one below it and the one above shows nothing of its own, so it is left out."""
+    heights = sorted({round(face.Center().z, 4) for face in solid.faces("|Z").vals()})
+    found = []
+    for low, high in zip(heights, heights[1:]):
+        plane = cq.Face.makePlane(1e3, 1e3, (0, 0, (low + high) / 2), (0, 0, 1))
+        shapes = []
+        for face in solid.val().intersect(plane).Faces():
+            shape = ring(face.outerWire())
+            for hole in face.innerWires():
+                shape = shape.difference(ring(hole))
+            shapes.append(shape)
+        found.append((low, high, unary_union(shapes)))
+    return [
+        level for i, level in enumerate(found)
+        if not 0 < i < len(found) - 1 or not all(level[2].difference(found[k][2].buffer(0.01)).is_empty for k in (i - 1, i + 1))
+    ]
 
 
 def steady(path: Path):
@@ -69,41 +105,52 @@ def steady_3mf(path: Path, slug: str):
             new.writestr(zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0)), text, zipfile.ZIP_DEFLATED)
 
 
-def build(commons: Path, slug: str):
+def build(commons: Path, name: str):
+    """One part's files and what the pages say of it, with the id it goes by."""
+    slug, _, mode = name.partition(":")
+    part = f"{slug}-{mode}" if mode else slug
     manifest = json.loads((commons / slug / "project.json").read_text())
+    mode = mode or manifest["modes"][0]["id"]
+    if mode not in (m["id"] for m in manifest["modes"]):
+        raise SystemExit(f"{slug} has no {mode}")
     numbers = {p["id"]: p["default"] for p in manifest["parameters"]}
-    solid = runpy.run_path(str(commons / slug / "main.py"), init_globals=dict(numbers))["result"]
+    solid = runpy.run_path(str(commons / slug / "main.py"), init_globals={**numbers, "target_part": mode})["result"]
     if not solid.val().isValid() or len(solid.solids().vals()) != 1:
-        raise SystemExit(f"{slug}: not one valid solid")
-    folder = OUT / slug
+        raise SystemExit(f"{part}: not one valid solid")
+    folder = OUT / part
     folder.mkdir(parents=True, exist_ok=True)
     files = {}
     for kind in ("step", "3mf", "stl"):
-        file = folder / f"{slug}.{kind}"
+        file = folder / f"{part}.{kind}"
         if kind == "step":
             cq.exporters.export(solid, str(file))
             steady(file)
         else:
             cq.exporters.export(solid, str(file), tolerance=TOLERANCE, angularTolerance=ANGULAR)
         if kind == "3mf":
-            steady_3mf(file, slug)
+            steady_3mf(file, part)
         data = file.read_bytes()
         files[kind] = {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
     box = solid.val().BoundingBox()
-    return {
-        "name": manifest["parts"][0]["label"],
+    heights = levels(solid)
+    several = {
+        "outline": drawn(unary_union([shape for _, _, shape in heights])),
+        "levels": [{"from": low, "to": high, "outline": drawn(shape)} for low, high, shape in heights],
+    }
+    return part, {
+        "name": next(p["label"] for p in manifest["parts"] if p["id"] == mode),
         "numbers": [
             {"id": p["id"], "value": p["default"], "unit": p.get("unit"), "label": p["label"], "what": p["tooltip"]}
-            for p in manifest["parameters"]
+            for p in manifest["parameters"] if mode in (p.get("visible_in_modes") or [mode])
         ],
         "size": [round(v, 2) for v in (box.xlen, box.ylen, box.zlen)],
         "volume": round(solid.val().Volume(), 1),
-        "outline": outline(solid),
+        **(several if len(heights) > 1 else {"outline": outline(solid)}),
         "files": files,
     }
 
 
-def main(commons: Path, slugs):
+def main(commons: Path, names):
     def git(*args):
         return subprocess.run(["git", "-C", str(commons), *args], check=True, capture_output=True, text=True).stdout.strip()
 
@@ -114,11 +161,11 @@ def main(commons: Path, slugs):
         "commit": git("rev-parse", "HEAD"),
         "licence": "CERN-OHL-W-2.0",
         "tolerance": TOLERANCE,
-        "parts": {slug: build(commons, slug) for slug in slugs},
+        "parts": dict(build(commons, name) for name in names),
     }
     (OUT / "parts.json").write_text(json.dumps(pack, indent=1, ensure_ascii=False) + "\n")
-    for slug, part in pack["parts"].items():
-        print(slug, part["size"], {k: f["bytes"] for k, f in part["files"].items()}, len(part["outline"]))
+    for name, part in pack["parts"].items():
+        print(name, part["size"], {k: f["bytes"] for k, f in part["files"].items()}, len(part["outline"]))
 
 
 if __name__ == "__main__":

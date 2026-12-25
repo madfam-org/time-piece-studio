@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 env:
-  COMMONS_COMMIT: f49ac868a851a0363c4b13a239f8c4dfb74a0448
-  PARTS: escape-wheel escapement-pallets
+  COMMONS_COMMIT: cef36b572e67ceee757c83fd26846b5b43c212e8
+  PARTS: escape-wheel escapement-pallets lever-escapement:wheel lever-escapement:lever lever-escapement:roller
 
 jobs:
   parts:
@@ -56,4 +56,4 @@ jobs:
           set -euo pipefail
           git status --porcelain --untracked-files=all -- packages/studio/assets/parts | tee "$RUNNER_TEMP/changed"
           test ! -s "$RUNNER_TEMP/changed"
-          test "$(git ls-files packages/studio/assets/parts | wc -l)" -ge 7
+          test "$(git ls-files packages/studio/assets/parts | wc -l)" -ge 16
