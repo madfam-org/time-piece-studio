@@ -94,7 +94,7 @@ jobs:
       - name: It answers with a disk it cannot write, no rights and little memory
         run: |
           set -euo pipefail
-          docker run -d --name studio --read-only --cap-drop ALL --security-opt no-new-privileges --memory 128m -p 127.0.0.1:8080:8080 studio
+          docker run -d --name studio --read-only --cap-drop ALL --security-opt no-new-privileges --memory 256m -p 127.0.0.1:8080:8080 studio
           at=http://127.0.0.1:8080
           curl -fsS --retry 20 --retry-delay 1 --retry-all-errors "$at/health" | tee /dev/stderr | grep -qF "\"$GITHUB_SHA\""
           test "$(docker exec studio id -u)" = 1001
@@ -107,6 +107,10 @@ jobs:
             test "$(wc -l < named)" -gt 4
             while read -r address; do curl -fsS -o /dev/null "$at$address"; echo "200 $address"; done < named
           done
+          # Every file of the parts, sixteen at a time: they all live in memory.
+          (cd packages/studio/assets && find parts -mindepth 2 -type f) > files
+          test "$(wc -l < files)" -gt 40
+          xargs -P 16 -I '{}' curl -fsS -o /dev/null "$at/{}" < files
           docker stats --no-stream --format '{{.MemUsage}}' studio
           docker stop studio
           docker logs studio

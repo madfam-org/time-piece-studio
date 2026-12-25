@@ -34,6 +34,11 @@ is the owner's decision, taken before the merge and not after it.
 
 To go back, revert the commit that wrote the digest.
 
+Every file lives in memory, as it is and packed, so the server needs more of it with each new part. With the fifteen of
+three mechanisms it takes about 130 MB of the 256 it may have. CI asks the image for all of them, many at a time, under that
+same limit. When a page adds parts, look at the figure that step prints, and raise the limit in `enclii.yaml`, in
+`infra/k8s/production/web.yaml` and in that step together.
+
 ## What it answers
 
 | Address | Answer |

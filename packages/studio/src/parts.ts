@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Named } from '@time-piece-studio/catalogue'
-import { decimal } from './language.ts'
+import { decimal, type Language } from './language.ts'
 
 export const FILE_KINDS = ['step', '3mf', 'stl'] as const
 export type FileKind = (typeof FILE_KINDS)[number]
@@ -56,6 +56,15 @@ export function agreed(parts: readonly BuiltPart[], ids: readonly string[]): voi
     const values = parts.flatMap(({ numbers }) => numbers.filter((number) => number.id === id).map(({ value }) => value))
     if (values.length < 2 || new Set(values).size !== 1) throw new Error(`the parts do not agree on ${id}`)
   }
+}
+
+/**
+ * What a number says on the page. One that only picks from a list is worth its name there: with "1 baton, 2 dauphine" a 2
+ * is "dauphine". One that turns something on, and is off, says nothing.
+ */
+export function sayingOf({ value, unit, what }: PartNumber, language: Language): string | null {
+  if (unit !== null || !/^1 \p{L}/u.test(what[language])) return withUnit(value, unit)
+  return what[language].split(/[,;] /).find((one) => one.startsWith(`${value} `))?.slice(`${value} `.length) ?? null
 }
 
 export const withUnit = (value: number, unit: string | null): string =>
