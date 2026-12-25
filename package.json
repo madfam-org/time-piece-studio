@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Every kind of watch and clock, and how each one works, in 3D. Early; nothing is deployed.",
+  "description": "Every kind of watch and clock, and how each one works, in 3D. Early.",
   "license": "AGPL-3.0-only",
   "packageManager": "pnpm@9.15.0",
   "engines": {

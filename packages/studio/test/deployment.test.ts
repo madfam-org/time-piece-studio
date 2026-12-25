@@ -11,7 +11,7 @@ const declared = read('enclii.yaml')
 const web = read(`${PLACE}web.yaml`)
 
 /** The addresses that the owner has given his word for. The platform makes an address as soon as `main` names it. */
-const ADDRESSES: readonly string[] = []
+const ADDRESSES: readonly string[] = ['tps.madfam.io']
 
 test('nothing is built or put in place by itself', () => {
   const triggers = read('.github/workflows/build-deploy.yml').split(/^on:$/m)[1]?.split(/^\S/m)[0] ?? ''
@@ -35,7 +35,7 @@ test('the folder is one that the platform takes: flat, listed whole, and with no
 test('what is declared is what runs', () => {
   for (const [name, inPlace, inDeclaration] of [
     ['replicas', / {2}replicas: (\d+)/, / {4}replicas: (\d+)/],
-    ['port', /containerPort: (\d+)/, / {4}port: (\d+)/],
+    ['port', /containerPort: (\d+)/, /^ {4}port: (\d+)/m],
     ['cpu asked', /requests: \{ cpu: (\w+)/, /requests: \{ cpu: "(\w+)"/],
     ['memory asked', /requests: .*memory: (\w+)/, /requests: .*memory: "(\w+)"/],
     ['memory at most', /limits: .*memory: (\w+)/, /limits: .*memory: "(\w+)"/],

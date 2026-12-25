@@ -3,7 +3,7 @@
 > Last Updated: 2026-12-24
 
 The studio is a folder of files and one small server that sends them from memory. It has no database, no sign-in, no
-secret and no outside connection, and it writes nothing. [Enclii](https://github.com/madfam-org/enclii) runs it.
+secret and no outside connection, and it writes nothing. Its address is `tps.madfam.io`. [Enclii](https://github.com/madfam-org/enclii) runs it.
 
 **A merge builds nothing, but the platform follows `main`.** Once it knows this repository, it puts in place what
 `infra/k8s/production` says, and it makes an address as soon as `enclii.yaml` names one under `domains`. Each of these
