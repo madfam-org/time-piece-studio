@@ -114,9 +114,13 @@ a.studio:not(:hover) { text-decoration: none; }
 /* Apart, what stands above the wheel comes forward to the upper right and the wheel stays at the lower left: each name goes with its part. */
 .apart :is([data-part="anchor"], [data-part="lever"], [data-part="roller"]) { left: auto; right: 0; text-align: right; }
 .apart :is([data-part="anchor"], [data-part="lever"]) { top: 44%; }
+/* Clear of the language link, which stands over this corner. */
+.apart [data-part="roller"] { top: 2.75rem; }
 .apart :is([data-part="anchor"], [data-part="lever"], [data-part="roller"]) b { margin-left: auto; }
 .apart [data-part="wheel"] { left: 58%; right: auto; text-align: left; }
 .apart [data-part="wheel"] b { margin-left: 0; }
+/* Near, the wheel goes on below the picture: it fades there, so that nobody takes it for a wheel that was cut. */
+.stage:has([value="near"]:checked) canvas { mask-image: linear-gradient(to top, transparent, #000 3rem); }
 /* A dark control's own colour is lost on the stage's blue, so the ring is white whatever the control's text is. */
 .stage :focus-visible, .open :focus-visible { outline-color: #fff; }
 .bench { display: grid; gap: 0.75rem; }
@@ -216,6 +220,10 @@ dd { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; 
 .box .intro { max-width: 74.5rem; }
 .box ul { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; margin-top: 2.5rem; list-style: none; border: 6px solid var(--plastic); border-radius: 1.25rem; overflow: hidden; }
 .box li { display: grid; align-items: end; min-height: 8rem; padding: 1rem 1.1rem; box-shadow: 0 0 0 3px var(--plastic); font-size: 1.25rem; font-weight: 600; line-height: 1.15; }
+/* The last name takes what is left of its row, so that every cell has a whole border. */
+.box li:last-child:nth-child(4n + 1) { grid-column: span 4; }
+.box li:last-child:nth-child(4n + 2) { grid-column: span 3; }
+.box li:last-child:nth-child(4n + 3) { grid-column: span 2; }
 
 /* The landing: a wall of shelves with a box for each kind of clock, and one box open on the first board. */
 .wall { --board: 0.875rem; --air: 1.5rem; padding-bottom: clamp(3rem, 6vw, 5rem); background: var(--kit); color: #fff; overflow-x: clip; }
@@ -363,6 +371,8 @@ footer { display: grid; gap: 0.5rem; padding: 2.5rem var(--edge) 3rem; backgroun
   .build, .part { grid-template-columns: 1fr; }
   .assembly { max-width: 34rem; }
   .box ul { grid-template-columns: repeat(2, 1fr); }
+  .box li:last-child:nth-child(even) { grid-column: auto; }
+  .box li:last-child:nth-child(odd) { grid-column: span 2; }
   .shelf .title, .open, .title ~ .edge { grid-area: auto / 1 / auto / -1; }
   .open { margin-top: 0; grid-template-rows: min(38svh, 20rem) auto auto; }
   .groups { columns: 2; }
@@ -393,7 +403,7 @@ footer { display: grid; gap: 0.5rem; padding: 2.5rem var(--edge) 3rem; backgroun
   .frame .tag rect, .frame .tag text { transform: scale(1.4); }
   .frame .name { font-size: 7.2px; }
   .ruler text { font-size: 6.8px; }
-  .frame[data-parts="3"] :is(.name, .ruler text) { font-size: 8.2px; }
+  .frame[data-parts="3"] :is(.name, .ruler text) { font-size: 8px; }
   .frame[data-parts="3"] .ruler text:nth-of-type(even) { display: none; }
   .callout text { font-size: 2.2px; }
   .stages { gap: 1.75rem 1rem; }
@@ -401,7 +411,8 @@ footer { display: grid; gap: 0.5rem; padding: 2.5rem var(--edge) 3rem; backgroun
   .moment b { font-size: 1.375rem; }
   .moment p { min-height: 4.5em; }
   .callouts li { max-width: 4.6rem; }
-  .callouts .touch { top: 0; }
+  .callouts .touch { top: 0; max-width: 5.5rem; }
+  .apart [data-part="roller"] { top: 0; }
   .views span { padding: 0 0.4rem; }
   .box li { min-height: 6rem; font-size: 1.0625rem; }
 }

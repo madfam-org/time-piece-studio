@@ -78,7 +78,7 @@ function swissLeverFrame({ built: [wheel, lever, roller] }: Kit): FrameLayout {
     const [x, y] = tipOf(wheel, angle)
     return [x * 0.985 + wx, y * 0.985 + wy]
   }
-  const [top, bottom, left, right] = [near(-90), near(50), near(180), near(0)]
+  const [top, bottom, left, right] = [near(-90), near(38), near(180), near(0)]
   const half = roller.size[0] / 2 - 0.4
   return {
     width: 235,
@@ -113,7 +113,8 @@ export const swissLeverPage = (pack: Pack): MechanismPage<SwissLeverStage, 'whee
   frame: swissLeverFrame,
   callouts: ({ pallets }) => ({
     'entry-rest': { line: 'M4.6 14.4L11 8.6', at: [1.3, 16.4], anchor: 'start', words: pallets.entry },
-    'exit-rest': { line: 'M21.4 14.4L16.6 9.4', at: [24.7, 16.4], anchor: 'end', words: pallets.exit },
+    // Lower than the other: the exit pallet reaches further down, and its point is as white as the words.
+    'exit-rest': { line: 'M22 16.6L18.4 13', at: [25.3, 18.6], anchor: 'end', words: pallets.exit },
   }),
   sheet({ model }, [wheel, lever, roller], { drawing }) {
     const [d = 0, staff = 0] = [model.parts[1]?.at[1], model.parts[2]?.at[1]]
@@ -125,7 +126,7 @@ export const swissLeverPage = (pack: Pack): MechanismPage<SwissLeverStage, 'whee
       notes: [{ at: [56, 7], words: drawing.holes }, { at: [stops[1][0] + 4, -stops[1][1] + 1.8], words: drawing.stops ?? '' }],
       names: [
         { line: 'M-35 47L-19.5 19', at: [-38, 52], name: wheel ?? '' },
-        { line: 'M-38 -67L-4 -62', at: [-38, -72], name: lever ?? '' },
+        { line: 'M-38 -59L-17 -48.5', at: [-38, -64], name: lever ?? '' },
         { line: 'M-38 -133L-12 -118', at: [-38, -138], name: roller ?? '' },
       ],
       stops: stops.map((at) => ({ at, radius: numberOf(partOf(pack, SLUGS[1]), 'bore') / 2 })),

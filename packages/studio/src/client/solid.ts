@@ -111,16 +111,18 @@ interface Stand {
 
 /**
  * How near the camera can stand, in a direction, with whole parts in the picture and in its middle. What it must hold is
- * the circle that a round part goes through and the outline of one that rocks, wherever each is drawn.
+ * the circle that a round part goes through and the outline of one that rocks, wherever each is drawn. Near, it holds only
+ * the top of the wheel.
  */
-function standing(parts: readonly (readonly [Placed, Solid])[], low: number): (camera: PerspectiveCamera, eye: Vector3, apart: number) => Stand {
-  const edges = parts.map(([{ at: [x, y], forward, round }, { geometry }]) => {
+function standing(parts: readonly (readonly [Placed, Solid])[], low: number, near = false): (camera: PerspectiveCamera, eye: Vector3, apart: number) => Stand {
+  const edges = parts.map(([{ id, at: [x, y], forward, round }, { geometry }]) => {
     const [radius, top] = [geometry.boundingSphere?.radius ?? 0, geometry.boundingBox?.max.z ?? 0]
     const corners = geometry.getAttribute('position')
     const edge = round
       ? Array.from({ length: 48 }, (_, i) => new Vector3(radius * Math.cos((i * Math.PI) / 24), radius * Math.sin((i * Math.PI) / 24), (i % 2) * top))
       : Array.from({ length: Math.ceil(corners.count / 3) }, (_, i) => new Vector3().fromBufferAttribute(corners, i * 3))
-    return { forward, edge: edge.map((point) => point.add(new Vector3(x, y + low, 0))) }
+    const held = near && id === 'wheel' ? edge.filter((point) => point.y > radius * 0.6) : edge
+    return { forward, edge: held.map((point) => point.add(new Vector3(x, y + low, 0))) }
   })
   return (camera, eye, apart) => {
     const right = new Vector3().crossVectors(new Vector3(0, 1, 0), eye).normalize()
@@ -151,8 +153,9 @@ export async function solidView(place: HTMLElement, model: Model, slugs: readonl
   const whole = new Group()
   const middle = (model.parts.at(-1)?.at[1] ?? 0) / 2
   whole.position.y = -middle
-  const touch = new MeshStandardMaterial({ color: '#ff5a36', roughness: 0.4 })
-  const contacts = Array.from({ length: mostContacts(model) }, () => new Mesh(new SphereGeometry(1.3, 20, 14), touch))
+  // After the clear plastic, which would dull it.
+  const touch = new MeshStandardMaterial({ color: '#ff5a36', roughness: 0.4, transparent: true })
+  const contacts = Array.from({ length: mostContacts(model) }, () => Object.assign(new Mesh(new SphereGeometry(1.3, 20, 14), touch), { renderOrder: 1 }))
   const lines = axes(model.parts)
   whole.add(...parts.map(([, { turning }]) => turning), ...contacts, lines)
   const sun = new DirectionalLight('#ffffff', 2.6)
@@ -167,7 +170,7 @@ export async function solidView(place: HTMLElement, model: Model, slugs: readonl
   const camera = new PerspectiveCamera(22, 1, 50, 1200)
   const eye = ANGLES.angle.from.clone().normalize()
   let [apart, near] = [0, 0]
-  const [all, upper] = [standing(parts, -middle), standing(parts.slice(1), -middle)]
+  const [all, upper] = [standing(parts, -middle), standing(parts, -middle, true)]
   let stood = ''
   let asked = 0
   let turning = 0
