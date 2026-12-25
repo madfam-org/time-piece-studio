@@ -4,16 +4,16 @@
   "service": "time-piece-studio",
   "owner": "madfam-org/time-piece-studio",
   "coverage": "partial",
-  "source_revision": "d3b44005c31c57ab08d753017fea722d327cf0ed",
-  "observed_at": "2026-12-25T01:35:57+00:00",
+  "source_revision": "7b081d8d3f4acfe9724b6f3c651c2200d191637e",
+  "observed_at": "2026-12-25T06:44:31+00:00",
   "capabilities": [
     {
       "id": "clock-shelf",
       "label": "Los tipos de reloj y sus mecanismos",
-      "job": "Ver los tipos de reloj, qué mecanismos lleva cada uno y cuáles ya tienen página, en español o en inglés. Hoy hay 41 tipos y 71 mecanismos en la lista, y uno tiene página.",
+      "job": "Ver los tipos de reloj, qué mecanismos lleva cada uno y cuáles ya tienen página, en español o en inglés. Hoy hay 41 tipos y 71 mecanismos en la lista, y dos tienen página.",
       "audience": "public",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/catalogue/src/mechanisms.ts",
+      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/packages/catalogue/src/mechanisms.ts",
       "surfaces": [
         {
           "kind": "browser",
@@ -21,7 +21,7 @@
           "action": "read",
           "access": "public",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/studio/src/landing-page.ts"
+          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/packages/studio/src/landing-page.ts"
         }
       ],
       "offers": []
@@ -29,10 +29,10 @@
     {
       "id": "turn-a-mechanism",
       "label": "Girar un mecanismo a mano",
-      "job": "Mover un mecanismo a mano, paso a paso o dejarlo andar, en 3D, o en dibujo donde el 3D no se puede, y leer qué pieza actúa en cada momento. Hoy se puede con uno, el áncora de reposo.",
+      "job": "Mover un mecanismo a mano, paso a paso o dejarlo andar, en 3D, o en dibujo donde el 3D no se puede, y leer qué pieza actúa en cada momento. Hoy se puede con dos, el áncora de reposo y el áncora suiza.",
       "audience": "public",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/studio/src/client/main.ts",
+      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/packages/studio/src/client/main.ts",
       "surfaces": [
         {
           "kind": "browser",
@@ -40,7 +40,15 @@
           "action": "read",
           "access": "public",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/studio/src/mechanism-page.ts"
+          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/packages/studio/src/mechanism-page.ts"
+        },
+        {
+          "kind": "browser",
+          "entry": "/es/mecanismos/ancora-suiza/",
+          "action": "read",
+          "access": "public",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/packages/studio/src/swiss-lever.ts"
         }
       ],
       "offers": []
@@ -48,10 +56,10 @@
     {
       "id": "take-the-parts",
       "label": "Llevarse las piezas de un mecanismo",
-      "job": "Ver las medidas de cada pieza y descargar sus archivos STEP, 3MF y STL. Hoy son dos piezas, la rueda de escape y el áncora. Nadie las ha hecho todavía, y la página lo dice.",
+      "job": "Ver las medidas de cada pieza y descargar sus archivos STEP, 3MF y STL. Hoy son cinco piezas: la rueda de escape y el áncora de cada mecanismo, y el platillo doble del áncora suiza. Nadie las ha hecho todavía, y la página lo dice.",
       "audience": "public",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/studio/assets/parts/parts.json",
+      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/packages/studio/assets/parts/parts.json",
       "surfaces": [
         {
           "kind": "browser",
@@ -59,7 +67,7 @@
           "action": "read",
           "access": "public",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/studio/src/mechanism-page.ts"
+          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/packages/studio/src/mechanism-page.ts"
         }
       ],
       "offers": []
@@ -67,10 +75,10 @@
     {
       "id": "law-of-motion",
       "label": "Calcular el movimiento de un mecanismo",
-      "job": "Obtener, a partir de las medidas de las piezas, el ángulo de la rueda y del áncora y el punto donde se tocan, en cada momento del vaivén del péndulo.",
+      "job": "Obtener, a partir de las medidas de las piezas, el ángulo de cada una y los puntos donde se tocan, en cada momento del vaivén. Hoy se puede con dos, el áncora de reposo, con su péndulo, y el áncora suiza, con su volante.",
       "audience": "developer",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/motion/src/dead-beat.ts",
+      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/packages/motion/src/dead-beat.ts",
       "surfaces": [
         {
           "kind": "sdk",
@@ -78,7 +86,15 @@
           "action": "run",
           "access": "local_sdk",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/motion/test/dead-beat.test.ts"
+          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/packages/motion/test/dead-beat.test.ts"
+        },
+        {
+          "kind": "sdk",
+          "entry": "swissLever",
+          "action": "run",
+          "access": "local_sdk",
+          "observed": "source_reviewed",
+          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/packages/motion/test/swiss-lever.test.ts"
         }
       ],
       "offers": []
@@ -89,7 +105,7 @@
       "job": "Generar las páginas en los dos idiomas, sus programas y los archivos de las piezas, listos para servirse. Se detiene si el archivo de una pieza no es el registrado.",
       "audience": "developer",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/packages/studio/build/site.ts",
+      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/packages/studio/build/site.ts",
       "surfaces": [
         {
           "kind": "cli",
@@ -97,7 +113,7 @@
           "action": "run",
           "access": "local_client",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/AGENTS.md"
+          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/AGENTS.md"
         }
       ],
       "offers": []
@@ -108,7 +124,7 @@
       "job": "Construir los archivos de las piezas desde un commit exacto de solid-hyperobjects, y registrar la huella de cada archivo.",
       "audience": "developer",
       "lifecycle": "implemented",
-      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/scripts/build-parts.py",
+      "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/scripts/build-parts.py",
       "surfaces": [
         {
           "kind": "cli",
@@ -116,7 +132,7 @@
           "action": "run",
           "access": "local_client",
           "observed": "source_reviewed",
-          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/d3b44005c31c57ab08d753017fea722d327cf0ed/.github/workflows/parts.yml"
+          "evidence_url": "https://github.com/madfam-org/time-piece-studio/blob/7b081d8d3f4acfe9724b6f3c651c2200d191637e/.github/workflows/parts.yml"
         }
       ],
       "offers": []
