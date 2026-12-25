@@ -1,11 +1,12 @@
 # time-piece-studio: agent operating guide
 
-> Last Updated: 2026-12-24
+> Last Updated: 2026-12-25
 
 <!-- MADFAM-AGENTS-CANONICAL v1 -->
 
 > **Boundary checkpoint (2026-12-24):** this repository is public. Everything here must be fit to publish. Operational
-> detail, decisions about the company and anything about a client live elsewhere and are never copied in.
+> detail, decisions about the company and anything about a client live elsewhere and are never copied in. That is
+> MADFAM's repo-boundary contract.
 
 This is the canonical instruction file for Claude, Codex and any other LLM agent working in this repository.
 `CLAUDE.md` is only a compatibility redirect. Read this file before touching the repo.
@@ -27,8 +28,9 @@ Status: **early, at `tps.madfam.io`, and not to be indexed yet. Two mechanisms h
 | `packages/catalogue` | The kinds of watch and clock and their mechanisms, in both languages, and which are covered |
 | `packages/studio` | The pages: static HTML in both languages, one style sheet, the script that turns the mechanisms, and the parts' files |
 | `infra`, `enclii.yaml`, `Dockerfile` | How it is put in place: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
-| `scripts` | The tools that take the reference motion and the parts' files from the Commons |
+| `scripts` | The tools that take the reference motion and the parts' files from the Commons, and the one that writes `llms-full.txt` |
 | `docs/platform-inventory.json` | What the studio can do, each capability with its evidence, for the estate's registry |
+| `llms.txt`, `llms-full.txt` | What an agent reads first, and the documents in one file. The second is generated |
 
 Packages export their TypeScript sources; nothing is published. Node runs them as they are, with no build.
 
@@ -38,6 +40,7 @@ Packages export their TypeScript sources; nothing is published. Node runs them a
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm typecheck
 pnpm test
+pnpm build:llms                                        # writes llms-full.txt again, after a document changed
 pnpm --filter @time-piece-studio/studio build          # writes packages/studio/dist/site
 pnpm --filter @time-piece-studio/studio serve          # that site, on this machine only, with the server it has in place
 pnpm --filter @time-piece-studio/studio test:browser   # the built site in Chromium, at two sizes
@@ -63,6 +66,8 @@ CI runs all but `serve`, builds the image and tries it, and scans the whole hist
 - **The capability inventory says only what is here.** `docs/platform-inventory.json` names a capability once its code is
   merged, with a link to it at the commit in `source_revision`. It names no host: an entry is a path. It counts the pages,
   so update it after each new one.
+- **`llms-full.txt` is generated.** After a change to `AGENTS.md`, `README.md`, `PRODUCT.md`, `DESIGN.md` or
+  `docs/DEPLOYMENT.md`, run `pnpm build:llms` in the same change. Never edit the file by hand.
 - **Never invent proof.** No part here has been built by anyone yet. No page says or suggests otherwise.
 - **No accounts, cookies, tracking or outside connection.**
 - **No masks.** No `|| true`, no skipped test, no check that passes when it has read nothing.

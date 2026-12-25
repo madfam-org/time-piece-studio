@@ -1,0 +1,36 @@
+# Time Piece Studio
+
+> Every kind of watch and clock, and how each one works, in 3D. In Spanish and English, at https://tps.madfam.io.
+> Status: early. Which mechanisms have a page is in README.md, and in the code in `packages/catalogue`.
+
+Boundary: this repository is public. Everything in it must be fit to publish, under MADFAM's repo-boundary contract.
+
+## Invariants
+
+- Shapes are made in the Commons, https://github.com/madfam-org/solid-hyperobjects, never here. The parts' files are built from one commit of it and never edited.
+- A law of motion is a pure function of a part's own dimensions, checked against the Commons' own proof.
+- Archetypes only: no particular commercial watch, logo, wordmark or dial signature. A maker's name appears only in history, with its source.
+- Every text exists in Spanish and in English, in the same change.
+- A page works with no script and no 3D.
+- A mechanism is marked as covered in the change that adds its page, and not before.
+- No page says that a part has been built when nobody has built it.
+- No accounts, cookies, tracking or outside connection.
+- A merge can publish: the platform follows `main`. Each address and each build of an image waits for the owner's word.
+- No secret, no person's name, no client, no price, no private topology, no description of a weakness.
+
+## Docs
+
+- AGENTS.md: the canonical instructions, the layout, the commands and the working rules
+- PRODUCT.md: what the studio is for, and for whom
+- DESIGN.md: how a page looks and behaves, and how to make the next mechanism's page
+- docs/DEPLOYMENT.md: the image, the server, and how a new version is put in place
+- docs/platform-inventory.json: what the studio can do, with the evidence for each capability
+- llms-full.txt: AGENTS.md, README.md, PRODUCT.md, DESIGN.md and docs/DEPLOYMENT.md in one file (`pnpm build:llms` writes it)
+
+## Code
+
+- `packages/motion/`: the laws the mechanisms move by, as pure functions
+- `packages/catalogue/`: the kinds of watch and clock and their mechanisms, in both languages, and which are covered
+- `packages/studio/`: the pages, the script that turns the mechanisms, the parts' files and the server
+- `scripts/`: the tools that take the reference motion and the parts' files from the Commons, and the one that writes llms-full.txt
+- `infra/`: what the platform needs to run it, with `enclii.yaml` and `Dockerfile`
