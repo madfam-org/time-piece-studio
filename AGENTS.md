@@ -16,7 +16,7 @@ Conventional commits, on a feature branch, never on `main`.
 ## What this is
 
 A public studio that shows every kind of watch and clock and how each one works, in 3D, in Spanish and English.
-Status: **early. One mechanism has its page, the dead-beat anchor, and nothing is deployed.** What it is for, and for whom, is
+Status: **early, at `tps.madfam.io`, and not to be indexed yet. One mechanism has its page, the dead-beat anchor.** What it is for, and for whom, is
 [`PRODUCT.md`](PRODUCT.md): read it before you write a word or a pixel.
 
 ## Layout

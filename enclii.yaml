@@ -21,6 +21,10 @@ metadata:
   project: time-piece-studio
   description: Time Piece Studio, the landing and the pages of the mechanisms. Only files
 spec:
+  domains:
+    - name: tps.madfam.io
+      environment: production
+      port: 80
   build:
     type: dockerfile
     dockerfile: Dockerfile
