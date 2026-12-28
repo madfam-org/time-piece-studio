@@ -1,23 +1,24 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { deadBeatPage } from '../src/dead-beat.ts'
+import { goingTrainPage } from '../src/going-train.ts'
 import { LANGUAGES } from '../src/language.ts'
 import type { MechanismPage } from '../src/mechanism-page.ts'
 import { readPack } from '../src/parts.ts'
 import { swissLeverPage } from '../src/swiss-lever.ts'
 
 const pack = readPack()
-const MECHANISMS = [deadBeatPage(pack), swissLeverPage(pack)] as unknown as readonly MechanismPage[]
+const MECHANISMS = [deadBeatPage(pack), swissLeverPage(pack), goingTrainPage(pack)] as unknown as readonly MechanismPage[]
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 const moment = (page: Page) => page.locator('.moment b')
 const count = (page: Page) => page.locator('.turn input').evaluate((range) => Number((range as HTMLInputElement).value))
 const solid = (page: Page) => expect(page.locator('.stage')).toHaveAttribute('data-view', 'solid')
 
-for (const { id, address, slugs, kit: { model, built }, views, words: wordsIn } of MECHANISMS) test.describe(id, () => {
+for (const { id, address, slugs, kit: { model, built }, views, words: wordsIn, pixelsPerPeriod = 420 } of MECHANISMS) test.describe(id, () => {
   const ES = address.es
   const words = wordsIn('es')
   /** The moments after the one the page opens at, up to that one again. */
-  const round = [...model.spans.slice(1), ...model.spans.slice(0, 1)].map(({ stage }) => [stage, model.acts[stage] ?? ''] as const)
+  const round = [...model.spans.slice(1), ...model.spans.slice(0, 1)].map(({ stage }) => [stage, model.acts[stage] ?? []] as const)
   const nameOf = (stage = ''): string => words.stages[stage]?.name ?? ''
 
   for (const language of LANGUAGES) {
@@ -68,7 +69,9 @@ for (const { id, address, slugs, kit: { model, built }, views, words: wordsIn } 
 
   test('every word inside a drawing is large enough to read', async ({ page }) => {
     await page.goto(ES)
+    // A page can carry one frame for a wide screen and one for a narrow one, and shows only one of them.
     const small = await page.locator('svg text').evaluateAll((all) => all
+      .filter((text) => text.checkVisibility())
       .map((text) => ({ text: text.textContent?.trim(), px: Number.parseFloat(getComputedStyle(text).fontSize) * ((text as SVGTextElement).getScreenCTM()?.a ?? 0) }))
       .filter(({ px }) => px < 12))
     expect(small).toEqual([])
@@ -96,7 +99,7 @@ for (const { id, address, slugs, kit: { model, built }, views, words: wordsIn } 
     expect((view?.y ?? 1e9) + (view?.height ?? 0)).toBeLessThanOrEqual(height)
   })
 
-  test('it stands still until it is turned; the steps name each moment and light the part that acts', async ({ page }) => {
+  test('it stands still until it is turned; the steps name each moment and light what acts', async ({ page }) => {
     await page.goto(ES)
     await solid(page)
     await expect(moment(page)).toHaveText(nameOf(model.spans[0]?.stage))
@@ -104,14 +107,26 @@ for (const { id, address, slugs, kit: { model, built }, views, words: wordsIn } 
     await page.waitForTimeout(600)
     expect(await count(page)).toBe(before)
     const next = page.getByRole('button', { name: words.controls.forward })
-    for (const [stage, part] of round) {
+    const lit = (place: string) => page.locator(`${place} .acts:visible`).evaluateAll((all) => all.map((one) => one.getAttribute('data-part') ?? '').sort())
+    for (const [stage, parts] of round) {
       await next.click()
       await expect(moment(page)).toHaveText(nameOf(stage))
-      await expect(page.locator('.frame .acts')).toHaveAttribute('data-part', part)
-      await expect(page.locator('.callouts .acts')).toHaveAttribute('data-part', part)
+      for (const place of ['.frame', '.callouts']) await expect.poll(() => lit(place), `${stage}, ${place}`).toEqual([...parts].sort())
     }
     await page.getByRole('button', { name: words.controls.back }).click()
     await expect(moment(page)).toHaveText(nameOf(model.spans.at(-1)?.stage))
+  })
+
+  test('the controls stay where they are while the words change', async ({ page }) => {
+    await page.goto(ES)
+    await solid(page)
+    const place = async () => (await page.locator('.turn').boundingBox())?.y
+    const first = await place()
+    for (const [stage] of round) {
+      await page.getByRole('button', { name: words.controls.forward }).click()
+      await expect(moment(page)).toHaveText(nameOf(stage))
+      expect(await place(), nameOf(stage)).toBe(first)
+    }
   })
 
   test('it turns by dragging, by the keyboard, and by itself until it is stopped', async ({ page }) => {
@@ -125,7 +140,8 @@ for (const { id, address, slugs, kit: { model, built }, views, words: wordsIn } 
     await page.mouse.down()
     await page.mouse.move(x + 105, y, { steps: 5 })
     await page.mouse.up()
-    expect(((await count(page)) - start + 1) % 1).toBeCloseTo(0.25, 1)
+    // It follows the hand: so many pixels are one period, and it may stop short of them by a step of the slider.
+    expect(Math.abs((((await count(page)) - start + 1) % 1) - 105 / pixelsPerPeriod)).toBeLessThan(21 / pixelsPerPeriod)
 
     const range = page.getByRole('slider', { name: words.controls.turn })
     await range.focus()
@@ -167,7 +183,7 @@ for (const { id, address, slugs, kit: { model, built }, views, words: wordsIn } 
     await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null })
     await page.goto(ES)
     await expect(page.locator('.stage')).toHaveAttribute('data-view', 'flat')
-    const wheel = page.locator('.flat .wheel')
+    const wheel = page.locator(`.flat .${model.parts[0]?.id}`).first()
     const before = await wheel.getAttribute('transform')
     await page.getByRole('button', { name: words.controls.forward }).click()
     await page.getByRole('button', { name: words.controls.forward }).click()

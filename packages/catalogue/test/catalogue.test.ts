@@ -36,9 +36,11 @@ test('no kind names a mechanism twice', () => {
   for (const [id, kind] of kinds) assert.equal(new Set(kind.mechanisms).size, kind.mechanisms.length, id)
 })
 
-test('the mechanisms with a page are the ones the studio has, and no kind is complete yet', () => {
-  assert.deepEqual(mechanisms.filter(([, one]) => one.page !== undefined).map(([id]) => id), ['dead-beat', 'swiss-lever'])
-  assert.deepEqual(kinds.filter(([, kind]) => isCovered(kind)).map(([id]) => id), [])
+test('the mechanisms with a page are the ones the studio has, and one kind has all of its own', () => {
+  assert.deepEqual(mechanisms.flatMap(([id, one]) => (one.page === undefined ? [] : [[id, one.page]])), [
+    ['dead-beat', 'dead-beat'], ['swiss-lever', 'swiss-lever'], ['going-train', 'going-train'], ['motion-work', 'going-train'],
+  ])
+  assert.deepEqual(kinds.filter(([, kind]) => isCovered(kind)).map(([id]) => id), ['skeleton-watch'])
 })
 
 test('a kind is covered only when all its mechanisms are', () => {

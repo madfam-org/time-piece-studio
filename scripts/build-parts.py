@@ -4,7 +4,8 @@
     python3 scripts/build-parts.py <commons checkout> escape-wheel lever-escapement:roller
 
 A part is named by its cartridge, or by its cartridge and one of its modes. Writes
-`packages/studio/assets/parts/<id>/<id>.step`, `.3mf` and `.stl`, each at the numbers its manifest gives by default, and
+`packages/studio/assets/parts/<id>/<id>.step`, `.3mf` and `.stl`, each at the numbers its manifest gives by default, or at
+those that its name changes, as in `watch-hands:seconds,seconds_length=20`, and
 `packages/studio/assets/parts/parts.json`: the commit, and for each part its numbers, its size, its outline as an SVG
 path (for the drawings, y down) and the digest of every file. A part that is not the same at every height also gives
 the outline of each of its levels, from the lowest. Nothing here draws a shape: the
@@ -117,6 +118,7 @@ def steady_3mf(path: Path, slug: str):
 
 def build(commons: Path, name: str):
     """One part's files and what the pages say of it, with the id it goes by."""
+    name, *changes = name.split(",")
     slug, _, mode = name.partition(":")
     part = f"{slug}-{mode}" if mode else slug
     manifest = json.loads((commons / slug / "project.json").read_text())
@@ -124,6 +126,14 @@ def build(commons: Path, name: str):
     if mode not in (m["id"] for m in manifest["modes"]):
         raise SystemExit(f"{slug} has no {mode}")
     numbers = {p["id"]: p["default"] for p in manifest["parameters"]}
+    for change in changes:
+        key, _, value = change.partition("=")
+        if key not in numbers:
+            raise SystemExit(f"{part} has no {key}")
+        numbers[key] = type(numbers[key])(value)
+    for rule in manifest["constraints"]:
+        if not eval(rule["expression"].replace("&&", " and ").replace("||", " or "), {"__builtins__": {}}, dict(numbers)):
+            raise SystemExit(f"{part}: {rule['message']['en']}")
     solid = runpy.run_path(str(commons / slug / "main.py"), init_globals={**numbers, "target_part": mode})["result"]
     if not solid.val().isValid() or len(solid.solids().vals()) != 1:
         raise SystemExit(f"{part}: not one valid solid")
@@ -150,7 +160,7 @@ def build(commons: Path, name: str):
     return part, {
         "name": next(p["label"] for p in manifest["parts"] if p["id"] == mode),
         "numbers": [
-            {"id": p["id"], "value": p["default"], "unit": p.get("unit"), "label": p["label"], "what": p["tooltip"]}
+            {"id": p["id"], "value": numbers[p["id"]], "unit": p.get("unit"), "label": p["label"], "what": p["tooltip"]}
             for p in manifest["parameters"] if mode in (p.get("visible_in_modes") or [mode])
         ],
         "size": [round(v, 2) for v in (box.xlen, box.ylen, box.zlen)],

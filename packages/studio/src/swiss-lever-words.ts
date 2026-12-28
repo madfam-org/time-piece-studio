@@ -1,6 +1,6 @@
 import type { SwissLeverStage } from '@time-piece-studio/motion'
 import type { Language } from './language.ts'
-import type { HistoryLine, MechanismWords } from './mechanism-words.ts'
+import type { EscapementWords, HistoryLine } from './mechanism-words.ts'
 
 /** The numbers the words need, already written for a reader. */
 export interface Figures {
@@ -17,7 +17,7 @@ export interface Figures {
   readonly secondsPerTurn: string
 }
 
-export type SwissLeverWords = MechanismWords<SwissLeverStage, 'wheel' | 'lever' | 'roller'>
+export type SwissLeverWords = EscapementWords<SwissLeverStage, 'wheel' | 'lever' | 'roller'>
 
 export const SWISS_LEVER_WORDS: Readonly<Record<Language, (n: Figures) => SwissLeverWords>> = {
   es: (n) => ({

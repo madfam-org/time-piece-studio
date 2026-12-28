@@ -60,7 +60,7 @@ export function deadBeatFrame({ built: [wheel, anchor] }: Kit): FrameLayout {
   return {
     width: 184,
     runner: 'M99 2V110M99 66H182',
-    ruler: 116,
+    ruler: [116, 84],
     cells: [
       { id: 'wheel', box: [4, 4, 93, 104], at: [wx, wy], name: [8, 104] },
       { id: 'anchor', box: [101, 4, 79, 60], at: [ax, ay], name: [ax, 54], centred: true },
@@ -73,7 +73,7 @@ export function deadBeatFrame({ built: [wheel, anchor] }: Kit): FrameLayout {
   }
 }
 
-export const deadBeatPage = (pack: Pack): MechanismPage<DeadBeatStage, 'wheel' | 'anchor'> => ({
+export const deadBeatPage = (pack: Pack): MechanismPage<DeadBeatStage, 'wheel' | 'anchor', DeadBeatWords> => ({
   id: 'dead-beat',
   address: DEAD_BEAT_ADDRESS,
   slugs: SLUGS,

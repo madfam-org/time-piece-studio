@@ -22,7 +22,7 @@ function turn(to: number): void {
 }
 
 range.addEventListener('input', () => turn(Math.floor(phase) + Math.min(Number(range.value), 0.9999)))
-byHand(place, () => phase, turn)
+byHand(place, 420, () => phase, turn)
 one<HTMLElement>(box, '.hand').hidden = false
 box.classList.add('live')
 turn(middleOf(model, 0))

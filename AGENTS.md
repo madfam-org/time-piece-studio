@@ -16,7 +16,7 @@ Conventional commits, on a feature branch, never on `main`.
 ## What this is
 
 A public studio that shows every kind of watch and clock and how each one works, in 3D, in Spanish and English.
-Status: **early, at `tps.madfam.io`, and not to be indexed yet. Two mechanisms have their page, the dead-beat anchor and the Swiss lever.** What it is for, and for whom, is
+Status: **early, at `tps.madfam.io`, and not to be indexed yet. It has three mechanism pages: the dead-beat anchor, the Swiss lever, and the going train with the motion work.** What it is for, and for whom, is
 [`PRODUCT.md`](PRODUCT.md): read it before you write a word or a pixel.
 
 ## Layout

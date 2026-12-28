@@ -8,11 +8,13 @@ import { createSiteServer, NAMED_BY_ITS_BYTES } from '../server/server.ts'
 import { DEAD_BEAT_ADDRESS, deadBeatKit } from '../src/dead-beat.ts'
 import { DEAD_BEAT_HISTORY } from '../src/dead-beat-words.ts'
 import { halfWidthAt, type Kit, partsOf } from '../src/figures.ts'
+import { GOING_TRAIN_ADDRESS, goingTrainKit } from '../src/going-train.ts'
+import { GOING_TRAIN_HISTORY } from '../src/going-train-words.ts'
 import { across, lettersOf, widths } from '../src/landing-page.ts'
 import { LANGUAGES } from '../src/language.ts'
 import { middleOf } from '../src/models.ts'
 import { MECHANISM_PAGES } from '../src/pages.ts'
-import { FILE_KINDS, numberOf, PACK_FOLDER, partOf, readPack } from '../src/parts.ts'
+import { FILE_KINDS, numberOf, PACK_FOLDER, partOf, readPack, sayingOf } from '../src/parts.ts'
 import { type Address, LANDING_ADDRESS } from '../src/shell.ts'
 import { stopsOf, SWISS_LEVER_ADDRESS, swissLeverKit } from '../src/swiss-lever.ts'
 import { SWISS_LEVER_HISTORY } from '../src/swiss-lever-words.ts'
@@ -27,17 +29,23 @@ const PAGES: readonly (readonly [string, Address, readonly string[]])[] = [
   ['landing', LANDING_ADDRESS, [COMMONS]],
   ['dead-beat', DEAD_BEAT_ADDRESS, [...DEAD_BEAT_HISTORY.map(({ source }) => source), COMMONS]],
   ['swiss-lever', SWISS_LEVER_ADDRESS, [...SWISS_LEVER_HISTORY.map(({ source }) => source), COMMONS]],
+  ['going-train', GOING_TRAIN_ADDRESS, [...GOING_TRAIN_HISTORY.map(({ source }) => source), COMMONS]],
 ]
 const MECHANISM_ONLY = PAGES.slice(1)
 const KITS: readonly (readonly [string, Address, Kit, drawings: number])[] = [
   ['dead-beat', DEAD_BEAT_ADDRESS, deadBeatKit(pack), 6],
   ['swiss-lever', SWISS_LEVER_ADDRESS, swissLeverKit(pack), 8],
+  ['going-train', GOING_TRAIN_ADDRESS, goingTrainKit(pack), 8],
 ]
 const all = (text: string, pattern: RegExp): string[] => [...text.matchAll(pattern)].map(([, found]) => found ?? '')
 
 test('the pack holds the files it names, from one commit', () => {
   assert.match(pack.commit, /^[0-9a-f]{40}$/)
-  assert.deepEqual(Object.keys(pack.parts).sort(), ['escape-wheel', 'escapement-pallets', 'lever-escapement-lever', 'lever-escapement-roller', 'lever-escapement-wheel'])
+  assert.deepEqual(Object.keys(pack.parts).sort(), [
+    'escape-wheel', 'escapement-pallets', 'going-train-centre_wheel', 'going-train-seconds_pinion', 'going-train-third_wheel',
+    'lever-escapement-lever', 'lever-escapement-roller', 'lever-escapement-wheel', 'mainspring-barrel-barrel',
+    'motion-work-cannon_pinion', 'motion-work-hour_wheel', 'motion-work-minute_wheel', 'watch-hands-hour', 'watch-hands-minute', 'watch-hands-seconds',
+  ])
   for (const [slug, part] of Object.entries(pack.parts)) {
     for (const kind of FILE_KINDS) {
       const data = readFileSync(new URL(`${slug}/${slug}.${kind}`, PACK_FOLDER))
@@ -53,12 +61,23 @@ test('the outlines are the parts: as wide as the solids, and each wheel has all 
     const xs = outline(slug).map(([x]) => x)
     assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - partOf(pack, slug).size[0]) < 0.1, slug)
   }
-  for (const slug of ['escape-wheel', 'lever-escapement-wheel']) {
-    const [teeth, across] = [numberOf(partOf(pack, slug), 'teeth'), partOf(pack, slug).size[0]]
+  // The wheels of the train have as many teeth as the page says that they have.
+  for (const [slug, teeth] of [
+    ...['escape-wheel', 'lever-escapement-wheel'].map((one) => [one, numberOf(partOf(pack, one), 'teeth')] as const),
+    ['mainspring-barrel-barrel', 72], ['going-train-centre_wheel', 64], ['going-train-third_wheel', 60], ['motion-work-minute_wheel', 36], ['motion-work-hour_wheel', 40],
+  ] as const) {
+    const across = partOf(pack, slug).size[0]
     const tips = outline(slug).filter(([x, y]) => Math.hypot(x, y) > across / 2 - 0.05)
     assert.equal(new Set(tips.map(([x, y]) => Math.round((Math.atan2(y, x) * teeth) / (2 * Math.PI)) % teeth).map((i) => (i + teeth) % teeth)).size, teeth, slug)
   }
-  for (const [name, , { model, built }] of KITS) assert.ok((model.parts[1]?.at[1] ?? 0) > (built[0]?.size[0] ?? 1e9) / 2, name)
+  for (const [name, , { model, built, stacked }] of KITS) if (stacked !== true) assert.ok((model.parts[1]?.at[1] ?? 0) > (built[0]?.size[0] ?? 1e9) / 2, name)
+})
+
+test('a number that only picks from a list says the name of what it picks, and an option that is off says nothing', () => {
+  const said = (slug: string, language: Language): (string | null)[] => partOf(pack, slug).numbers.map((number) => sayingOf(number, language))
+  assert.deepEqual(said('watch-hands-hour', 'es'), ['dauphine', '36 mm', '6 mm', '1.2 mm', null, '9.2 mm'])
+  assert.deepEqual(said('escape-wheel', 'en').slice(0, 2), ['30', '80 mm'])
+  for (const slug of Object.keys(pack.parts)) for (const language of LANGUAGES) for (const one of said(slug, language)) assert.doesNotMatch(one ?? 'none', /[,;:]|^$/, slug)
 })
 
 test('a part that is not the same all the way up has its levels in order, and they reach from its lowest face to its highest', () => {
@@ -133,20 +152,26 @@ for (const [name, address] of MECHANISM_ONLY) for (const language of LANGUAGES) 
 for (const [name, address, kit, drawings] of KITS) {
   test(`${name}: every drawing shows the parts at one moment of their motion, never the wheel of one with another part of another`, () => {
     const { model } = kit
-    const moments = Array.from({ length: 20000 }, (_, i) => model.at(i / 20000).turns)
-    const drawn = all(at(address, 'es'), /(<svg class="(?:flat|close-up|assembly)".*?<\/svg>)/gs)
+    // The drawings are made at the start of the period or in the middle of a stage, or else at some moment between them.
+    const moments = [...model.spans.map((_, i) => middleOf(model, i)), ...Array.from({ length: 20000 }, (_, i) => i / 20000)].map((phase) => model.at(phase).turns)
+    const drawn = all(at(address, 'es'), /(<svg class="(?:flat|close-up|assembly)(?: stack| entire)*".*?<\/svg>)/gs)
     assert.equal(drawn.length, drawings)
     // The wheel looks the same after each tooth.
     const apart = (a: number, b: number): number => Math.abs(((((a - b) % model.pitch) + model.pitch * 1.5) % model.pitch) - model.pitch / 2)
     for (const drawing of drawn) {
-      // A part with something under the others is drawn in two halves, and both must be in one place.
+      // A part with something under the others is drawn in two halves, and one of a stack in its levels. All must be in one place.
       const turns = partsOf(kit).map(([{ id }, { levels }]) => {
-        const places = all(drawing, new RegExp(`<use class="${id}" href="#[out]-${id}" transform="([^"]+)"`, 'g'))
-        assert.equal(places.length, levels === undefined ? 1 : 2, id)
+        const places = all(drawing, new RegExp(`<use class="${id}(?: over)?" href="#(?:[out]-${id}|l-${id}-\\d)" transform="([^"]+)"`, 'g'))
+        if (kit.stacked === true && places.length === 0) return null
+        assert.equal(places.length, levels === undefined ? 1 : kit.stacked === true ? levels.length : 2, id)
         assert.equal(new Set(places).size, 1, id)
         return Number(places[0]?.match(/rotate\((-?[\d.]+)\)/)?.[1])
       })
-      assert.ok(moments.some((moment) => moment.every((turn, i) => (i === 0 ? apart(-turn, turns[0] ?? NaN) : Math.abs(-turn - (turns[i] ?? NaN))) < 0.05)), turns.join(' '))
+      assert.ok(turns.filter((turn) => turn !== null).length >= 2)
+      assert.ok(moments.some((moment) => moment.every((turn, i) => {
+        const shown = turns[i] ?? null
+        return shown === null || (i === 0 ? apart(-turn, shown) : Math.abs(-turn - shown)) < 0.05
+      })), turns.join(' '))
     }
   })
 }
@@ -170,7 +195,8 @@ for (const language of LANGUAGES) {
       const made = (mechanisms as readonly (keyof typeof MECHANISMS)[]).filter((one) => 'page' in MECHANISMS[one]).length
       if (id !== 'pendulum-clock') assert.ok(mechanisms.length === 0 || box.includes(`<span>${made} ${of} ${mechanisms.length}<`), id)
     }
-    assert.match(text, new RegExp(`, 1 ${of} 5 `))
+    const open = KINDS['pendulum-clock'].mechanisms
+    assert.ok(text.includes(`, ${open.filter((one) => 'page' in MECHANISMS[one]).length} ${of} ${open.length} `))
     // The lead says what a yellow lid means, so there has to be one that is not the open box.
     assert.match(text, /class="carton made"/)
   })
@@ -180,7 +206,10 @@ for (const language of LANGUAGES) {
     const mechanisms = Object.values<Mechanism>(MECHANISMS)
     assert.equal(all(list, /<(li)[ >]/g).length, mechanisms.length)
     for (const { name } of mechanisms) assert.ok(list.includes(`>${name[language]}<`), name.en)
-    assert.deepEqual(all(list, /<a href="([^"]+)"/g), Object.values(MECHANISM_PAGES).map(({ address }) => address[language]))
+    // Two mechanisms can share a page, and every page is of at least one.
+    const linked = mechanisms.flatMap(({ page: own }) => (own === undefined ? [] : [MECHANISM_PAGES[own as keyof typeof MECHANISM_PAGES].address[language]]))
+    assert.deepEqual(all(list, /<a href="([^"]+)"/g), linked)
+    assert.deepEqual([...new Set(linked)], Object.values(MECHANISM_PAGES).map(({ address }) => address[language]))
     assert.equal(all(list, /<li class="(next)">/g).length, mechanisms.filter(({ slice, page: own }) => slice === 1 && own === undefined).length)
     assert.match(landing(language), language === 'es' ? /Nadie ha hecho todavía estas piezas/ : /Nobody has made these parts yet/)
   })

@@ -1,6 +1,6 @@
 import type { DeadBeatStage } from '@time-piece-studio/motion'
 import type { Language } from './language.ts'
-import type { HistoryLine, MechanismWords } from './mechanism-words.ts'
+import type { EscapementWords, HistoryLine } from './mechanism-words.ts'
 
 /** The numbers the words need, already written for a reader. */
 export interface Figures {
@@ -13,7 +13,7 @@ export interface Figures {
   readonly secondsPerTurn: string
 }
 
-export type DeadBeatWords = MechanismWords<DeadBeatStage, 'wheel' | 'anchor'>
+export type DeadBeatWords = EscapementWords<DeadBeatStage, 'wheel' | 'anchor'>
 
 export const DEAD_BEAT_WORDS: Readonly<Record<Language, (n: Figures) => DeadBeatWords>> = {
   es: (n) => ({

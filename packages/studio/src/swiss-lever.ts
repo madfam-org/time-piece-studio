@@ -83,7 +83,7 @@ function swissLeverFrame({ built: [wheel, lever, roller] }: Kit): FrameLayout {
   return {
     width: 235,
     runner: 'M99 2V110M167 2V110M167 66H233',
-    ruler: 175,
+    ruler: [175, 84],
     cells: [
       { id: 'wheel', box: [4, 4, 93, 104], at: [wx, wy], name: [8, 104] },
       { id: 'lever', box: [101, 4, 64, 104], at: [lx, ly], name: [lx + 4, 104], centred: true },
@@ -100,7 +100,7 @@ function swissLeverFrame({ built: [wheel, lever, roller] }: Kit): FrameLayout {
   }
 }
 
-export const swissLeverPage = (pack: Pack): MechanismPage<SwissLeverStage, 'wheel' | 'lever' | 'roller'> => ({
+export const swissLeverPage = (pack: Pack): MechanismPage<SwissLeverStage, 'wheel' | 'lever' | 'roller', SwissLeverWords> => ({
   id: 'swiss-lever',
   address: SWISS_LEVER_ADDRESS,
   slugs: SLUGS,

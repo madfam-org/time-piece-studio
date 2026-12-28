@@ -38,13 +38,13 @@ function show(): void {
   const now = apart ? 'apart' : moment.stage
   if (now === shown) return
   shown = now
-  // Drawn apart, nothing touches and neither part acts on the other.
+  // Drawn apart, nothing touches and no part acts on another.
   const said = apart ? { name: text.dataset['loose'], text: text.dataset['looseText'] } : words.get(moment.stage)
   name.textContent = said?.name ?? ''
   text.textContent = said?.text ?? ''
   range.setAttribute('aria-valuetext', said?.name ?? '')
-  const part = apart ? null : model.acts[moment.stage]
-  for (const place of places) place.classList.toggle('acts', place.dataset['part'] === part)
+  const acting = apart ? [] : model.acts[moment.stage] ?? []
+  for (const place of places) place.classList.toggle('acts', acting.some((id) => id === place.dataset['part']))
 }
 
 function stop(): void {
@@ -82,7 +82,7 @@ for (const button of stage.querySelectorAll<HTMLButtonElement>('.step')) {
   })
 }
 
-byHand(place, () => {
+byHand(place, Number(stage.dataset['drag']), () => {
   stop()
   return phase
 }, (to) => {
@@ -101,7 +101,12 @@ show()
 /** The solid parts take the place of the drawing. Where it cannot, the drawing goes on working and nothing is lost. */
 async function solidify(): Promise<void> {
   const { solidView } = await import('./solid.ts')
-  const solid: SolidView = await solidView(place, model, read('parts') as string[], read('clear') as Partial<Record<PartId, number>>, () => calm.matches)
+  const names = new Map([...stage.querySelectorAll<HTMLElement>('.many [data-part]')].map((name) => [name.dataset['part'], name]))
+  const solid: SolidView = await solidView(place, model, read('parts') as string[], read('clear') as Partial<Record<PartId, number>>, () => calm.matches, (id, across, down) => {
+    const at = names.get(id)?.style
+    at?.setProperty('left', `${across}%`)
+    at?.setProperty('top', `${down}%`)
+  })
   const drawing = one<SVGSVGElement>(place, 'svg')
   solid.canvas.setAttribute('role', 'img')
   solid.canvas.setAttribute('aria-label', drawing.getAttribute('aria-label') ?? '')

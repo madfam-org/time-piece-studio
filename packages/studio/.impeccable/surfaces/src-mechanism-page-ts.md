@@ -2,12 +2,12 @@
 version: 1
 slug: "src-mechanism-page-ts"
 primary_target: "src/mechanism-page.ts"
-related_targets: ["src/dead-beat.ts", "src/swiss-lever.ts"]
+related_targets: ["src/dead-beat.ts", "src/swiss-lever.ts", "src/going-train.ts"]
 ---
 
 # A mechanism's page
 
-**Scope:** one page for each mechanism, in each language. The first is the dead-beat escapement and the second the Swiss lever. **Mode:** Experience.
+**Scope:** one page for each mechanism, in each language. The first is the dead-beat escapement, the second the Swiss lever and the third the going train with the motion work. **Mode:** Experience.
 **Audience:** first students and makers, at a bench, a desk or on a phone; then enthusiasts and the curious. **Job:**
 turn the mechanism, understand what each part does, and leave with its files. **Proof:** the real parts of the Commons,
 moved by the law they were proved with. **Constraints:** readable with no script and no 3D; nothing from another host;
@@ -48,3 +48,17 @@ suggests that somebody has built these parts. **Open decisions:** a mark for the
   Looking from behind was tried in thought and dropped: the wheel would turn against the clock and the pallets would change sides
   from one page to the next.
 - Six moments, not eight: each unlocking has its own, because it is where the balance and the lever meet.
+
+## Decided while the third page was made, 2026-12-25
+
+- One page for two mechanisms of the list, the going train and the motion work. Without the second, the force never comes to
+  the hour hand, and the owner's plan asks for the train «from the barrel to the hands».
+- Ten parts and four colours. A colour for each part was dropped: nobody can hold ten in mind, and the kit has few. A colour
+  is a speed, so the page shows with no words which wheel moves which hand. Pink is the only new one.
+- The force has an order, so the moments do too: the whole, and then five pairs. All of them push all the time, and the page
+  says so. The first moment lights nothing, because everything acts.
+- What the force has not reached is clear. Without that, the hour wheel hides the pair behind the plate that drives it.
+- The plates, the arbors and the dial are not drawn in 3D: they are not among the parts that a visitor takes away. The plate
+  is in the drawing from the side, where its place matters.
+- Seen from the front the parts hide one another, so the sheet has a drawing from the side as well.
+- The two older pages look as they did.
