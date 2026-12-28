@@ -12,7 +12,8 @@
   },
   "scripts": {
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test && node --test \"scripts/test/*.test.mjs\"",
+    "build:llms": "node scripts/gen-llms-full.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
